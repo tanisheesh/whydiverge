@@ -3,6 +3,7 @@
 import json
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from whydiverge import attribution
 from whydiverge.attribute import Attributor
 from whydiverge.attribution import Attribution, Settings
 from whydiverge.findings import CAUSE, NO_CONTROL, NOT_NEEDED, NOT_RUN, judge, scan_program
+from whydiverge.report.terminal import attribution_text
 from whydiverge.runner import RunSpec
 
 FAST = Settings(pairs=5, search_pairs=3, baseline_pairs=3, witness_attempts=5, jobs=3)
@@ -84,6 +86,27 @@ def test_only_uncontrolled_causes(attribute: Attribute) -> None:
     result, _ = attribute("import os\nprint(os.getpid())\n")
     assert result.status == attribution.UNEXPLAINED
     assert result.causes == []
+
+
+def test_divergence_that_is_too_rare_is_not_blamed_on_missing_controls(
+    attribute: Attribute,
+) -> None:
+    """The output differs in run 12 only: after the baseline, before the controlled runs."""
+    result, _ = attribute(
+        """\
+        from pathlib import Path
+        log = Path("runs.txt")
+        count = len(log.read_text()) if log.exists() else 0
+        log.write_text("x" * (count + 1))
+        print("odd" if count == 11 else "even")
+        """,
+        replace(FAST, jobs=1),
+    )
+    assert result.causes == []
+    assert result.status == attribution.TOO_RARE
+    text = attribution_text(result, [])
+    assert "too rare to attribute with 5 pairs of runs" in text
+    assert "no control changes" not in text
 
 
 def test_program_that_always_hangs(attribute: Attribute) -> None:

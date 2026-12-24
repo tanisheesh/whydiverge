@@ -105,6 +105,11 @@ def _headline(result: Attribution) -> str:
         )
     if result.status == attribution.PARTIAL:
         return f"controlling {names} removes some causes, but a residual divergence remains"
+    if result.status == attribution.TOO_RARE:
+        return (
+            "a divergence was seen, but it is too rare to attribute with "
+            f"{result.settings['pairs']} pairs of runs. Try a higher --pairs"
+        )
     return "the divergence could not be attributed to any control"
 
 

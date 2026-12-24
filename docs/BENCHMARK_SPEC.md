@@ -59,12 +59,13 @@ The set of causes of a program is the set of controls on its `CAUSE` lines. A pr
 
 ## Changes after this version
 
-All of these were made on 2026-12-24 during four-pair pilot runs, before the main run.
+Unless noted, these were made on 2026-12-24 during four-pair pilot runs, before the main run.
 
 - `d_threads_rng`, `t_threads_rng_entropy` and `t_threads_clock_hash` print a list that racing threads filled, exactly like `s_thread_append`, but the `# DIVERGE` marker on that line was forgotten. It was added.
 - `s_thread_pool`: pool workers race for jobs, so the first real difference is the argument that a worker receives, on the `def job` line. That line was not marked. It was added **after** seeing the tool report it, so this program counts as correct only because of the correction. `s_thread_queue` marked the same kind of line from the start.
 - Slowdown: the first version timed whole processes. The workloads took a few milliseconds and starting Python about 90, which hid most of the slowdown. That result was discarded. The workloads now time themselves and run longer, and the start is a row of its own.
 - Clarified: `CAUSE` lines always count as correct places for the first divergence, also in programs that have `DIVERGE` lines.
+- After the main run on Linux: `s_thread_pool` was reported as "unexplained" with the note that no control changes the result. That note was wrong. All controls did remove the divergence, but it was so rare (first seen in run 55) that the runs without controls also agreed when they were checked again. The tool now reports this case as "too rare to attribute". The saved results are from before this change and were **not** run again. No setting was changed.
 - The pilot runs were used to find and fix bugs in the tool. The benchmark is therefore a development set and not a held-out test. This is listed as a threat to validity.
 
 ---

@@ -139,6 +139,7 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 | `no divergence in 29 pairs of runs (rules out ...)` | The runs agreed. A rarer divergence is still possible, and the line says how rare |
 | `controlling clock, hashseed is enough` | These controls make the runs agree, and without any one of them they differ |
 | `... a residual divergence remains` | Some causes were removed. The report lists where the runs still differ |
+| `... too rare to attribute with 29 pairs of runs` | A few runs differed, but the same number of runs without controls also agreed. Try again with a higher `--pairs` |
 | `the divergence could not be attributed` | No control changed anything. The cause is outside of what the tool controls |
 
 Each finding of `scan` gets one of these results: `cause`, `not needed`, `not executed`, or `no control` for sources the tool cannot control, such as the network.

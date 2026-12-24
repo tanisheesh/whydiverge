@@ -9,6 +9,7 @@ NO_DIVERGENCE = "no-divergence"
 EXPLAINED = "explained"
 PARTIAL = "partial"
 UNEXPLAINED = "unexplained"
+TOO_RARE = "too-rare"
 
 
 @dataclass(frozen=True)

@@ -11,6 +11,7 @@ from whydiverge.attribution import (
     EXPLAINED,
     NO_DIVERGENCE,
     PARTIAL,
+    TOO_RARE,
     UNEXPLAINED,
     Attribution,
     Cause,
@@ -103,9 +104,12 @@ class Attributor:
             return
         result.causes, result.confirmed = needed
         result.status = PARTIAL if result.residual else EXPLAINED
-        if not result.causes:
+        if not result.causes and result.residual:
             result.status = UNEXPLAINED
             result.notes.append("no control changes where the runs diverge")
+        elif not result.causes:
+            result.status = TOO_RARE
+            result.notes.append("when checked again, the runs also agreed without any control")
         if not result.residual:
             result.ruled_out = ruled_out_rate(settings.pairs)
 
