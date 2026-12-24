@@ -138,6 +138,11 @@ METHOD_RULES: dict[str, Rule] = {
 PATH_METHODS = {"glob": Rule("dirorder", "the order of directory entries is arbitrary", "medium")}
 
 SET_ORDER = Rule("hashseed", "iterates a set, whose order depends on hashes")
+SET_OF_OBJECTS = Rule(
+    "identity",
+    "iterates a set that may hold objects, which hash by address unless they define __hash__",
+    "medium",
+)
 SET_POP = Rule("hashseed", "set.pop() removes an arbitrary element")
 SET_TEXT = Rule("hashseed", "shows a set, whose order depends on hashes")
 

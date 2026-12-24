@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import _random
 import os
+import zlib
 
 from whydiverge_rt import originals
 from whydiverge_rt.imports import BuiltinLike, PostImport, replace_everywhere
@@ -84,7 +85,10 @@ def _patch_random(sources: Sources, module: Any) -> None:
             created[key] = created.get(key, 0) + 1
             original_seed(self, f"whydiverge:{key}:{created[key]}", 2)
 
-        sources.wrap("rng", "random.Random()", lambda: original_seed(self), repeatable)()
+        def show(_: Any) -> str:
+            return f"state {zlib.crc32(repr(self.getstate()).encode()):08x}"
+
+        sources.wrap("rng", "random.Random()", lambda: original_seed(self), repeatable, show)()
 
     module.Random.seed = seed
 

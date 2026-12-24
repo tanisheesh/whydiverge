@@ -59,4 +59,8 @@ The set of causes of a program is the set of controls on its `CAUSE` lines. A pr
 
 ## Changes after this version
 
-None yet.
+All of these were made on 2026-12-24 during four-pair pilot runs, before the main run.
+
+- `d_threads_rng`, `t_threads_rng_entropy` and `t_threads_clock_hash` print a list that racing threads filled, exactly like `s_thread_append`, but the `# DIVERGE` marker on that line was forgotten. It was added.
+- Clarified: `CAUSE` lines always count as correct places for the first divergence, also in programs that have `DIVERGE` lines.
+- The pilot runs were used to find and fix bugs in the tool. The benchmark is therefore a development set and not a held-out test. This is listed as a threat to validity.

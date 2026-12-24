@@ -10,7 +10,7 @@ import zlib
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from types import FrameType
+    from types import CodeType, FrameType
     from typing import Any
 
 _SCALARS = (int, float, complex, bool, type(None), bytes, str)
@@ -63,11 +63,32 @@ def summarise(value: Any) -> str:
     return _clip(_summary(value, 0))
 
 
-def changed_locals(frame: FrameType, seen: dict[str, tuple[Any, str]]) -> dict[str, str]:
-    """Return locals whose summary changed since the last call, updating ``seen``."""
+def names_by_line(code: CodeType) -> dict[int, frozenset[str]]:
+    """Variables that each line reads or writes."""
+    import dis  # noqa: PLC0415 - only needed when values are recorded
+
+    found: dict[int, set[str]] = {}
+    for instruction in dis.get_instructions(code):
+        line = instruction.positions.lineno if instruction.positions else None
+        if line is None or not instruction.opname.startswith(("LOAD_", "STORE_", "DELETE_")):
+            continue
+        value = instruction.argval
+        names = value if isinstance(value, tuple) else (value,)
+        found.setdefault(line, set()).update(name for name in names if isinstance(name, str))
+    return {line: frozenset(names) for line, names in found.items()}
+
+
+def changed_locals(
+    frame: FrameType, seen: dict[str, tuple[Any, str]], names: frozenset[str] | None = None
+) -> dict[str, str]:
+    """Return locals whose summary changed since the last call, updating ``seen``.
+
+    ``names`` limits this to variables that the line used. Otherwise a list that
+    another thread fills would be blamed on whatever line happened to run.
+    """
     changes: dict[str, str] = {}
     for name, value in dict(frame.f_locals).items():
-        if name.startswith("__"):
+        if name.startswith("__") or (names is not None and name not in names):
             continue
         previous = seen.get(name)
         if previous is not None and previous[0] is value and type(value) in _SCALARS:

@@ -9,7 +9,16 @@ from whydiverge.trace import KIND_SHIFT, LOW_MASK, SourceRead, Stream, Trace
 ORACLES = ("behaviour", "output")
 # Reads made by these modules on their own behalf. They differ in every run,
 # and if one of them matters it shows up later as a control-flow difference.
-_PLUMBING = ("asyncio.", "threading.", "queue.", "concurrent.", "selectors.", "socket.")
+_PLUMBING = (
+    "asyncio.",
+    "concurrent.",
+    "importlib.",
+    "queue.",
+    "selectors.",
+    "socket.",
+    "tempfile.",
+    "threading.",
+)
 
 
 @dataclass(frozen=True)
@@ -136,7 +145,9 @@ def _describe_split(a: Trace, b: Trace, left: Stream, right: Stream, index: int)
 def _is_plumbing(read: SourceRead) -> bool:
     if not read.via:
         return False
-    return read.control in ("identity", "dirorder") or read.via.startswith(_PLUMBING)
+    # A library that reads the clock while it is imported says nothing about this line.
+    imported = read.via.endswith(".<module>")
+    return read.control == "identity" or imported or read.via.startswith(_PLUMBING)
 
 
 def _visible_reads(stream: Stream, limit: int) -> list[SourceRead]:

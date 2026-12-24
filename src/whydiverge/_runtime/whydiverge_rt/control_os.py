@@ -9,6 +9,7 @@ import os
 from whydiverge_rt import originals
 from whydiverge_rt.imports import BuiltinLike, replace_everywhere
 from whydiverge_rt.sources import Sources
+from whydiverge_rt.values import summarise
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -27,6 +28,7 @@ class _Entries:
 
     def __init__(self, entries: list[Any]) -> None:
         self._iterator: Iterator[Any] = iter(entries)
+        self.names = [entry.name for entry in entries]
 
     def __iter__(self) -> _Entries:
         return self
@@ -73,7 +75,10 @@ def install_dirorder(sources: Sources, *, perturb: bool) -> None:
             return finish(sorted(read(path), key=key))
 
         original = getattr(os, name)
-        show = (lambda value: str(value)[:80]) if name == "listdir" else (lambda _: "<entries>")
+
+        def show(value: Any) -> str:
+            return summarise(value if name == "listdir" else value.names)
+
         wrapped = sources.wrap("dirorder", f"os.{name}", natural, controlled, show)
         observed = BuiltinLike(name, wrapped)
         setattr(os, name, observed)

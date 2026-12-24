@@ -36,6 +36,7 @@ class SetNames:
         self._parent = parent
         self._names: set[str] = set()
         self._other: set[str] = set()
+        self._opaque: set[str] = set()
 
     def collect(self, body: list[ast.stmt], arguments: ast.arguments | None = None) -> None:
         """Read the assignments of one scope. Nested functions are left out."""
@@ -51,21 +52,23 @@ class SetNames:
     def _assignment(self, node: ast.AST) -> None:
         if isinstance(node, ast.Assign):
             for target in node.targets:
-                self._bind(target, self.is_set(node.value))
+                self._bind(target, node.value, self.is_set(node.value))
         elif isinstance(node, ast.AnnAssign):
             is_set = _annotated_as_set(node.annotation) or (
                 node.value is not None and self.is_set(node.value)
             )
-            self._bind(node.target, is_set)
+            self._bind(node.target, node.value, is_set)
         elif isinstance(node, ast.NamedExpr):
-            self._bind(node.target, self.is_set(node.value))
+            self._bind(node.target, node.value, self.is_set(node.value))
 
-    def _bind(self, target: ast.expr, is_set: bool) -> None:
+    def _bind(self, target: ast.expr, value: ast.expr | None, is_set: bool) -> None:
         key = _key(target)
         if key is None:
             return
         owner = self._root() if "." in key else self
         (owner._names if is_set else owner._other).add(key)
+        if is_set and (value is None or self.may_hold_objects(value)):
+            owner._opaque.add(key)
 
     def _root(self) -> "SetNames":
         return self if self._parent is None else self._parent._root()
@@ -76,6 +79,29 @@ class SetNames:
         if key in self._other or self._parent is None:
             return False
         return self._parent._known(key)
+
+    def _is_opaque(self, key: str) -> bool:
+        if key in self._names:
+            return key in self._opaque
+        return self._parent is None or self._parent._is_opaque(key)
+
+    def may_hold_objects(self, node: ast.expr) -> bool:
+        """Could this set hold objects that hash by address? No if all elements are constants."""
+        if isinstance(node, ast.Set):
+            return not all(isinstance(element, ast.Constant) for element in node.elts)
+        if isinstance(node, ast.BinOp):
+            # `a - b` and `a & b` only hold elements of `a`, the others may add from `b`.
+            narrowing = isinstance(node.op, ast.Sub | ast.BitAnd)
+            return self.may_hold_objects(node.left) or (
+                not narrowing and self.may_hold_objects(node.right)
+            )
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args:
+            source = node.args[0]
+            if isinstance(source, ast.List | ast.Tuple | ast.Set):
+                return not all(isinstance(element, ast.Constant) for element in source.elts)
+            return not isinstance(source, ast.Constant)
+        key = _key(node)
+        return key is None or self._is_opaque(key)
 
     def is_set(self, node: ast.expr) -> bool:
         """Does this expression evaluate to a set, as far as we can tell?"""

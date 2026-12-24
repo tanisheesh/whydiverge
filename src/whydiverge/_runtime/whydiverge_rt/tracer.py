@@ -7,7 +7,7 @@ import sys
 from whydiverge_rt import originals
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.streams import Streams
-from whydiverge_rt.values import changed_locals, summarise
+from whydiverge_rt.values import changed_locals, names_by_line, summarise
 from whydiverge_rt.writer import CHUNK, CODE_SHIFT, KIND_SHIFT, STREAM_SHIFT, Writer
 
 TYPE_CHECKING = False
@@ -30,6 +30,7 @@ class Tracer:
         self._values = values
         self._known: dict[int, int] = {}
         self._keep: list[CodeType] = []
+        self._names: dict[int, dict[int, frozenset[str]]] = {}
         self._lock = originals.allocate_lock()
 
     def _register(self, code: CodeType) -> int:
@@ -59,9 +60,21 @@ class Tracer:
         if len(buffer) >= CHUNK:
             self._writer.maybe_flush()
 
+    def _used(self, code: CodeType, entry: list[Any]) -> frozenset[str] | None:
+        """Variables of the line that just ran. None, meaning all, for the arguments."""
+        if entry[3]:
+            entry[3] = False
+            return None
+        key = originals.real_id(code)
+        names = self._names.get(key)
+        if names is None:
+            names = self._names[key] = names_by_line(code)
+        return names.get(entry[2], frozenset())
+
     def _delta(self, entry: list[Any], line: int) -> dict[str, Any] | None:
         """Changed locals of the traced frame, blamed on the line that just ran."""
-        changes = changed_locals(originals.getframe(2), entry[1])
+        frame = originals.getframe(2)
+        changes = changed_locals(frame, entry[1], self._used(frame.f_code, entry))
         blamed, entry[2] = entry[2], line
         return {"l": blamed, "d": changes} if changes else None
 
@@ -73,7 +86,7 @@ class Tracer:
             return False
         line = originals.getframe(2).f_lineno if kind == RESUME else code.co_firstlineno
         stream = self._streams.current()
-        self._streams.local.stack.append([stream, {}, line])
+        self._streams.local.stack.append([stream, {}, line, kind == START])
         self._emit(stream, bits | (kind << KIND_SHIFT) | (line or 0))
         return True
 
@@ -106,7 +119,7 @@ class Tracer:
         entry = stack.pop()
         payload = None
         if self._values:
-            changes = changed_locals(originals.getframe(2), entry[1])
+            changes = changed_locals(originals.getframe(2), entry[1], self._used(code, entry))
             if returned:
                 changes["return"] = summarise(value)
             payload = {"l": entry[2], "d": changes} if changes else None

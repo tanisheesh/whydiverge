@@ -130,8 +130,13 @@ def _kill_tree(process: subprocess.Popen[bytes]) -> None:
 
 
 def execute(spec: RunSpec, run_dir: Path, table: CodeTable | None = None) -> RunResult:
-    """Run the command. ``run_dir`` must be new or empty. ``trace="none"`` adds nothing."""
+    """Run the command. ``trace="none"`` adds nothing to it.
+
+    ``run_dir`` can be reused: files of an earlier run are replaced.
+    """
     run_dir.mkdir(parents=True, exist_ok=True)
+    for stale in [*run_dir.glob("trace-*.jsonl.gz"), *run_dir.glob("process-*")]:
+        stale.unlink()
     config_path = run_dir / "config.txt"
     config_path.write_text(_config_text(spec, run_dir), encoding="utf-8")
     traced = spec.trace != "none"

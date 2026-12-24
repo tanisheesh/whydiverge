@@ -90,7 +90,9 @@ class _Visitor(ast.NodeVisitor):
 
     def _add(self, node: ast.expr, rule: Rule, symbol: str, line: int | None = None) -> None:
         confidence, reason = rule.confidence, rule.reason
-        if self._order_free and rule.category in ("hashseed", "dirorder"):
+        if self._order_free and (
+            rule.category in ("hashseed", "dirorder") or rule is rules.SET_OF_OBJECTS
+        ):
             confidence = _LOWER
             reason += "; the surrounding call hides the order"
         start = line or node.lineno
@@ -161,9 +163,16 @@ class _Visitor(ast.NodeVisitor):
         if rule is None and method in rules.PATH_METHODS and self._looks_like_path(func.value):
             rule = rules.PATH_METHODS[method]
         if rule is None and method == "pop" and not node.args and self._sets.is_set(func.value):
-            rule = rules.SET_POP
+            self._set_order(node, func.value, rules.SET_POP, ".pop")
+            return
         if rule is not None:
             self._add(node, rule, f".{method}")
+
+    def _set_order(self, node: ast.expr, used: ast.expr, rule: Rule, symbol: str) -> None:
+        """Order comes from the hash seed for strings, and from addresses for plain objects."""
+        self._add(node, rule, symbol)
+        if self._sets.may_hold_objects(used):
+            self._add(node, rules.SET_OF_OBJECTS, symbol)
 
     def _looks_like_path(self, node: ast.expr) -> bool:
         if isinstance(node, ast.Call):
@@ -180,12 +189,12 @@ class _Visitor(ast.NodeVisitor):
             if not self._sets.is_set(value):
                 continue
             if name in _TEXT_CALLS and not isinstance(argument, ast.Starred):
-                self._add(node, rules.SET_TEXT, name or "")
+                self._set_order(node, value, rules.SET_TEXT, name or "")
             elif name in _ITERATING_CALLS or is_join or isinstance(argument, ast.Starred):
-                self._add(node, rules.SET_ORDER, "set iteration")
+                self._set_order(node, value, rules.SET_ORDER, "set iteration")
             elif name in ("sorted", "min", "max", "sum"):
                 self._order_free += 1
-                self._add(node, rules.SET_ORDER, "set iteration")
+                self._set_order(node, value, rules.SET_ORDER, "set iteration")
                 self._order_free -= 1
 
     def visit_Name(self, node: ast.Name) -> None:
@@ -234,17 +243,17 @@ class _Visitor(ast.NodeVisitor):
 
     def _iteration(self, iterated: ast.expr) -> None:
         if self._sets.is_set(iterated):
-            self._add(iterated, rules.SET_ORDER, "set iteration")
+            self._set_order(iterated, iterated, rules.SET_ORDER, "set iteration")
 
     def visit_List(self, node: ast.List) -> None:
         for element in node.elts:
             if isinstance(element, ast.Starred) and self._sets.is_set(element.value):
-                self._add(element.value, rules.SET_ORDER, "set iteration")
+                self._set_order(element.value, element.value, rules.SET_ORDER, "set iteration")
         self.generic_visit(node)
 
     visit_Tuple = visit_List  # type: ignore[assignment]  # noqa: N815
 
     def visit_FormattedValue(self, node: ast.FormattedValue) -> None:
         if self._sets.is_set(node.value):
-            self._add(node.value, rules.SET_TEXT, "f-string")
+            self._set_order(node.value, node.value, rules.SET_TEXT, "f-string")
         self.generic_visit(node)
