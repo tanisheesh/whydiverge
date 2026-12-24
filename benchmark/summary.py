@@ -223,7 +223,7 @@ def _costs(summary: dict[str, Any]) -> list[str]:
         rows = [
             [
                 name,
-                f"{row['median_seconds']['none']:.2f} s",
+                f"{1000 * row['median_seconds']['none']:.0f} ms",
                 *(f"{row['slowdown'][mode]:.2f}x" for mode in ("off", "control", "values")),
             ]
             for name, row in summary["overhead"].items()

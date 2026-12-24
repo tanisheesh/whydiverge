@@ -18,7 +18,7 @@ from whydiverge.runner import RunSpec, execute
 from whydiverge.stats import wilson_interval
 
 MODES = ("none", "off", "control", "values")
-REPEATS = 15
+REPEATS = 7
 PROBE_PAIRS = 60
 PROBED = (
     "s_clock_direct",
@@ -30,41 +30,50 @@ PROBED = (
     "s_thread_pool",
     "s_thread_queue",
 )
+TIMED = "import time\nstarted = time.perf_counter()\n{}print(time.perf_counter() - started)\n"
 WORKLOADS = {
-    "startup": "pass\n",
-    "calls": "def f(n):\n    return n if n < 2 else f(n - 1) + f(n - 2)\nprint(f(24))\n",
+    "calls": "def f(n):\n    return n if n < 2 else f(n - 1) + f(n - 2)\nf(25)\n",
     "lines": (
         "def f(n):\n    total = 0\n    for i in range(n):\n        total += i\n"
-        "        total ^= i\n    return total\nprint(f(150000))\n"
+        "        total ^= i\n    return total\nf(400000)\n"
     ),
     "library": (
         "import json\ndata = [{'n': i, 's': str(i)} for i in range(20000)]\n"
-        "for _ in range(8):\n    json.loads(json.dumps(data, indent=1))\nprint('done')\n"
+        "for _ in range(8):\n    json.loads(json.dumps(data, indent=1))\n"
     ),
 }
 
 
 def measure_slowdown() -> dict[str, Any]:
-    """Median wall time of each workload. Modes take turns, so drift hits all of them."""
+    """Median time of each workload. Modes take turns, so drift hits all of them.
+
+    The workload times itself. The time to start Python would otherwise hide
+    most of the slowdown. It is reported on its own, as ``startup``.
+    """
     results: dict[str, Any] = {}
+    startup: dict[str, list[float]] = {mode: [] for mode in MODES}
     for name, source in WORKLOADS.items():
         folder = SCRATCH / "overhead" / name
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "main.py").write_text(source, encoding="utf-8")
-        spec = RunSpec((sys.executable, "main.py"), folder, timeout=120.0)
+        (folder / "main.py").write_text(TIMED.format(source), encoding="utf-8")
+        spec = RunSpec((sys.executable, "main.py"), folder, timeout=300.0)
         times: dict[str, list[float]] = {mode: [] for mode in MODES}
         for _ in range(REPEATS):
             for mode in MODES:
                 result = execute(replace(spec, trace=mode), folder / ".run")
-                times[mode].append(result.seconds)
-        medians = {mode: statistics.median(values) for mode, values in times.items()}
-        results[name] = {
-            "median_seconds": medians,
-            "slowdown": {mode: medians[mode] / medians["none"] for mode in MODES},
-            "seconds": times,
-        }
+                inside = float(result.stdout)
+                times[mode].append(inside)
+                startup[mode].append(result.seconds - inside)
+        results[name] = _slowdown_row(times)
         sys.stderr.write(f"overhead: {name} done\n")
+    results["startup"] = _slowdown_row(startup)
     return results
+
+
+def _slowdown_row(times: dict[str, list[float]]) -> dict[str, Any]:
+    medians = {mode: statistics.median(values) for mode, values in times.items()}
+    slowdown = {mode: medians[mode] / medians["none"] for mode in MODES}
+    return {"median_seconds": medians, "slowdown": slowdown, "seconds": times}
 
 
 def measure_probe_effect(jobs: int) -> dict[str, Any]:
