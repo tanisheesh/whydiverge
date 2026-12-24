@@ -2,7 +2,7 @@
 prompt.md
 PROGRESS.md
 .baselines/
-targets/
+/targets/
 # python
 __pycache__/
 *.py[cod]

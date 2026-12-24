@@ -12,8 +12,10 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from whydiverge import __version__
 from whydiverge.compare import Comparison, Divergence, compare
 from whydiverge.runner import RunResult, RunSpec, execute
+from whydiverge.scan.project import python_files
 from whydiverge.trace import CodeTable
 
 Sites = dict[str, tuple[str, ...]]
@@ -96,10 +98,10 @@ class Lab:
         """Changing the command, its files, the settings or Python starts a new experiment."""
         digest = hashlib.sha256()
         for root in self.spec.roots():
-            for file in sorted(root.glob("*.py")):
+            for file in python_files(root):
                 digest.update(file.read_bytes())
         parts = [
-            self.spec.command, str(self.spec.cwd), self.oracle, self.spec.include,
+            __version__, self.spec.command, str(self.spec.cwd), self.oracle, self.spec.include,
             self.spec.perturb, sys.version, digest.hexdigest(),
         ]  # fmt: skip
         return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:16]
@@ -234,13 +236,20 @@ class Lab:
             self._restore(saved)
             return Verdict(**saved["verdict"])
         before = self.runs
-        results = self.run_many(setup, 2 * pairs)
-        self.note_executed(results[0])
-        verdict = Verdict(MATCH, len(results), 0, 0, statistics.median(r.seconds for r in results))
-        verdict.exit_codes = [result.exit_code for result in results]
-        for left, right in zip(results[::2], results[1::2], strict=True):
-            self._count(verdict, compare(left, right), frozenset())
-        if any(result.hung for result in results):
+        verdict = Verdict(MATCH, 0, 0, 0, 0.0)
+        times: list[float] = []
+        while verdict.compared < pairs:
+            # In small batches, since traces of large programs fill the memory.
+            batch = min(self._jobs, pairs - verdict.compared)
+            results = self.run_many(setup, 2 * batch)
+            if not times:
+                self.note_executed(results[0])
+            times += [result.seconds for result in results]
+            verdict.exit_codes += [result.exit_code for result in results]
+            for left, right in zip(results[::2], results[1::2], strict=True):
+                self._count(verdict, compare(left, right), frozenset())
+        verdict.runs, verdict.seconds = len(times), statistics.median(times)
+        if None in verdict.exit_codes:
             verdict.outcome = HANG
         self._store(key, verdict, self.runs - before)
         return verdict

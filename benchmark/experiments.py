@@ -17,7 +17,7 @@ from whydiverge.runner import RunSpec, execute
 from whydiverge.trace import CodeTable
 
 Place = tuple[str, int]
-PAIRS = int(__import__("os").environ.get("P", Settings().pairs))
+PAIRS = Settings().pairs
 
 
 def _place(text: str) -> Place | None:

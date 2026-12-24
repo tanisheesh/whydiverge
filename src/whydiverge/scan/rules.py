@@ -1,5 +1,6 @@
 """What counts as a source, keyed by fully resolved name."""
 
+import sys
 from dataclasses import dataclass
 
 CATEGORIES = (
@@ -146,6 +147,8 @@ SET_OF_OBJECTS = Rule(
     "identity",
     "iterates a set that may hold objects, which hash by address unless they define __hash__",
     "medium",
+    # Only Linux lets an ordinary process switch address randomisation off.
+    controlled=sys.platform == "linux",
 )
 SET_POP = Rule("hashseed", "set.pop() removes an arbitrary element")
 SET_TEXT = Rule("hashseed", "shows a set, whose order depends on hashes")
