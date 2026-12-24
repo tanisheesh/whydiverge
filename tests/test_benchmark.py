@@ -1,5 +1,6 @@
 """The benchmark's ground truth and the numbers computed from its results."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ from typing import Any
 import pytest
 
 from benchmark.summary import finding_quality, location_quality, render, set_quality, summarise
+from benchmark.systems_summary import render_systems
 from benchmark.truth import Program, load_programs
 from benchmark.workspace import read_rows, run_all
 
@@ -113,8 +115,36 @@ def test_output_baseline_names_the_printing_line(tmp_path: Path) -> None:
     recorder = Path(__file__).parents[1] / "benchmark" / "print_lines.py"
     command = [sys.executable, str(recorder), "main.py", str(tmp_path / "out.json")]
     subprocess.run(command, cwd=tmp_path, check=True)
-    import json
-
     payload = json.loads((tmp_path / "out.json").read_text())
     assert payload["lines"] == ["a", "b", "c", "d"]
     assert payload["places"] == ["main.py:1", "main.py:2", "main.py:2", "main.py:4"]
+
+
+def test_system_table_shows_the_residual(tmp_path: Path) -> None:
+    result = {
+        "status": "partly explained",
+        "causes": [{"control": "clock", "sites": ["a.py:1"], "all_sites": ["a.py:1", "a.py:2"]}],
+        "residual": ["transport.py:240"],
+        "full": {"diverged": 3, "compared": 57},
+        "runs": 400,
+        "uncovered": ["ctypes"],
+    }
+    rates = {
+        "untraced": {"differing": {"output": 28}, "intervals": {"output": [0.8, 1]}, "pairs": 29}
+    }
+    data = {
+        "commit": "6962777a95c3cf16",
+        "rates": rates,
+        "attribution": {"behaviour": {"result": result}},
+    }
+    folder = tmp_path / "systems" / "win32"
+    folder.mkdir(parents=True)
+    (folder / "raft.json").write_text(json.dumps(data))
+    text = render_systems(tmp_path)
+    assert "28 of 29 (96.6%), interval 80 to 100% | not measured" in text
+    assert "clock (1 of 2 call sites) | `transport.py:240` | 3 of 57 | 400" in text
+    assert "Not covered: ctypes" in text
+
+
+def test_no_saved_systems_is_an_empty_section(tmp_path: Path) -> None:
+    assert render_systems(tmp_path).strip() == "## Real systems"

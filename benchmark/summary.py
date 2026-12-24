@@ -148,72 +148,75 @@ def _percent(value: float | None) -> str:
 
 def render(summary: dict[str, Any]) -> str:
     """Markdown tables for one platform."""
-    lines = [f"## Benchmark on `{summary['platform']}`", ""]
     failed = summary["failed"]
-    lines += [f"Failed programs: {len(failed)}", ""]
+    lines = [f"## Benchmark on `{summary['platform']}`", "", f"Failed programs: {len(failed)}", ""]
     lines += [f"- {i['experiment']} / {i['program']}: {i['error']}" for i in failed]
     if "scan" in summary:
-        seeded = summary["scan"]["seeded"]
-        lines += [f"Seeded source lines found: {share(seeded - len(summary['scan']['missed']), seeded)}", ""]  # fmt: skip  # noqa: E501
+        seeded, missed = summary["scan"]["seeded"], summary["scan"]["missed"]
+        lines += [f"Seeded source lines found: {share(seeded - len(missed), seeded)}", ""]
     if "findings" in summary:
-        lines += ["### RQ1: which reported lines are causes", ""]
-        lines += table_lines(
-            ["Reporter", "Reported lines", "Precision", "Recall"],
-            [
-                [
-                    name,
-                    str(row["reported"]),
-                    f"{_percent(row['precision'])} ({row['correct']})",
-                    f"{_percent(row['recall'])} ({row['found']} of {row['causes']})",
-                ]
-                for name, row in summary["findings"].items()
-            ],
-        )
+        lines += _render_findings(summary["findings"])
     if "location" in summary:
-        location = dict(summary["location"])
-        alarms = location.pop("false alarms on decoys")
-        lines += ["### RQ2: is the first reported difference on a right line", ""]
-        lines += table_lines(
-            ["Programs / method", "Differing pairs", "Right line", "Mean distance in lines"],
-            [
-                [
-                    f"{name} ({row['programs']})",
-                    f"{row['differing']} of {row['pairs']}",
-                    share(row["correct"], row["differing"]),
-                    "n/a" if row["mean_distance"] is None else f"{row['mean_distance']:.2f}",
-                ]
-                for name, row in location.items()
-                if not name.startswith("decoys")
-            ],
-        )
-        differs = share(alarms["behaviour_differs"], alarms["pairs"])
-        lines += [f"Decoy-only programs, pairs whose behaviour differed: {differs}", ""]
+        lines += _render_location(dict(summary["location"]))
     if "sets" in summary:
-        sets = summary["sets"]
-        lines += ["### RQ3: does the minimal control set equal the seeded one", ""]
-        lines += table_lines(
-            ["Programs", "Exact set", "Extra controls", "Missing controls"],
-            [
-                [
-                    label,
-                    share(row["exact"], row["programs"]),
-                    str(row["extra"]),
-                    str(row["missing"]),
-                ]
-                for label, row in sets.items()
-                if label in GROUPS.values()
-            ],
+        lines += _render_sets(summary["sets"])
+    return "\n".join(lines + _costs(summary))
+
+
+def _render_findings(findings: dict[str, Any]) -> list[str]:
+    rows = [
+        [
+            name,
+            str(row["reported"]),
+            f"{_percent(row['precision'])} ({row['correct']})",
+            f"{_percent(row['recall'])} ({row['found']} of {row['causes']})",
+        ]
+        for name, row in findings.items()
+    ]
+    title = ["### RQ1: which reported lines are causes", ""]
+    return title + table_lines(["Reporter", "Reported lines", "Precision", "Recall"], rows)
+
+
+def _render_location(location: dict[str, Any]) -> list[str]:
+    alarms = location.pop("false alarms on decoys")
+    rows = [
+        [
+            f"{name} ({row['programs']})",
+            f"{row['differing']} of {row['pairs']}",
+            share(row["correct"], row["differing"]),
+            "n/a" if row["mean_distance"] is None else f"{row['mean_distance']:.2f}",
+        ]
+        for name, row in location.items()
+        if not name.startswith("decoys")
+    ]
+    headers = ["Programs / method", "Differing pairs", "Right line", "Mean distance in lines"]
+    differs = share(alarms["behaviour_differs"], alarms["pairs"])
+    return [
+        "### RQ2: is the first reported difference on a right line",
+        "",
+        *table_lines(headers, rows),
+        f"Decoy-only programs, pairs whose behaviour differed: {differs}",
+        "",
+    ]
+
+
+def _render_sets(sets: dict[str, Any]) -> list[str]:
+    rows = [
+        [label, share(row["exact"], row["programs"]), str(row["extra"]), str(row["missing"])]
+        for label, row in sets.items()
+        if label in GROUPS.values()
+    ]
+    lines = ["### RQ3: does the minimal control set equal the seeded one", ""]
+    lines += table_lines(["Programs", "Exact set", "Extra controls", "Missing controls"], rows)
+    for item in sets["not exact"]:
+        known = ", marked in advance as not controllable here"
+        lines.append(
+            f"- Not exact: `{item['program']}` expected {item['expected']}, found {item['found']}, "
+            f"reported as {item['status']}{known if item['marked_uncontrolled'] else ''}"
         )
-        for item in sets["not exact"]:
-            known = ", marked as not controllable here in advance" if item["marked_uncontrolled"] else ""  # fmt: skip  # noqa: E501
-            lines.append(
-                f"- Not exact: `{item['program']}` expected {item['expected']}, "
-                f"found {item['found']}, reported as {item['status']}{known}"
-            )
-        runs = sets["runs"]
-        lines += ["", f"Program runs per attribution: median {runs['median']}, from {runs['min']} to {runs['max']}", ""]  # fmt: skip  # noqa: E501
-    lines += _costs(summary)
-    return "\n".join(lines)
+    runs = sets["runs"]
+    spread = f"median {runs['median']}, from {runs['min']} to {runs['max']}"
+    return [*lines, "", f"Program runs per attribution, programs with causes: {spread}", ""]
 
 
 def _costs(summary: dict[str, Any]) -> list[str]:
