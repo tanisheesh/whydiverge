@@ -60,3 +60,16 @@ One asyncio example and one threaded example (`experiments/baselines/`), 20 repe
 Not usable as a baseline. There is no `flakypy` distribution on PyPI, a GitHub search for the name returned only unrelated projects, and the thesis on diva-portal.org could not be downloaded (connection timed out on three attempts). The SFFL paper reports that FlakyPy could not reproduce the flaky behaviour in 22 of 26 projects.
 
 `experiments/` therefore uses a plain output diff as the RQ2 baseline.
+
+---
+
+<div align="center">
+
+<h3>Tanish Poddar</h3>
+
+<a href="https://tanisheesh.in"><img src="https://img.shields.io/badge/Website-tanisheesh.in-111111?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"></a>
+<a href="https://linkedin.com/in/tanisheesh"><img src="https://img.shields.io/badge/LinkedIn-tanisheesh-0A66C2?style=flat-square" alt="LinkedIn"></a>
+<a href="https://github.com/tanisheesh"><img src="https://img.shields.io/badge/GitHub-tanisheesh-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="mailto:hi@tanisheesh.in"><img src="https://img.shields.io/badge/Email-hi%40tanisheesh.in-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+
+</div>

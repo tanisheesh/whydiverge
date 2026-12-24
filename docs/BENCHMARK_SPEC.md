@@ -66,3 +66,16 @@ All of these were made on 2026-12-24 during four-pair pilot runs, before the mai
 - Slowdown: the first version timed whole processes. The workloads took a few milliseconds and starting Python about 90, which hid most of the slowdown. That result was discarded. The workloads now time themselves and run longer, and the start is a row of its own.
 - Clarified: `CAUSE` lines always count as correct places for the first divergence, also in programs that have `DIVERGE` lines.
 - The pilot runs were used to find and fix bugs in the tool. The benchmark is therefore a development set and not a held-out test. This is listed as a threat to validity.
+
+---
+
+<div align="center">
+
+<h3>Tanish Poddar</h3>
+
+<a href="https://tanisheesh.in"><img src="https://img.shields.io/badge/Website-tanisheesh.in-111111?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"></a>
+<a href="https://linkedin.com/in/tanisheesh"><img src="https://img.shields.io/badge/LinkedIn-tanisheesh-0A66C2?style=flat-square" alt="LinkedIn"></a>
+<a href="https://github.com/tanisheesh"><img src="https://img.shields.io/badge/GitHub-tanisheesh-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="mailto:hi@tanisheesh.in"><img src="https://img.shields.io/badge/Email-hi%40tanisheesh.in-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+
+</div>
