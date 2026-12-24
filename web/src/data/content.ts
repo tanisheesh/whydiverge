@@ -1,0 +1,68 @@
+/** Shortened output of `attribute`. Every line is also in docs/USAGE.md. */
+export const ATTRIBUTE_COMMAND =
+  "uv run whydiverge attribute --jobs 4 -- python examples/orders.py";
+export const ATTRIBUTE_OUTPUT = [
+  "without controls: 7 of 10 pairs diverged (70.0%, 95% interval 39.7% to 89.2%)",
+  "",
+  "1. clock: time and datetime reads advance by fixed steps",
+  "   call sites: examples/orders.py:13",
+  "   2 other call sites of this kind are not needed",
+  "   output differs at stdout line 4: shift late | shift early",
+  "",
+  "2. hashseed: PYTHONHASHSEED=0",
+  "   value differs at examples/orders.py:10: name = 'coffee' | name = 'tea'",
+  "   output differs at stdout line 2: pack coffee | pack tea",
+] as const;
+
+export const INSTALL_COMMANDS = [
+  "git clone https://github.com/tanisheesh/whydiverge",
+  "cd whydiverge",
+  "uv sync",
+  "uv run whydiverge attribute --jobs 4 -- python examples/orders.py",
+] as const;
+
+export const CONTROLS = [
+  { name: "clock", effect: "time and datetime move by fixed steps" },
+  { name: "rng", effect: "Unseeded random generators get a fixed seed" },
+  { name: "entropy", effect: "os.urandom, secrets and uuid return repeatable bytes" },
+  { name: "hashseed", effect: "PYTHONHASHSEED is set to 0, which fixes the order of sets" },
+  { name: "dirorder", effect: "Directory listings are sorted" },
+  { name: "threads", effect: "One thread runs at a time and switches only when it blocks" },
+  { name: "identity", effect: "id() returns sequence numbers instead of addresses" },
+] as const;
+
+/** Measured values. tests/unit/content.test.ts compares them with docs/RESULTS.md. */
+export const RESULTS = [
+  { metric: "Precision of the scan alone", windows: "70.1%", linux: "70.1%" },
+  { metric: "Precision of scan and attribute", windows: "98.5%", linux: "100.0%" },
+  { metric: "Recall of scan and attribute", windows: "97.1%", linux: "92.6%" },
+  { metric: "Seeded set of causes found exactly", windows: "51 of 52", linux: "48 of 52" },
+  { metric: "Median program runs per attribution", windows: "176", linux: "176" },
+] as const;
+
+export const STEPS = [
+  {
+    title: "Run it twice and compare",
+    text: "Each thread and asyncio task is compared on its own. The first value, step or output line that differs is the starting point.",
+  },
+  {
+    title: "Hold everything fixed",
+    text: "All seven controls go on. If the runs still differ, the cause is outside of what the tool controls, and the report says so.",
+  },
+  {
+    title: "Let go of one at a time",
+    text: "Controls are switched off until only the needed ones are left. Then the same search narrows them down to lines of your code.",
+  },
+  {
+    title: "Confirm with new runs",
+    text: "The result has to hold in 29 fresh pairs of runs. That rules out a divergence rate of 9.8% or more, at 95% confidence.",
+  },
+] as const;
+
+export const LIMITS = [
+  "It runs your command many times. Do not point it at a program that sends mail, charges cards or deletes data.",
+  "Tracing is slow. Tight loops took 47 to 83 times longer on Linux, and over 400 times with values recorded. It can also change how often a race happens.",
+  "A rare race can be missed. All four misses on Linux were races that hardly ever happened on that machine.",
+  "Child processes are not compared, and a clock read through ctypes is not controlled.",
+  "Agreeing runs are not proof. The report says how many runs agreed and which rate that rules out.",
+] as const;
