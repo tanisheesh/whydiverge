@@ -1,0 +1,3 @@
+# whydiverge
+
+Work in progress.

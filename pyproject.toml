@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "whydiverge"
+version = "1.0.0"
+description = "Run a Python program twice, find where the runs first differ, and test which sources of non-determinism caused it."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-only"
+authors = [{ name = "Tanish Poddar", email = "hi@tanisheesh.in" }]
+keywords = ["nondeterminism", "determinism", "flaky-tests", "debugging", "delta-debugging"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Debuggers",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.scripts]
+whydiverge = "whydiverge.cli:main"
+
+[project.urls]
+Repository = "https://github.com/tanisheesh/whydiverge"
+
+[dependency-groups]
+dev = ["hypothesis", "mypy", "pytest", "ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whydiverge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["targets", ".baselines"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "PL", "BLE", "S", "T20", "ANN"]
+ignore = ["ANN401", "PLR2004", "PLR0913", "S101", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "T20", "PLC0415", "ANN"]
+"benchmark/programs/*" = ["ALL"]
+"benchmark/*.py" = ["T20", "S603"]
+"experiments/*" = ["T20", "S603", "INP"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+explicit_package_bases = true
+namespace_packages = true
+mypy_path = ["src", "src/whydiverge/_runtime"]
+exclude = ["^targets/", "^benchmark/programs/", "^experiments/", "^\\.", "^build/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
