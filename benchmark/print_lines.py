@@ -9,6 +9,7 @@ import json
 import runpy
 import sys
 from pathlib import Path
+from types import FrameType
 
 
 class _Recorder(io.TextIOBase):
@@ -18,7 +19,7 @@ class _Recorder(io.TextIOBase):
         self.places: list[str] = []
 
     def write(self, text: str) -> int:
-        frame = sys._getframe(1)
+        frame: FrameType | None = sys._getframe(1)
         while frame is not None and not frame.f_code.co_filename.startswith(self._folder):
             frame = frame.f_back
         place = f"{Path(frame.f_code.co_filename).name}:{frame.f_lineno}" if frame else ""

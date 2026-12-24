@@ -99,7 +99,7 @@ def save(path: Path, make: Callable[[], dict[str, Any]]) -> None:
     if path.exists():
         return
     started = time.perf_counter()
-    payload = {"machine": machine(), "results": make()}
+    payload: dict[str, Any] = {"machine": machine(), "results": make()}
     payload["total_seconds"] = round(time.perf_counter() - started, 1)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")

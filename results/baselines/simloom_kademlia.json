@@ -1,0 +1,222 @@
+{
+ "simloom": "0.5.0",
+ "python": "3.13.18",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "runs": 20,
+ "cases": {
+  "simloom, default": {
+   "status": "ok",
+   "distinct_outputs": 20,
+   "detail": "None",
+   "runs": [
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 3, 4]\nholders beta [0, 4]\nholders gamma [1, 3]\nholders delta [2, 5]\nids {0: '829621b3', 1: 'c88efe1d', 2: '100ea275', 3: 'f1697028', 4: 'b6253503', 5: '0f522d26'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [3, 4]\nholders beta [3, 5]\nholders gamma [4, 5]\nholders delta [1, 2]\nids {0: '43a0827e', 1: '6ce1e300', 2: '58369a14', 3: 'a7e0cb95', 4: 'ca105a18', 5: 'c4096319'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 1, 2, 3]\nholders beta [0, 2, 3]\nholders gamma [0, 2, 3]\nholders delta [1, 3, 4]\nids {0: '858ee326', 1: '51eb5ed4', 2: 'af027f17', 3: 'fc02d96b', 4: '4ee13ab9', 5: '072b26b2'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 3, 4]\nholders beta [3, 4]\nholders gamma [0, 4]\nholders delta [1, 5]\nids {0: 'd86b15f9', 1: '6b6b90fc', 2: '31d20b33', 3: '8417e916', 4: 'a01f858c', 5: '7b254975'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 3, 4]\nholders beta [0, 2, 4]\nholders gamma [0, 2, 4]\nholders delta [1, 4, 5]\nids {0: 'c2d99cad', 1: '0f21076f', 2: 'e5016769', 3: '03614b8d', 4: '28aee624', 5: '26933df0'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 1, 3, 4]\nholders beta [0, 4]\nholders gamma [0, 1]\nholders delta [2, 3, 5]\nids {0: 'e08e08c4', 1: 'd9020a2a', 2: '5f3120e9', 3: '55b9aee2', 4: 'd04d43e5', 5: '3c1e6d6f'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [2, 3, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [1, 3, 5]\nids {0: '08b90271', 1: '36f29541', 2: 'bf6b9e07', 3: '59da758b', 4: '9ff3eac2', 5: '1453d6e1'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [3, 5]\nholders beta [1, 2, 3, 5]\nholders gamma [1, 5]\nholders delta [2, 4]\nids {0: '1a450ca3', 1: 'e0836d34', 2: '6e376b02', 3: 'afa80085', 4: '2efee25a', 5: 'f0307fcc'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [2, 3, 4]\nholders beta [3, 4]\nholders gamma [1, 4]\nholders delta [2, 5]\nids {0: '2f20cda4', 1: 'c08587f6', 2: '3f181a88', 3: 'b7af935b', 4: 'b994b505', 5: '2bb847f3'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [2, 3, 4]\nholders beta [3, 4]\nholders gamma [1, 4]\nholders delta [2, 5]\nids {0: '3d0a2948', 1: 'c4c32841', 2: '61274b71', 3: '963b1a2e', 4: 'e976eb4d', 5: '5dc61ce8'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [3, 5]\nholders beta [1, 2, 3, 5]\nholders gamma [2, 3, 4, 5]\nholders delta [2, 4]\nids {0: 'c2bdbcef', 1: 'f6d671fc', 2: 'f6550670', 3: 'fa97c565', 4: '41d9d7a4', 5: 'f910e684'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [4, 5]\nholders beta [4, 5]\nholders gamma [0, 4, 5]\nholders delta [1, 2, 3]\nids {0: 'c967b647', 1: '21fb89c6', 2: '22ac9651', 3: '458c2a24', 4: '80791aa8', 5: '9c514f83'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 3, 4]\nholders beta [3, 4, 5]\nholders gamma [0, 1, 5]\nholders delta [0, 2]\nids {0: 'd2bf3038', 1: 'cd6253d2', 2: '52ce30de', 3: 'a1d1c7cb', 4: '8aacc186', 5: 'd76ac922'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 5]\nholders beta [0, 5]\nholders gamma [0, 2, 3]\nholders delta [1, 3, 4]\nids {0: 'b6a4ebc3', 1: '2668b66a', 2: 'fcfe7a9a', 3: 'c7d50a2f', 4: '07df05be', 5: '9273d17c'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 1, 2, 3]\nholders beta [0, 1, 3, 5]\nholders gamma [0, 3]\nholders delta [0, 1, 3]\nids {0: '72cce756', 1: '3866b94e', 2: '2937d6e2', 3: '491645d5', 4: '2fc711d6', 5: '22f14369'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 1, 3, 5]\nholders beta [0, 1, 2, 5]\nholders gamma [1, 2, 5]\nholders delta [2, 5]\nids {0: '1a11567a', 1: 'eca8ceed', 2: '623e950d', 3: '2b33bbf7', 4: '2e9b55dd', 5: '74c0298f'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', None, None, 'value-delta']\nholders alpha [1, 2, 3]\nholders beta [0, 1, 2, 5]\nholders gamma [0, 1, 2]\nholders delta [2, 4]\nids {0: '07aa2995', 1: 'dc34d6a0', 2: '2ab53bfd', 3: '08d93fec', 4: '2b0dc8e0', 5: '07d7822d'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 3, 4, 5]\nholders beta [0, 1, 2, 3]\nholders gamma [3, 4]\nholders delta [1, 2, 3, 5]\nids {0: '826a8b37', 1: 'e6f158e2', 2: 'dbdc9fd6', 3: 'eae900ce', 4: 'fc4f6a2c', 5: '2464eb13'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [4, 5]\nholders beta [4, 5]\nholders gamma [0, 3]\nholders delta [0, 2]\nids {0: 'f62e5c10', 1: 'efa26f6c', 2: '6728d59e', 3: 'f622517c', 4: 'b90f3bc2', 5: '8f4f95af'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [1, 4]\nholders beta [0, 1, 4]\nholders gamma [1, 2, 4, 5]\nholders delta [0, 3, 4]\nids {0: '298c87bf', 1: '8e60aec9', 2: 'e1450bde', 3: '3084947a', 4: '9570d9ef', 5: 'c0878a93'}\n"
+    }
+   ]
+  },
+  "simloom, patched": {
+   "status": "ok",
+   "distinct_outputs": 1,
+   "detail": "None",
+   "runs": [
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    },
+    {
+     "outcome": "ok",
+     "error": "None",
+     "stdout": "set alpha True\nset beta True\nset gamma True\nset delta True\nget ['value-alpha', 'value-beta', 'value-gamma', 'value-delta']\nholders alpha [0, 2, 4]\nholders beta [2, 4, 5]\nholders gamma [2, 3, 4]\nholders delta [0, 1, 3]\nids {0: '2e998110', 1: '4bf4c90f', 2: 'd8a735e9', 3: '5e14cab5', 4: 'a4d2c1f4', 5: '13913a64'}\n"
+    }
+   ]
+  }
+ }
+}

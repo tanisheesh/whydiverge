@@ -43,6 +43,7 @@ COMMITS = {
 }
 REQUIREMENTS = ["rpcudp==5.0.1", "u-msgpack-python==2.9.0"]
 PAIRS = 29
+RESULTS = ROOT / "results" / "systems" / sys.platform
 
 
 @dataclass(frozen=True)
@@ -132,10 +133,10 @@ def before_and_after(case: Case, folder: Path) -> dict[str, Any]:
     return rows
 
 
-def run_case(name: str) -> None:
+def run_case(name: str, results: Path = RESULTS) -> None:
     """Everything about one case. Existing results are kept."""
     case = CASES[name]
-    path = ROOT / "results" / "systems" / sys.platform / f"{name}.json"
+    path = results / f"{name}.json"
     if path.exists():
         return
     os.environ["PYTHONPATH"] = str(TARGETS / case.target)
@@ -169,11 +170,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", choices=CASES, action="append")
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--results", type=Path, default=RESULTS)
     args = parser.parse_args()
     if args.fetch:
         fetch()
     for name in args.case or CASES:
-        run_case(name)
+        run_case(name, args.results)
 
 
 if __name__ == "__main__":

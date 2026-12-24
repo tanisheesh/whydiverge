@@ -38,7 +38,8 @@ def test_wilson_interval_matches_published_values() -> None:
     assert low == 0
     assert high == pytest.approx(0.2775, abs=1e-3)
     low, high = wilson_interval(5, 10)
-    assert (low, high) == (pytest.approx(0.2366, abs=1e-3), pytest.approx(0.7634, abs=1e-3))
+    assert low == pytest.approx(0.2366, abs=1e-3)
+    assert high == pytest.approx(0.7634, abs=1e-3)
 
 
 @pytest.mark.parametrize("rate", [0.0, 1.0, -1.0])
