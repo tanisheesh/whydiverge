@@ -6,12 +6,11 @@ import _random
 import os
 import zlib
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.imports import BuiltinLike, PostImport, replace_everywhere
 from whydiverge_rt.sources import Sources
 from whydiverge_rt.streams import Streams
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any

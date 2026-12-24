@@ -11,10 +11,9 @@ from __future__ import annotations
 import _thread
 import sys
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.vclock import VirtualClock
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any

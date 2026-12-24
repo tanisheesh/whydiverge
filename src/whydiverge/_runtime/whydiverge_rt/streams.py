@@ -11,11 +11,10 @@ import _thread
 import sys
 import weakref
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.writer import Writer
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 

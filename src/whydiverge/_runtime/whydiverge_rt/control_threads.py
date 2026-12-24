@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.coop_locks import make_lock_types
 from whydiverge_rt.imports import BuiltinLike, PostImport, replace_everywhere
 from whydiverge_rt.scheduler import Scheduler, Worker
@@ -12,7 +12,6 @@ from whydiverge_rt.scope import Scope
 from whydiverge_rt.streams import Streams
 from whydiverge_rt.vclock import VirtualClock
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import FrameType

@@ -5,7 +5,8 @@ from __future__ import annotations
 import importlib.machinery
 import sys
 
-TYPE_CHECKING = False
+from whydiverge_rt import TYPE_CHECKING
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from types import ModuleType

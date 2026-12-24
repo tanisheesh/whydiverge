@@ -5,9 +5,8 @@ from __future__ import annotations
 import os
 import sys
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from types import FrameType
 
