@@ -215,7 +215,7 @@ def _render_sets(sets: dict[str, Any]) -> list[str]:
             f"reported as {item['status']}{known if item['marked_uncontrolled'] else ''}"
         )
     runs = sets["runs"]
-    spread = f"median {runs['median']}, from {runs['min']} to {runs['max']}"
+    spread = f"median {runs['median']:g}, from {runs['min']} to {runs['max']}"
     return [*lines, "", f"Program runs per attribution, programs with causes: {spread}", ""]
 
 
