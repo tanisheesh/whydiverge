@@ -1,0 +1,191 @@
+# Using whydiverge
+
+`whydiverge` runs a Python program several times, finds where the runs first differ, and tests which sources of non-determinism are responsible.
+
+> [!WARNING]
+> `record` and `attribute` run your command, and `attribute` runs it many times. Do not point it at a program that sends mail, charges cards or deletes data.
+
+---
+
+## 1. Installation
+
+Python 3.12 or newer is needed, both for the tool and for the program under test. The package is not on PyPI. Install it from a clone:
+
+```bash
+git clone https://github.com/tanisheesh/whydiverge
+cd whydiverge
+uv sync
+uv run whydiverge --version
+```
+
+To use it on a project with its own environment, install it as a tool. The program under test does not need whydiverge installed:
+
+```bash
+uv tool install ./whydiverge
+```
+
+No accounts, keys or environment variables are needed.
+
+---
+
+## 2. Quick example
+
+```bash
+uv run whydiverge scan examples/orders.py
+uv run whydiverge attribute --jobs 4 -- python examples/orders.py
+uv run whydiverge report --format html -o report.html
+```
+
+`examples/orders.py` reads the clock twice, once harmlessly, and iterates over a set. The output of `attribute`:
+
+```text
+controlling clock, hashseed is enough: no divergence in 29 pairs of runs (rules out a divergence rate of 9.8% or more, at 95% confidence), and each one is needed
+
+command: python examples/orders.py
+without controls: 7 of 10 pairs diverged (70.0%, 95% interval 39.7% to 89.2%)
+
+1. clock: time and datetime reads advance by fixed steps
+   call sites: examples/orders.py:13
+   2 other call sites of this kind are not needed
+   without this control, the outcome is 'diverge' after 2 runs
+   value differs at examples/orders.py:13: time.time_ns = 1798111943349092000 | time.time_ns = 1798111943610886900
+   output differs at stdout line 4: shift late | shift early
+
+2. hashseed: PYTHONHASHSEED=0
+   without this control, the outcome is 'diverge' after 2 runs
+   value differs at examples/orders.py:10: name = 'coffee' | name = 'tea'
+   output differs at stdout line 2: pack coffee | pack tea
+
+static findings in code that ran: 5, confirmed as a cause: 2 (767 more in code that did not run)
+  examples/orders.py:10 set iteration
+  examples/orders.py:13 time.time_ns
+not tested: rng, no source of this kind was read in any run
+not tested: entropy, no source of this kind was read in any run
+not tested: dirorder, no source of this kind was read in any run
+program runs used: 286
+```
+
+---
+
+## 3. Commands
+
+| Command | What it does | Runs your program |
+|---|---|---|
+| `scan <path>` | Lists lines that may cause a divergence | No |
+| `record -- <command>` | Runs once and saves a trace | Once |
+| `diff <a> <b>` | Shows the first difference between two recordings | No |
+| `attribute -- <command>` | Finds a minimal set of controls that makes the runs match | Many times |
+| `report [path]` | Shows a saved attribution as text, JSON or HTML | No |
+
+Everything after `--` is run as it is, as a list of arguments and without a shell. The traced code is what lies in the current folder and in the folder of the script. Installed packages are left out unless you name them with `--include`.
+
+### `scan`
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--json` | off | Print JSON |
+| `--category NAME` | all | Only this category, can be repeated |
+
+### `record`
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-o FOLDER` | `.whydiverge/recordings/<n>` | Where to save. A folder with files in it is refused |
+| `--controls LIST` | `none` | Controls to switch on: names with commas, `all` or `none` |
+| `--flow-only` | off | Do not record values. Faster |
+
+### `attribute`
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-o FOLDER` | `.whydiverge/attribution` | Results and the journal. Run the same command again to continue after an interruption |
+| `--pairs N` | 29 | Pairs of runs that confirm a result |
+| `--search-pairs N` | 8 | Pairs of runs for each step of the search |
+| `--baseline-pairs N` | 10 | Pairs of runs that measure the rate without controls |
+| `--controls LIST` | `all` | Controls to consider |
+| `--oracle` | `behaviour` | `behaviour` also compares the control flow, `output` only the output and the exit status |
+| `--jobs N` | 1 | Runs at the same time. Keep 1 if the program uses a fixed port or file |
+| `--no-sites` | off | Stop at the controls, do not narrow down to call sites |
+
+### Options of both `record` and `attribute`
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--timeout SECONDS` | 60, then ten times the median run and at least 10 | Time limit per run |
+| `--include PACKAGE` | none | Also trace this installed package, can be repeated |
+| `--no-perturb` | off | Do not permute directory listings |
+| `--max-events N` | 2,000,000 | Events with full detail per run. After that, only checksums are kept |
+
+---
+
+## 4. Controls
+
+| Control | What it does | Limited to single call sites |
+|---|---|---|
+| `clock` | `time` and `datetime` move by fixed steps | Yes |
+| `rng` | Unseeded `random` generators get a fixed seed | Yes |
+| `entropy` | `os.urandom`, `secrets` and `uuid` return repeatable bytes | Yes |
+| `hashseed` | Sets `PYTHONHASHSEED=0` | No |
+| `dirorder` | Directory listings are sorted | Yes |
+| `threads` | One thread runs at a time and switches only when it blocks | No |
+| `identity` | `id()` returns sequence numbers. On Linux, address randomisation is also off | Yes |
+
+---
+
+## 5. Reading the result
+
+| Headline | Meaning |
+|---|---|
+| `no divergence in 29 pairs of runs (rules out ...)` | The runs agreed. A rarer divergence is still possible, and the line says how rare |
+| `controlling clock, hashseed is enough` | These controls make the runs agree, and without any one of them they differ |
+| `... a residual divergence remains` | Some causes were removed. The report lists where the runs still differ |
+| `the divergence could not be attributed` | No control changed anything. The cause is outside of what the tool controls |
+
+Each finding of `scan` gets one of these results: `cause`, `not needed`, `not executed`, or `no control` for sources the tool cannot control, such as the network.
+
+---
+
+## 6. Exit status
+
+| Status | Meaning |
+|---|---|
+| 0 | No divergence was found, or the command does not look for one |
+| 1 | A divergence was found |
+| 2 | The tool could not do its work. The message says why |
+
+---
+
+## 7. Limits
+
+- Code in extension modules and calls through `ctypes` cannot be controlled. Modules of this kind are listed as "not covered".
+- Network timing, process ids, port numbers and socket handles come from the operating system and are not controlled.
+- On Windows, the order of a set of plain objects cannot be controlled, because address randomisation cannot be switched off for a single process.
+- With the `threads` control, a loop that waits by spinning, without any blocking call, never ends. It is reported as a hang.
+- Child processes get the same controls, but their traces are not compared.
+- `python -I`, `-E` and `-S` ignore `PYTHONPATH`, so they cannot be traced.
+- An unused source can be the first different value in `diff`. Use `attribute` to sort it out.
+
+---
+
+## 8. Error messages
+
+| Message | How to fix it |
+|---|---|
+| `no trace was written` | The command has to start Python 3.12 or newer, without `-I`, `-E` or `-S` |
+| `command not found` | Check the first word after `--` |
+| `no command given` | Write the command after `--` |
+| `... is not empty` | Choose another folder with `-o` |
+| `no saved attribution at ...` | Run `whydiverge attribute` first, or give the folder you passed to `-o` |
+
+---
+
+<div align="center">
+
+<h3>Tanish Poddar</h3>
+
+<a href="https://tanisheesh.in"><img src="https://img.shields.io/badge/Website-tanisheesh.in-111111?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"></a>
+<a href="https://linkedin.com/in/tanisheesh"><img src="https://img.shields.io/badge/LinkedIn-tanisheesh-0A66C2?style=flat-square" alt="LinkedIn"></a>
+<a href="https://github.com/tanisheesh"><img src="https://img.shields.io/badge/GitHub-tanisheesh-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="mailto:hi@tanisheesh.in"><img src="https://img.shields.io/badge/Email-hi%40tanisheesh.in-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+
+</div>

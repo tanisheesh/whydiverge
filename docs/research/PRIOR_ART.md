@@ -19,6 +19,7 @@ Web searches (general index, not a systematic review of ACM or IEEE databases) f
 |---|---|---|---|
 | [reprotest `--auto-build`](https://salsa.debian.org/reproducible-builds/reprotest) 0.7.33 | Builds a package with everything fixed, then varies one build-environment factor at a time and keeps a factor varied when the artifact does not change. Prints the factors that broke reproducibility | Source, `check_auto` | **Same core idea: intervene on environment factors and rerun.** Works on build artifacts and factors outside the program (time, locale, umask, file order). One rebuild per factor, so a factor that only sometimes matters can be missed. No thread schedule, RNG or in-process clock, no call sites |
 | [AID](https://arxiv.org/abs/2003.09539) (SIGMOD 2020) | Finds the root cause of intermittent failures by intervening on runtime predicates, using group testing over an approximate causal graph | Paper | Needs a pass/fail failure and assumes a single root cause. Interventions are on program predicates, not on sources of non-determinism |
+| [BugDoc](https://arxiv.org/abs/2004.06530) (SIGMOD 2020) | Runs a pipeline with new combinations of parameter values and reports minimal combinations that make it fail | Paper, definitions and algorithms | Same shape of question: a minimal set, found by running experiments. The factors are parameters of a pipeline, not sources of non-determinism. The paper says that its definition does not capture intermittent failures. Added after the first version of this page, because the first search missed it |
 | [Choi and Zeller](https://www.st.cs.uni-saarland.de/papers/issta2002/choi-zeller.pdf) (ISSTA 2002) | Delta debugging over the differences between a passing and a failing thread schedule | Paper | Schedules only, and needs a capture/replay tool |
 | [De-Flake Your Tests](https://doi.org/10.1109/ICSME46990.2020.00083) (ICSME 2020) | DIVERGENCE: first control-flow divergence between failing and passing traces. 82% accuracy in Google case studies | Paper | Reports where, not which source. C++ and Java |
 | FlakyPy (Ahmad et al.) | DIVERGENCE for Python, adds local variable values | **Not read**; only described through the SFFL paper | See "FlakyPy" below |
@@ -31,7 +32,7 @@ Web searches (general index, not a systematic review of ACM or IEEE databases) f
 
 ## What this means for the claim
 
-`RESEARCH.md` section 2 says the search found no paper doing causal attribution by intervention. **That is too strong.** Intervention for root causes is established (Choi and Zeller, AID), and `reprotest --auto-build` already applies it to environment factors.
+`RESEARCH.md` section 2 says the search found no paper doing causal attribution by intervention. **That is too strong.** Intervention for root causes is established (Choi and Zeller, AID, BugDoc), and `reprotest --auto-build` already applies it to environment factors.
 
 What this search did not find is a tool that does all of the following together:
 
