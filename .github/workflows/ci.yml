@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           node=false; bun=false; pnpm=false; pnpm_pkg_mgr=false
           python=false; go=false; flutter=false; e2e=false
-          go_mod_file=""
+          go_mod_file=""; pnpm_pkg_file=""
           node_version="$NODE_DEFAULT_VERSION"
           python_version="$PYTHON_DEFAULT_VERSION"
 
@@ -92,6 +92,7 @@ jobs:
               node=true
               if node -e 'const p=require(process.argv[1]); process.exit(typeof p.packageManager==="string" && p.packageManager.startsWith("pnpm@") ? 0 : 1)' "$d/package.json" 2>/dev/null; then
                 pnpm_pkg_mgr=true
+                [ -z "$pnpm_pkg_file" ] && pnpm_pkg_file="$d/package.json"
               fi
             fi
             { [ -f "$d/bun.lockb" ] || [ -f "$d/bun.lock" ]; } && bun=true
@@ -113,7 +114,7 @@ jobs:
 
           {
             echo "resolved_dirs=$resolved_dirs"
-            echo "node=$node"; echo "bun=$bun"; echo "pnpm=$pnpm"; echo "pnpm_pkg_mgr=$pnpm_pkg_mgr"
+            echo "node=$node"; echo "bun=$bun"; echo "pnpm=$pnpm"; echo "pnpm_pkg_mgr=$pnpm_pkg_mgr"; echo "pnpm_pkg_file=$pnpm_pkg_file"
             echo "python=$python"; echo "go=$go"; echo "go_mod_file=$go_mod_file"; echo "flutter=$flutter"; echo "e2e=$e2e"
             echo "node_version=$node_version"; echo "python_version=$python_version"
           } >> "$GITHUB_OUTPUT"
@@ -127,6 +128,7 @@ jobs:
       - if: steps.detect.outputs.pnpm == 'true' && steps.detect.outputs.pnpm_pkg_mgr == 'true'
         uses: pnpm/action-setup@v6
         with:
+          package_json_file: ${{ steps.detect.outputs.pnpm_pkg_file }}
           cache: true
           cache_dependency_path: "**/pnpm-lock.yaml"
 
