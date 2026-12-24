@@ -40,19 +40,15 @@ reviews:
     - "!**/playwright-report/**"
 
   path_instructions:
-    - path: "**/{app/api,api,server,routes,webhooks}/**"
+    - path: "src/whydiverge/_runtime/**"
       instructions: |
-        - Verify strict Zod/Pydantic input validation before DB writes (no mass assignment).
-        - Verify both authentication AND resource ownership/authorization checks (prevent IDOR).
-        - Check webhook signature verification uses HMAC-SHA256 + timingSafeEqual on raw body.
-        - Flag any hardcoded secrets, SSRF risks, or unvalidated LLM JSON outputs.
-        - Ensure non-empty error handling with clean HTTP status codes.
-    - path: "**/components/**"
+        - This code runs inside the user's program. It may only import the standard library.
+        - Flag imports at module level that are slow or that could change the program under test.
+        - Flag any call into objects of the traced program (repr, hash, eq of unknown types).
+    - path: "src/whydiverge/**"
       instructions: |
-        - Enforce reusable primitives (`components/ui/`) vs feature components (`components/features/`).
-        - Flag AI-slop UI clichés (purple/pink gradients, neon glows, fake hardcoded metrics, emoji UI headings, dead buttons).
-        - Ensure Loading, Empty, Error, and Populated states are all handled.
-        - Check semantic HTML, keyboard focusability, accessibility labels, and responsive overflow safety.
+        - Commands are run as argument lists. Flag shell strings and anything the user did not pass.
+        - Results must never be described as "deterministic", only as "no divergence in n runs".
     - path: "**/{tests,test,e2e,__tests__}/**"
       instructions: |
         - Verify real assertions on behavior, edge cases, and failure status codes (400/401/403/404).

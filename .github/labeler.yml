@@ -6,22 +6,22 @@
 
 changed-files-labels-limit: 6
 
-frontend:
+scan:
   - changed-files:
       - any-glob-to-any-file:
-          - "**/components/**"
-          - "**/app/**/*.tsx"
-          - "**/src/**/*.tsx"
-          - "**/*.css"
+          - "src/whydiverge/scan/**"
 
-backend:
+runtime:
   - changed-files:
       - any-glob-to-any-file:
-          - "**/app/api/**"
-          - "**/server/**"
-          - "**/routes/**"
-          - "**/prisma/**"
-          - "**/*.py"
+          - "src/whydiverge/_runtime/**"
+
+benchmark:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "benchmark/**"
+          - "experiments/**"
+          - "results/**"
 
 tests:
   - changed-files:
