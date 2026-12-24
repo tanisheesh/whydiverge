@@ -31,7 +31,13 @@ whydiverge = "whydiverge.cli:main"
 Repository = "https://github.com/tanisheesh/whydiverge"
 
 [dependency-groups]
-dev = ["hypothesis", "mypy", "pytest", "ruff"]
+dev = [
+    "hypothesis",
+    "mypy",
+    "pytest",
+    "pytest-xdist>=3.9.0",
+    "ruff",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/whydiverge"]

@@ -1,0 +1,111 @@
+"""Attribution on small programs, with few runs to stay fast."""
+
+import json
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from whydiverge import attribution
+from whydiverge.attribute import Attributor
+from whydiverge.attribution import Attribution, Settings
+from whydiverge.findings import CAUSE, NO_CONTROL, NOT_NEEDED, NOT_RUN, judge, scan_program
+from whydiverge.runner import RunSpec
+
+FAST = Settings(pairs=5, search_pairs=3, baseline_pairs=3, witness_attempts=5, jobs=3)
+Attribute = Callable[..., tuple[Attribution, dict[int, str]]]
+
+
+@pytest.fixture
+def attribute(tmp_path: Path, project: Callable[..., Path]) -> Attribute:
+    def start(source: str, settings: Settings = FAST) -> tuple[Attribution, dict[int, str]]:
+        spec = RunSpec((sys.executable, "main.py"), project(main=source))
+        result = Attributor(spec, tmp_path / "out", settings).run()
+        judged = judge(scan_program(spec), result)
+        return result, {item.finding.line: item.status for item in judged}
+
+    return start
+
+
+def test_two_causes_and_a_decoy(attribute: Attribute) -> None:
+    result, lines = attribute(
+        """\
+        import random, time, uuid
+        start = time.time()
+        print(random.random())
+        print(uuid.uuid4())
+        if len(str(start)) == 0:
+            print(time.time())
+        """
+    )
+    assert result.status == attribution.EXPLAINED
+    assert result.controls == ["rng", "entropy"]
+    assert lines == {2: NOT_NEEDED, 3: CAUSE, 4: CAUSE, 6: NOT_RUN}
+    assert result.causes[0].evidence is not None
+    assert result.causes[0].evidence["value"]["where"] == "main.py:3"
+
+
+def test_only_the_needed_call_site_is_named(attribute: Attribute) -> None:
+    result, lines = attribute(
+        """\
+        import time
+        a = time.time_ns()
+        b = time.time_ns()
+        print(b)
+        """
+    )
+    assert result.causes[0].sites == ["main.py:3"]
+    assert lines == {2: NOT_NEEDED, 3: CAUSE}
+
+
+def test_repeatable_program(attribute: Attribute) -> None:
+    result, _ = attribute("import time\nt = time.time()\nprint(1)\n")
+    assert result.status == attribution.NO_DIVERGENCE
+    assert result.causes == []
+    assert result.ruled_out is not None
+
+
+def test_uncontrolled_cause_leaves_a_residual(attribute: Attribute) -> None:
+    result, lines = attribute(
+        """\
+        import os, random
+        print(random.random())
+        print("pid", os.getpid())
+        """
+    )
+    assert result.status == attribution.PARTIAL
+    assert result.controls == ["rng"]
+    assert result.residual == ["output@stdout line 2"]
+    assert lines[3] == NO_CONTROL
+
+
+def test_only_uncontrolled_causes(attribute: Attribute) -> None:
+    result, _ = attribute("import os\nprint(os.getpid())\n")
+    assert result.status == attribution.UNEXPLAINED
+    assert result.causes == []
+
+
+def test_program_that_always_hangs(attribute: Attribute) -> None:
+    settings = Settings(pairs=2, search_pairs=1, baseline_pairs=1, timeout=1.5)
+    result, _ = attribute("import threading\nthreading.Event().wait()\n", settings)
+    assert result.status == attribution.UNEXPLAINED
+    assert "timeout" in result.notes[0]
+
+
+def test_interrupted_attribution_continues_from_the_journal(
+    attribute: Attribute, tmp_path: Path
+) -> None:
+    source = "import random\nprint(random.random())\n"
+    first, _ = attribute(source)
+    lines = {path: path.read_text() for path in (tmp_path / "out").glob("*.jsonl")}
+    assert lines
+    again, _ = attribute(source)
+    assert again.controls == first.controls
+    assert again.runs <= first.runs + 2 * FAST.witness_attempts
+
+
+def test_result_survives_json(attribute: Attribute) -> None:
+    result, _ = attribute("import random\nprint(random.random())\n")
+    copy = Attribution.from_dict(json.loads(json.dumps(result.to_dict())))
+    assert json.dumps(copy.to_dict()) == json.dumps(result.to_dict())

@@ -3,7 +3,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
-def job(number):
+def job(number):  # DIVERGE
     time.sleep(0.003)
     return number
 
