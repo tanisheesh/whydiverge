@@ -1,0 +1,82 @@
+{
+  "versions": {
+    "simloom": "0.5.0",
+    "simloop": "0.2.2"
+  },
+  "python": "3.13.18 (main, Nov 24 2026, 17:01:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "results": {
+    "simloom/asyncio/default": {
+      "first": {
+        "ok": false,
+        "error": "SimloomNondeterminismError",
+        "message": "seed 1 produced two different universes \u2014 the test is nondeterministic in a way the choice tape does not control (iterating a set/dict keyed by object identity, a stray real time.time()/random not routed through simloom, or threads doing real work). First divergence at event #11:\n  run A: {'seq': 11, 'kind': 'clock_jump', 't': 0.0012428384775075186}\n  run B: {'seq': 11, 'kind': 'clock_jump', 't': 0.0030335717358474334}"
+      },
+      "distinct_in_runs": 20,
+      "runs": 20
+    },
+    "simloom/asyncio/patched": {
+      "first": {
+        "ok": true,
+        "value": "{'outcome': 'ok', 'digest': 'ade2e25419b325fa'}",
+        "stdout": "d c b a parity=0\nd c b a parity=0"
+      },
+      "distinct_in_runs": 1,
+      "runs": 20
+    },
+    "simloom/threads/default": {
+      "first": {
+        "ok": true,
+        "value": "{'outcome': 'ok', 'digest': 'b0755b69aaceec88'}",
+        "stdout": "acbfdegh\nadecbhgf"
+      },
+      "distinct_in_runs": 20,
+      "runs": 20
+    },
+    "simloom/threads/patched": {
+      "first": {
+        "ok": true,
+        "value": "{'outcome': 'ok', 'digest': '3c6d491b2e2907fa'}",
+        "stdout": "abcdgefh\ncabdfegh"
+      },
+      "distinct_in_runs": 20,
+      "runs": 20
+    },
+    "simloom/raw-socket": {
+      "first": {
+        "ok": false,
+        "error": "EscapedSimulationError",
+        "message": "loop.sock_sendall escapes the simulation: this network API is not simulated (see docs/determinism.md for the full boundary)"
+      },
+      "distinct_in_runs": 1,
+      "runs": 20
+    },
+    "simloop/asyncio": {
+      "first": {
+        "ok": true,
+        "value": "'no failure'",
+        "stdout": "b a c d parity=0"
+      },
+      "distinct_in_runs": 17,
+      "runs": 20
+    },
+    "simloop/threads": {
+      "first": {
+        "ok": true,
+        "value": "'no failure'",
+        "stdout": "bdacgfhe"
+      },
+      "distinct_in_runs": 20,
+      "runs": 20
+    },
+    "simloop/raw-socket": {
+      "first": {
+        "ok": true,
+        "value": "'simloop: failed at seed 1 (0 seeds passed first)\\n\\nlast 6 trace events:\\n  [t=0.0000] schedule seq=0  driver  TaskStepMethWrapper\\n  [t=0.0000] run      seq=0  driver  TaskStepMethWrapper\\n  [t=0.00",
+        "stdout": ""
+      },
+      "distinct_in_runs": 1,
+      "runs": 20
+    }
+  }
+}

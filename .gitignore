@@ -1,0 +1,27 @@
+# local working files
+prompt.md
+PROGRESS.md
+.baselines/
+targets/
+# python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+# secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+# tool output
+.whydiverge/
+brag-output/

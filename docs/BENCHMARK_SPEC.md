@@ -1,0 +1,62 @@
+# Benchmark specification
+
+Written on 2026-12-24, **before** the tool existed and before any benchmark run. Changes after that are listed at the end with the reason.
+
+## Programs
+
+At least 40 small programs in `benchmark/programs/`, one file each, standard library only, each finishing in under about a second.
+
+| Group | Prefix | Purpose |
+|---|---|---|
+| Single cause | `s_` | At least three per control: clock, rng, entropy, hashseed, dirorder, threads, identity |
+| Two causes | `d_` | Both needed for the runs to match |
+| Three causes | `t_` | All three needed |
+| Decoy only | `n_` | Sources are present but cannot affect control flow or output |
+
+Some programs in the first three groups also contain decoys. Alias imports (`from time import monotonic as tick`) and a local wrapper module must appear.
+
+## Ground truth
+
+Ground truth is written in the program as comments, by construction, and read by the harness:
+
+- `# CAUSE: <control>` on the line with a source that changes the behaviour
+- `# DECOY: <control>` on the line with a source that cannot
+- `# DIVERGE` on each line that may be reported as the first divergence. If absent, the `CAUSE` lines are used
+
+The set of causes of a program is the set of controls on its `CAUSE` lines. A program with `# UNCONTROLLED: <platform>` has a cause that the tool is not expected to control on that platform. The right answer there is a residual.
+
+## Definitions
+
+- **Match:** same exit status, same stdout and stderr, and the same control flow in every logical stream of in-scope code. Memory addresses in the default `repr` form (`at 0x...`) are normalised.
+- **Decoy:** changes no output and no control flow. It may change values.
+- **Controls:** `clock`, `rng`, `entropy`, `hashseed`, `dirorder`, `threads`, `identity`.
+- **Directory order** does not vary between runs on one machine, so when it is not controlled it is permuted at random in each run. Python documents the order as arbitrary. This is the only source that is perturbed.
+
+## Metrics
+
+| Question | Metric |
+|---|---|
+| Scan, exit check | Every `CAUSE` and `DECOY` line is reported with the right category (recall 1.0 on seeded lines) |
+| RQ1 | Precision and recall of reported lines against `CAUSE` lines, for `scan` alone and for `scan` plus `attribute`. Counted per finding, pooled over all programs |
+| RQ2 | Share of runs where the first reported divergence is on a `DIVERGE` line, and distance in source lines to the nearest one. Baseline: the line that printed the first differing output line |
+| RQ3 | Size of the minimal control set, share of programs where it equals the ground truth, residual divergence |
+| RQ4 | Slowdown of tracing against an untraced run, number of program runs per attribution |
+
+## Settings fixed in advance
+
+- Confirmation uses 29 independent pairs (58 runs): this rules out a divergence rate of 0.1 or more at 95% confidence.
+- Search uses fewer pairs, and the result is always confirmed with the full number.
+- A program that never diverges in the baseline pairs counts as "no divergence", and is not dropped from the tables.
+- Timeout per run: ten times the median baseline run, at least 10 seconds. A timeout is recorded as a hang.
+- No exclusions. A program that fails to run is reported as failed.
+- Benchmark programs are not changed to improve a result. A bug in a program (its ground truth is wrong by construction) may be fixed, and is listed below.
+
+## Exit checks
+
+1. `scan` finds every seeded source.
+2. The first divergence is correct on every single-cause program, and there is no divergence on a program without sources over 29 pairs.
+3. `attribute` returns exactly the seeded set on two-cause and three-cause programs, and never includes a control that appears only as a decoy.
+
+## Changes after this version
+
+None yet.
