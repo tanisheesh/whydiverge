@@ -66,6 +66,7 @@ Unless noted, these were made on 2026-12-24 during four-pair pilot runs, before 
 - Slowdown: the first version timed whole processes. The workloads took a few milliseconds and starting Python about 90, which hid most of the slowdown. That result was discarded. The workloads now time themselves and run longer, and the start is a row of its own.
 - Clarified: `CAUSE` lines always count as correct places for the first divergence, also in programs that have `DIVERGE` lines.
 - After the main run on Linux: `s_thread_pool` was reported as "unexplained" with the note that no control changes the result. That note was wrong. All controls did remove the divergence, but it was so rare (first seen in run 55) that the runs without controls also agreed when they were checked again. The tool now reports this case as "too rare to attribute". The saved results are from before this change and were **not** run again. No setting was changed.
+- After the main run: `clockutil.py` in `s_clock_wrapper` got `__all__ = ["now"]`, because a code scanner took its re-export for an unused import. The names and the clock reads are the same.
 - The pilot runs were used to find and fix bugs in the tool. The benchmark is therefore a development set and not a held-out test. This is listed as a threat to validity.
 
 ---

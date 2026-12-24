@@ -8,6 +8,7 @@ import sys
 import threading
 
 from whydiverge_rt import (
+    TYPE_CHECKING,
     blocking,
     control_clock,
     control_os,
@@ -25,7 +26,6 @@ from whydiverge_rt.tracer import Tracer
 from whydiverge_rt.vclock import VirtualClock
 from whydiverge_rt.writer import Writer
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 

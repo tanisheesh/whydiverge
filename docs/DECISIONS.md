@@ -186,6 +186,18 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 
 ---
 
+## ADR-11 — The website replays recorded runs
+
+**Context:** A visitor should see within seconds what a divergence is and what a control does. The tool itself starts processes and needs CPython 3.12 or newer.
+
+**Decision & Reason:** The site is a static Next.js app in `web/`. Its demo replays runs of `examples/orders.py` that a script recorded, and the page says so. Running visitors' code on a server would need a sandbox and a budget. Python in the browser has no processes and no real threads, so the result would not be what the tool does.
+
+**Tradeoff Accepted:** Visitors cannot try their own program on the page. The recording has to be made again when the example changes, and a test fails until that is done.
+
+**Reversal Trigger:** None planned.
+
+---
+
 ## What I'd improve next
 
 - **Child processes** — they get the same controls, but their traces are not compared.

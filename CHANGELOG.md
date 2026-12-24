@@ -6,6 +6,13 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+## [Unreleased]
+
+### ✨ Added
+- Website with a demo that replays recorded runs, in `web/`
+
+---
+
 ## [1.0.0] — 2026-12-24
 
 ### ✨ Added

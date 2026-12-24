@@ -33,7 +33,7 @@ def one_run(patched: bool) -> dict[str, Any]:
         with contextlib.redirect_stdout(out):
             result = simloom.run(kademlia_network.main, seed=1, **(PATCHED if patched else {}))
         outcome = {"outcome": str(result.outcome), "error": str(getattr(result, "error", ""))[:300]}
-    except BaseException as error:  # noqa: BLE001 - the error is the result here
+    except Exception as error:  # noqa: BLE001 - the error is the result here
         outcome = {"outcome": type(error).__name__, "error": str(error)[:300]}
     return {**outcome, "stdout": out.getvalue()}
 

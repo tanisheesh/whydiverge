@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import zlib
 
-TYPE_CHECKING = False
+from whydiverge_rt import TYPE_CHECKING
+
 if TYPE_CHECKING:
     from types import CodeType, FrameType
     from typing import Any

@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import threading
 
+from whydiverge_rt import TYPE_CHECKING
 from whydiverge_rt.imports import BuiltinLike, PostImport
 from whydiverge_rt.scheduler import Scheduler
 from whydiverge_rt.vclock import VirtualClock
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any

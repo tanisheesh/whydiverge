@@ -11,6 +11,11 @@ scan:
       - any-glob-to-any-file:
           - "src/whydiverge/scan/**"
 
+website:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "web/**"
+
 runtime:
   - changed-files:
       - any-glob-to-any-file:

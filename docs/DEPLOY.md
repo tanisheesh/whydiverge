@@ -1,10 +1,37 @@
-# Releasing whydiverge
+# Deploying and Releasing whydiverge
 
-whydiverge is a command line tool. There is no server to deploy, so this page covers releases only. For development, see [SETUP.md](SETUP.md).
+The website and the tool are independent: a push to `main` updates the website, a tag releases the tool. For development, see [SETUP.md](SETUP.md).
 
 ---
 
-## 1. Before a Release
+## 1. Website
+
+| Item | Value |
+|---|---|
+| Address | https://whydiverge.tanisheesh.in |
+| Host | Vercel, project `whydiverge`, connected to this repository |
+| Root directory | `web` |
+| Node.js | 24, from `web/.nvmrc` |
+| Variables | `NEXT_PUBLIC_APP_URL` (public address), `INDEXNOW_KEY` (search indexing) |
+
+A pull request gets a preview, and a merge to `main` goes live. Changes to documents alone do not start a build.
+
+Check a deployment:
+
+```bash
+curl -s https://whydiverge.tanisheesh.in/api/health                # "status":"ok"
+curl -sI https://whydiverge.tanisheesh.in | grep -i content-security
+# INDEXNOW_KEY tells the tests that this site has a key. Any value works
+cd web && INDEXNOW_KEY=set BASE_URL=https://whydiverge.tanisheesh.in pnpm test:e2e
+```
+
+To go back, open the project on Vercel, choose the last good deployment and select *Instant Rollback*. Then revert the commit on `main`.
+
+The workflow `seo-ping.yml` tells Bing and IndexNow about changes after each production deployment. It needs the repository variable `INDEXNOW_KEY` on GitHub with the same value as on Vercel, and the address of the site as the homepage of the repository. Without them it does nothing.
+
+---
+
+## 2. Before a Release
 
 ```bash
 uv sync --locked
@@ -20,7 +47,7 @@ uv build
 
 ---
 
-## 2. Release
+## 3. Release
 
 ```bash
 git tag v1.0.0
@@ -33,7 +60,7 @@ The package is not published on PyPI. The workflow does not do that either.
 
 ---
 
-## 3. Check a Release
+## 4. Check a Release
 
 ```bash
 uv tool install dist/whydiverge-1.0.0-py3-none-any.whl
@@ -43,7 +70,7 @@ whydiverge attribute -- python examples/orders.py
 
 ---
 
-## 4. Taking a Release Back
+## 5. Taking a Release Back
 
 Releases on Zenodo cannot be deleted. Fix the problem, raise the version and release again. Note in `CHANGELOG.md` which version should not be used.
 

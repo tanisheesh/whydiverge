@@ -87,6 +87,11 @@ A test passes, fails, and passes again. A replay of a distributed system takes a
 ### 6.4 Report
 - Text, JSON, and one HTML file without scripts and without external files.
 
+### 6.5 Website
+- Shows what the tool does with recorded runs, and says that they are recorded.
+- Shows measured results together with their limits. Numbers have to match `docs/RESULTS.md`.
+- No accounts, cookies or analytics.
+
 ---
 
 ## 7. Edge Cases & Failure Behavior

@@ -6,12 +6,11 @@ import _random
 import builtins
 import os
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.imports import BuiltinLike, replace_everywhere
 from whydiverge_rt.sources import Sources
 from whydiverge_rt.values import summarise
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from types import TracebackType

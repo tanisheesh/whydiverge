@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import sys
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.streams import Streams
 from whydiverge_rt.values import changed_locals, names_by_line, summarise
 from whydiverge_rt.writer import CHUNK, CODE_SHIFT, KIND_SHIFT, STREAM_SHIFT, Writer
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import CodeType

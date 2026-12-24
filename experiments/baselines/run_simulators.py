@@ -30,7 +30,7 @@ def capture(run: Callable[[], Any]) -> dict[str, Any]:
         with contextlib.redirect_stdout(out):
             value = run()
         return {"ok": True, "value": repr(value)[:200], "stdout": out.getvalue().strip()}
-    except BaseException as error:  # noqa: BLE001 - the error is the result here
+    except Exception as error:  # noqa: BLE001 - the error is the result here
         return {"ok": False, "error": type(error).__name__, "message": str(error)[:600]}
 
 

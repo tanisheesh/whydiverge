@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.scheduler import Scheduler
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from types import TracebackType
     from typing import Any

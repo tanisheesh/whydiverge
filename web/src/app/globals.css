@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --panel: #f5f6f8;
+  --line: #d9dde3;
+  --ink: #15181d;
+  --quiet: #555c68;
+  --accent: #b45309;
+  --accent-ink: #ffffff;
+  --accent-wash: #fdf0e1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111417;
+    --panel: #191d21;
+    --line: #30363d;
+    --ink: #e7eaee;
+    --quiet: #a2aab5;
+    --accent: #f2a14a;
+    --accent-ink: #1b1206;
+    --accent-wash: #33240f;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

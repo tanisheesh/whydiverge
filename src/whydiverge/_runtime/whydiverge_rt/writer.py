@@ -15,9 +15,8 @@ from __future__ import annotations
 import zlib
 from _json import encode_basestring_ascii
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 

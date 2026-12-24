@@ -12,6 +12,7 @@
 | Static scan | `ast` | No import of the scanned code |
 | Tests | pytest, Hypothesis | Windows and Linux |
 | Checks | Ruff, mypy in strict mode | Same commands locally and in CI |
+| Website | Next.js, TypeScript, Tailwind CSS | In `web/`, separate from the tool, hosted on Vercel |
 
 ---
 
@@ -53,6 +54,7 @@ src/whydiverge/
 benchmark/          seeded programs, experiments, summary tables
 experiments/        real systems and other tools
 results/            saved results, one folder per platform
+web/                website: landing page, health endpoint, search files
 ```
 
 ### Runtime
@@ -63,6 +65,9 @@ Turns one setup, that is a set of controls and optionally of call sites, into a 
 
 ### Attributor
 Asks the lab one question after the other. It never looks at traces itself.
+
+### Website
+A Next.js app of static pages. It has no database, no login and one dynamic endpoint, `/api/health`. The demo on the page replays runs that `web/scripts/record_demo.py` recorded. It never runs Python on the server or in the browser. `/api/openapi.json` and `/api-docs` describe the endpoint.
 
 ---
 

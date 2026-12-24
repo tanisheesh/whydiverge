@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from whydiverge_rt import TYPE_CHECKING
 from whydiverge_rt.config import Config
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.streams import Streams
 from whydiverge_rt.values import summarise
 from whydiverge_rt.writer import Writer
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any

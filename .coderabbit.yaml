@@ -49,6 +49,9 @@ reviews:
       instructions: |
         - Commands are run as argument lists. Flag shell strings and anything the user did not pass.
         - Results must never be described as "deterministic", only as "no divergence in n runs".
+    - path: "web/**"
+      instructions: |
+        - Check the website rules in AGENTS.md: pnpm, App Router, colour variables, facts only from web/src/data, and accessibility at 375 px and 1280 px.
     - path: "**/{tests,test,e2e,__tests__}/**"
       instructions: |
         - Verify real assertions on behavior, edge cases, and failure status codes (400/401/403/404).

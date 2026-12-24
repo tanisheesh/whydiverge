@@ -1,6 +1,7 @@
 """Delta debugging (Zeller and Hildebrandt's ``ddmin``)."""
 
 from collections.abc import Callable, Sequence
+from functools import cache
 
 
 def ddmin[T](items: Sequence[T], accept: Callable[[tuple[T, ...]], bool]) -> tuple[T, ...]:
@@ -9,13 +10,7 @@ def ddmin[T](items: Sequence[T], accept: Callable[[tuple[T, ...]], bool]) -> tup
     ``accept(items)`` must be true for the full set. The caller has to check
     that. Results are cached, so ``accept`` sees each subset at most once.
     """
-    cache: dict[tuple[T, ...], bool] = {}
-
-    def check(subset: tuple[T, ...]) -> bool:
-        if subset not in cache:
-            cache[subset] = accept(subset)
-        return cache[subset]
-
+    check = cache(accept)
     current = tuple(items)
     if not current or check(()):
         return ()

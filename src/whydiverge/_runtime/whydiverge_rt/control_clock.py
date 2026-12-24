@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import time
 
-from whydiverge_rt import originals
+from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.imports import BuiltinLike, PostImport, replace_everywhere
 from whydiverge_rt.sources import Sources
 from whydiverge_rt.vclock import MONOTONIC_EPOCH, WALL_EPOCH, VirtualClock
 
-TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any

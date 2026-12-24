@@ -12,9 +12,9 @@ import time
 import types
 
 if "--python-clock" in sys.argv:
-    clock = types.ModuleType("pysyncobj.monotonic")
-    clock.monotonic = lambda: time.monotonic()  # noqa: PLW0108 - looks the function up each time
-    sys.modules["pysyncobj.monotonic"] = clock
+    def monotonic() -> float:  # looks the function up each time
+        return time.monotonic()
+    sys.modules["pysyncobj.monotonic"] = types.SimpleNamespace(monotonic=monotonic)
 
 from pysyncobj import SyncObj, SyncObjConf, replicated
 

@@ -50,6 +50,8 @@ uv run whydiverge --help
    uv run ruff check . && uv run mypy . && uv run pytest -n 4
    ```
 
+   For changes in `web/`, also run the commands for the website in [`docs/SETUP.md`](docs/SETUP.md#3-run-the-checks). It uses pnpm.
+
 4. **Open a pull request** targeting `main`:
    - Use the commit format for the PR title too, because the squash merge turns it into the commit on `main` (e.g. `✨ report: list uncovered modules`).
    - Fill out the PR template explaining **what** changed, **why**, and **how** it was verified.
