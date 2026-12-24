@@ -55,6 +55,7 @@ ignore = ["ANN401", "PLR2004", "PLR0913", "S101", "S311"]
 "tests/*" = ["S", "T20", "PLC0415", "ANN"]
 "benchmark/programs/*" = ["ALL"]
 "benchmark/*.py" = ["T20", "S603"]
+"examples/*" = ["T20", "INP"]
 "experiments/*" = ["T20", "S603", "S607", "PLC0415", "INP"]
 
 [tool.mypy]

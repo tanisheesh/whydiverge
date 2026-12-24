@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to **whydiverge** are documented here.
+
+This format is based on [Keep a Changelog](https://keepachangelog.com), and releases follow [Semantic Versioning](https://semver.org).
+
+---
+
+## [1.0.0] — 2026-12-24
+
+### ✨ Added
+- `scan` lists lines that may make two runs differ, also behind aliases and wrapper modules
+- `record` saves a trace of one run, `diff` shows the first difference between two of them
+- `attribute` finds a minimal set of controls that makes the runs agree, narrows it down to call sites, and reports what remains
+- Controls for the clock, random generators, entropy, the hash seed, directory order, thread scheduling and object identity
+- `report` shows a result as text, JSON or one HTML file
+- A benchmark of 52 programs with known causes, and experiments with PySyncObj and Kademlia
+
+---
+
+[1.0.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.0.0
+
+---
+
+<div align="center">
+
+<h3>Tanish Poddar</h3>
+
+<a href="https://tanisheesh.in"><img src="https://img.shields.io/badge/Website-tanisheesh.in-111111?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"></a>
+<a href="https://linkedin.com/in/tanisheesh"><img src="https://img.shields.io/badge/LinkedIn-tanisheesh-0A66C2?style=flat-square" alt="LinkedIn"></a>
+<a href="https://github.com/tanisheesh"><img src="https://img.shields.io/badge/GitHub-tanisheesh-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+<a href="mailto:hi@tanisheesh.in"><img src="https://img.shields.io/badge/Email-hi%40tanisheesh.in-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+
+</div>

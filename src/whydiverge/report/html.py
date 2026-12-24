@@ -5,7 +5,7 @@ from typing import Any
 
 from whydiverge import controls
 from whydiverge.attribution import Attribution, Cause
-from whydiverge.findings import JudgedFinding
+from whydiverge.findings import CAUSE, NOT_RUN, JudgedFinding
 from whydiverge.report.terminal import _headline, percent
 
 _STYLE = """
@@ -16,7 +16,8 @@ h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
 code, td.code { font-family: ui-monospace, Consolas, monospace; font-size: .875rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--line);
-  vertical-align: top; overflow-wrap: anywhere; }
+  vertical-align: top; }
+td code { overflow-wrap: anywhere; } td:has(> code) { min-width: 12rem; }
 .scroll { overflow-x: auto; } .cause { color: var(--mark); font-weight: 600; }
 .quiet { color: var(--quiet); }
 """
@@ -27,6 +28,14 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
     body = "".join(f"<tr>{''.join(f'<td>{cell}</td>' for cell in row)}</tr>" for row in rows)
     table = f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
     return f'<div class="scroll">{table}</div>'
+
+
+def _facts(rows: list[list[str]]) -> str:
+    """Name and value pairs. The name is the header of its row."""
+    body = "".join(
+        f'<tr><th scope="row">{escape(name)}</th><td>{value}</td></tr>' for name, value in rows
+    )
+    return f'<div class="scroll"><table>{body}</table></div>'
 
 
 def _code(text: object) -> str:
@@ -56,9 +65,10 @@ def _cause(cause: Cause) -> str:
 
 def _findings(judged: list[JudgedFinding]) -> str:
     rows = []
-    for item in judged:
+    ran = [item for item in judged if item.status != NOT_RUN]
+    for item in sorted(ran, key=lambda item: item.status != CAUSE):
         finding = item.finding
-        style = "cause" if item.status == "cause" else "quiet"
+        style = "cause" if item.status == CAUSE else "quiet"
         rows.append(
             [
                 _code(f"{finding.file}:{finding.line}"),
@@ -68,7 +78,8 @@ def _findings(judged: list[JudgedFinding]) -> str:
                 escape(finding.reason),
             ]
         )
-    return _table(["Line", "Category", "Source", "Result", "Why it was reported"], rows)
+    table = _table(["Line", "Category", "Source", "Result", "Why it was reported"], rows)
+    return f"{table}<p>{len(judged) - len(ran)} more findings are in code that did not run.</p>"
 
 
 def render(result: Attribution, judged: list[JudgedFinding]) -> str:
@@ -90,7 +101,7 @@ def render(result: Attribution, judged: list[JudgedFinding]) -> str:
         facts.append(["Not tested", escape("; ".join(reasons))])
     if result.uncovered:
         facts.append(["Not covered, extension modules", escape(", ".join(result.uncovered))])
-    sections = [f"<h1>{escape(_headline(result))}</h1>", _table(["", ""], facts)]
+    sections = [f"<h1>{escape(_headline(result))}</h1>", _facts(facts)]
     if result.causes:
         sections.append("<h2>Causes</h2>" + "".join(map(_cause, result.causes)))
     if result.residual:

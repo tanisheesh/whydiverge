@@ -14,6 +14,10 @@ SOURCE = """\
 import random
 value = random.random()
 print("<b>&", value)
+
+
+def never_called():
+    return random.random()
 """
 
 
@@ -56,6 +60,7 @@ def test_attribute_and_report(folder: Path, capsys: pytest.CaptureFixture[str]) 
     shown = capsys.readouterr().out
     assert "controlling rng is enough: no divergence in 4 pairs of runs" in shown
     assert "deterministic" not in shown
+    assert "code that ran: 1, confirmed as a cause: 1 (1 more in code that did not run)" in shown
 
     assert main(["report"]) == 0
     assert capsys.readouterr().out == shown
@@ -64,6 +69,8 @@ def test_attribute_and_report(folder: Path, capsys: pytest.CaptureFixture[str]) 
     assert main(["report", "--format", "html", "-o", "r.html"]) == 0
     page = (folder / "r.html").read_text(encoding="utf-8")
     assert "<b>&" not in page
+    assert "main.py:7" not in page
+    assert "1 more findings are in code that did not run" in page
     assert "&lt;b&gt;&amp;" in page
     assert "http" not in page
     assert "<script" not in page

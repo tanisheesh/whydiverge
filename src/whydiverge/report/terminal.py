@@ -5,7 +5,7 @@ from typing import Any
 from whydiverge import attribution, controls
 from whydiverge.attribution import Attribution, Cause
 from whydiverge.compare import Comparison
-from whydiverge.findings import CAUSE, JudgedFinding
+from whydiverge.findings import CAUSE, NOT_RUN, JudgedFinding
 from whydiverge.scan.scanner import ScanResult
 from whydiverge.stats import ruled_out_rate
 
@@ -132,7 +132,11 @@ def attribution_text(result: Attribution, judged: list[JudgedFinding]) -> str:
         lines.append("")
     if judged:
         confirmed = [item for item in judged if item.status == CAUSE]
-        lines.append(f"static findings: {len(judged)}, confirmed as a cause: {len(confirmed)}")
+        ran = sum(item.status != NOT_RUN for item in judged)
+        lines.append(
+            f"static findings in code that ran: {ran}, confirmed as a cause: {len(confirmed)} "
+            f"({len(judged) - ran} more in code that did not run)"
+        )
         lines += [f"  {f.finding.file}:{f.finding.line} {f.finding.symbol}" for f in confirmed]
     if result.uncovered:
         lines.append(
