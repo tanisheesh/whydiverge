@@ -16,7 +16,7 @@ const SECTIONS = [
   },
   {
     heading: "What the tool collects",
-    body: "whydiverge runs on your own machine and sends no data anywhere. Its recordings can contain values from your program, such as names or keys. They stay in the .whydiverge folder of your project until you delete them, so check a report before you share it.",
+    body: "whydiverge runs on your own machine and sends no data anywhere. Its recordings can contain values from your program, such as names or keys. They stay on your machine, by default in the .whydiverge folder of your project or in the folder you choose with -o, until you delete them. Check a recording or report before you share it.",
   },
   {
     heading: "Hosting and third parties",

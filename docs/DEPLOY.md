@@ -21,12 +21,13 @@ Check a deployment:
 ```bash
 curl -s https://whydiverge.tanisheesh.in/api/health                # "status":"ok"
 curl -sI https://whydiverge.tanisheesh.in | grep -i content-security
-cd web && BASE_URL=https://whydiverge.tanisheesh.in pnpm test:e2e
+# INDEXNOW_KEY tells the tests that this site has a key. Any value works
+cd web && INDEXNOW_KEY=set BASE_URL=https://whydiverge.tanisheesh.in pnpm test:e2e
 ```
 
 To go back, open the project on Vercel, choose the last good deployment and select *Instant Rollback*. Then revert the commit on `main`.
 
-The workflow `seo-ping.yml` tells Bing and IndexNow about changes after each production deployment.
+The workflow `seo-ping.yml` tells Bing and IndexNow about changes after each production deployment. It needs the repository variable `INDEXNOW_KEY` on GitHub with the same value as on Vercel, and the address of the site as the homepage of the repository. Without them it does nothing.
 
 ---
 

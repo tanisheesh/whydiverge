@@ -25,7 +25,7 @@ export const CONTROLS = [
   { name: "clock", effect: "time and datetime move by fixed steps" },
   { name: "rng", effect: "Unseeded random generators get a fixed seed" },
   { name: "entropy", effect: "os.urandom, secrets and uuid return repeatable bytes" },
-  { name: "hashseed", effect: "PYTHONHASHSEED is set to 0, which fixes the order of sets" },
+  { name: "hashseed", effect: "PYTHONHASHSEED is set to 0, so strings hash the same in every run" },
   { name: "dirorder", effect: "Directory listings are sorted" },
   { name: "threads", effect: "One thread runs at a time and switches only when it blocks" },
   { name: "identity", effect: "id() returns sequence numbers instead of addresses" },
@@ -39,6 +39,15 @@ export const RESULTS = [
   { metric: "Seeded set of causes found exactly", windows: "51 of 52", linux: "48 of 52" },
   { metric: "Median program runs per attribution", windows: "176", linux: "176" },
 ] as const;
+
+export const BENCHMARK_PROGRAMS = 52;
+
+/** PySyncObj on Windows, from the same document. */
+export const PYSYNCOBJ = {
+  outputUntraced: "27 of 29",
+  outputControlled: "0 of 29",
+  flowControlled: "17 of 29",
+} as const;
 
 export const STEPS = [
   {

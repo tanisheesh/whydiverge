@@ -10,6 +10,7 @@ import {
   CONTROLS,
   INSTALL_COMMANDS,
   LIMITS,
+  PYSYNCOBJ,
   STEPS,
 } from "@/data/content";
 import { REPO_URL, TAGLINE, docUrl } from "@/lib/site";
@@ -57,7 +58,7 @@ export default function HomePage() {
       <Section
         id="output"
         title="What does whydiverge print?"
-        intro="The smallest set of causes that explains the difference, the lines behind each cause, and one example of what changed. This is the output for the program above, shortened."
+        intro="A set of causes in which each one is needed, the lines behind each cause, and one example of what changed. This is the output for the program above, shortened."
       >
         <TerminalBlock
           label="Output of attribute"
@@ -103,9 +104,10 @@ export default function HomePage() {
         <ResultsTable />
         <p className="mt-6 max-w-2xl leading-7 text-quiet">
           The benchmark was written together with the tool, so these numbers are not a forecast for
-          other programs. On PySyncObj, a Raft library, 27 of 29 pairs on Windows had different
-          output. With all controls on, none did. Its control flow still differed in 17 of 29 pairs,
-          and the tool reports that part as unexplained.{" "}
+          other programs. On PySyncObj, a Raft library, the output differed in{" "}
+          {PYSYNCOBJ.outputUntraced} pairs of runs on Windows. With all controls on, it differed in{" "}
+          {PYSYNCOBJ.outputControlled}. The control flow still differed in{" "}
+          {PYSYNCOBJ.flowControlled} pairs, and the tool reports that part as unexplained.{" "}
           <a href={docUrl("docs/RESULTS.md")} className={TEXT_LINK}>
             All tables
           </a>

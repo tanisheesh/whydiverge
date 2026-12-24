@@ -11,7 +11,8 @@
 name: Search indexing ping
 
 on:
-  deployment_status:
+  repository_dispatch:
+    types: ["vercel.deployment.success"]
   workflow_dispatch:
 
 permissions:
@@ -22,8 +23,7 @@ jobs:
     if: >-
       vars.INDEXNOW_KEY != '' &&
       (github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-      startsWith(github.event.deployment.environment, 'Production')))
+      github.event.client_payload.environment == 'production')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -41,7 +41,7 @@ test("crawlers find the sitemap, and every page in it works", async ({ request }
 
 test("the IndexNow route shows a key only if one is set", async ({ request }) => {
   const response = await request.get("/indexnow-key.txt");
-  expect(response.status()).toBe(process.env.BASE_URL || process.env.INDEXNOW_KEY ? 200 : 404);
+  expect(response.status()).toBe(process.env.INDEXNOW_KEY?.trim() ? 200 : 404);
 });
 
 test("each page has its own title, description and address", async ({ page }) => {

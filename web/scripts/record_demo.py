@@ -7,6 +7,7 @@ printed. The page shows these recordings, it does not run Python.
 """
 
 import json
+import os
 import platform
 import sys
 import tempfile
@@ -27,13 +28,22 @@ SETTINGS: dict[str, tuple[str, ...]] = {
 }
 
 
+def record(spec: RunSpec, folder: Path) -> list[str]:
+    """Output lines of one run. A run that failed must not end up on the page."""
+    result = execute(spec, folder)
+    if result.exit_code != 0:
+        error = result.stderr.decode(errors="replace")
+        raise SystemExit(f"run with controls {spec.controls} failed, nothing saved:\n{error}")
+    return result.stdout.decode().splitlines()
+
+
 def main() -> None:
+    os.environ.pop("PYTHONHASHSEED", None)  # a seed from the shell would hold a cause fixed
     recorded: dict[str, list[list[str]]] = {}
     with tempfile.TemporaryDirectory() as scratch:
         for name, controls in SETTINGS.items():
             spec = RunSpec((sys.executable, "examples/orders.py"), ROOT, controls=controls)
-            results = [execute(spec, Path(scratch) / "run") for _ in range(RUNS)]
-            recorded[name] = [result.stdout.decode().splitlines() for result in results]
+            recorded[name] = [record(spec, Path(scratch) / "run") for _ in range(RUNS)]
     payload = {
         "recorded": datetime.now(UTC).date().isoformat(),
         "whydiverge": __version__,

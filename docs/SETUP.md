@@ -51,7 +51,7 @@ pnpm lint && pnpm format:check && pnpm typecheck
 pnpm build && pnpm test && pnpm test:e2e
 ```
 
-`pnpm dev` starts it at `http://localhost:3000`. Two optional variables are explained in `web/.env.example`. After a change to `examples/orders.py`, record the demo again:
+`pnpm dev` starts it at `http://localhost:3000`. Two optional variables are explained in `web/.env.example`. After a change to `examples/orders.py`, go back to the root of the repository and record the demo again:
 
 ```bash
 uv run python web/scripts/record_demo.py

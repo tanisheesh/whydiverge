@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ATTRIBUTE_OUTPUT, CONTROLS, RESULTS } from "@/data/content";
+import { ATTRIBUTE_OUTPUT, BENCHMARK_PROGRAMS, CONTROLS, PYSYNCOBJ, RESULTS } from "@/data/content";
 import { demoSource } from "@/lib/demo";
 import { DESCRIPTION } from "@/lib/site";
 
@@ -38,6 +38,22 @@ describe("facts on the page", () => {
   it("match the generated results", () => {
     expect(RESULTS.map((row) => row.windows)).toEqual(measured("win32"));
     expect(RESULTS.map((row) => row.linux)).toEqual(measured("linux"));
+  });
+
+  it("match the results for PySyncObj on Windows", () => {
+    const section = read("docs/RESULTS.md").split("### pysyncobj on `win32`")[1] ?? "";
+    const pairs = (setting: string, column: number) =>
+      cells(section, setting)[column]?.match(/^\d+ of \d+/)?.[0];
+    expect(PYSYNCOBJ.outputUntraced).toBe(pairs("untraced", 2));
+    expect(PYSYNCOBJ.outputControlled).toBe(pairs("all controls", 2));
+    expect(PYSYNCOBJ.flowControlled).toBe(pairs("all controls", 3));
+  });
+
+  it("name the size of the benchmark", () => {
+    for (const { windows, linux } of [RESULTS[3]])
+      expect([windows, linux].every((cell) => cell.endsWith(`of ${BENCHMARK_PROGRAMS}`))).toBe(
+        true,
+      );
   });
 
   it("show output that the usage guide has too", () => {

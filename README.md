@@ -40,7 +40,7 @@
 
 Your test passes, fails, and passes again. The suspects are always the same: the clock, random numbers, hash seeds, threads, directory order. A scan of the code lists dozens of them, and most are harmless.
 
-whydiverge finds out which ones matter. It runs your program again and again with some sources held fixed, until it has a smallest set that makes the runs agree. You do not change your code, and you do not need a failing assertion: a different output or a different path through the code is enough.
+whydiverge finds out which ones matter. It runs your program again and again with some sources held fixed, until it has a minimal set that makes the runs agree. You do not change your code, and you do not need a failing assertion: a different output or a different path through the code is enough.
 
 ```text
 $ whydiverge attribute -- python examples/orders.py
@@ -59,7 +59,7 @@ controlling clock, hashseed is enough: no divergence in 29 pairs of runs
 
 - **`scan`** — a list of lines that may cause a divergence, also behind aliases and wrapper modules. Runs nothing.
 - **`record` and `diff`** — the first value, step and output line in which two runs differ, per thread and asyncio task.
-- **`attribute`** — the smallest set of causes that explains the divergence, down to single lines, and what remains unexplained.
+- **`attribute`** — a minimal set of causes that explains the divergence, down to single lines, and what remains unexplained.
 - **`report`** — the result as text, JSON or one HTML file.
 
 It never claims that a program is deterministic. It says how many runs agreed, and which divergence rate that rules out.

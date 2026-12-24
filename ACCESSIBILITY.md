@@ -12,14 +12,17 @@ We aim to conform to **WCAG 2.1 Level AA** on all pages of the website.
 
 ## What Is Tested
 
-Playwright and axe-core check these points for every page in CI, at 375 px and 1280 px, in light and dark mode:
+Playwright and axe-core run in CI at 375 px and 1280 px. On the home, privacy, terms and 404 pages, in light and dark mode:
 
 - No violations of the WCAG 2.1 A and AA rules that axe-core can detect
 - No horizontal scrolling of the page
+
+On the home page only:
+
 - Buttons and navigation links are at least 40 px high
 - The demo works with the keyboard alone
 
-The browser in these tests is Chromium. Firefox, Safari and screen readers are not tested automatically.
+The page for unexpected errors has no automatic test. The browser in these tests is Chromium. Firefox, Safari and screen readers are not tested automatically.
 
 ---
 

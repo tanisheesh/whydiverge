@@ -1,13 +1,15 @@
-import { RESULTS } from "@/data/content";
+import { BENCHMARK_PROGRAMS, RESULTS } from "@/data/content";
 
 export function ResultsTable() {
   return (
     <table className="w-full border-collapse text-left text-[15px]">
-      <caption className="sr-only">Results on 52 benchmark programs, on Windows and Linux</caption>
+      <caption className="sr-only">
+        Results on {BENCHMARK_PROGRAMS} benchmark programs, on Windows and Linux
+      </caption>
       <thead>
         <tr className="border-b border-line text-sm text-quiet">
           <th scope="col" className="py-2 pr-4 font-medium">
-            52 programs
+            {BENCHMARK_PROGRAMS} programs
           </th>
           <th scope="col" className="py-2 pr-4 text-right font-medium">
             Windows
