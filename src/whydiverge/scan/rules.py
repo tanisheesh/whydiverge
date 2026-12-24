@@ -41,6 +41,9 @@ _NETWORK = Rule(
 _POLL = Rule(
     "network", "which sockets are ready depends on kernel timing", "medium", controlled=False
 )
+_FOREIGN = Rule(
+    "native", "calls C code, which may read any source unseen", "medium", controlled=False
+)
 _WHO_AM_I = Rule("identity", "the operating system chooses this number", controlled=False)
 
 RULES: dict[str, Rule] = {
@@ -57,6 +60,7 @@ RULES: dict[str, Rule] = {
             "clock", "reads the current time when called without an argument", source_up_to_args=0
         ),
     ),
+    **_table("ctypes.CDLL ctypes.WinDLL ctypes.PyDLL ctypes.cdll.LoadLibrary", _FOREIGN),
     "time.strftime": Rule(
         "clock", "formats the current time when no time is given", source_up_to_args=1
     ),

@@ -44,7 +44,10 @@ def _claim_process(run_dir: str) -> int:
 
 
 def _uncovered_modules(scope: Scope) -> list[str]:
-    """Extension modules that did not come with Python. Patches cannot see inside them."""
+    """Extension modules that did not come with Python, and ``ctypes``.
+
+    Patches cannot see inside them.
+    """
     found = set()
     for name, module in list(sys.modules.items()):
         file = getattr(module, "__file__", None)
@@ -52,6 +55,8 @@ def _uncovered_modules(scope: Scope) -> list[str]:
             continue
         if "site-packages" in file or "dist-packages" in file or scope.name(file) is not None:
             found.add(name)
+    if "ctypes" in sys.modules:
+        found.add("ctypes")
     return sorted(found)
 
 

@@ -78,7 +78,7 @@ def normalise(output: bytes) -> bytes:
 def _config_text(spec: RunSpec, run_dir: Path) -> str:
     """One ``key<TAB>value`` pair per line, which the runtime can read without imports."""
     pairs = [
-        ("run_dir", str(run_dir.resolve())),
+        ("run_dir", str(run_dir)),
         *(("root", str(root)) for root in spec.roots()),
         *(("control", name) for name in spec.controls),
         *(("limited", name) for name, _ in spec.sites),
@@ -134,6 +134,7 @@ def execute(spec: RunSpec, run_dir: Path, table: CodeTable | None = None) -> Run
 
     ``run_dir`` can be reused: files of an earlier run are replaced.
     """
+    run_dir = run_dir.resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     for stale in [*run_dir.glob("trace-*.jsonl.gz"), *run_dir.glob("process-*")]:
         stale.unlink()
