@@ -14,7 +14,8 @@
 # and scraper bots inflate them far beyond real people.
 #
 # The `repo-traffic` branch is outside the "Protect main" ruleset and no
-# other workflow runs on pushes to it. Skips on private repos (raw badge URLs
+# other workflow runs on pushes to it. A vercel.json on the branch disables
+# Vercel deployments for it (no "deploy failed" emails). Skips on private repos (raw badge URLs
 # would not render publicly). First run: `gh workflow run repo-traffic.yml`.
 
 name: Repo traffic
@@ -158,7 +159,10 @@ jobs:
         if: env.HAS_BOT_TOKEN == 'true' && steps.branch.outputs.skip == 'false'
         run: |
           set -euo pipefail
-          git add history.json badges
+          # This orphan branch holds no app code. Vercel reads vercel.json from the pushed
+          # commit itself, so this file stops Vercel from building (and failing on) the branch.
+          printf '{\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
+          git add history.json badges vercel.json
           if git diff --cached --quiet; then
             echo "Traffic unchanged since the last snapshot."
             exit 0
