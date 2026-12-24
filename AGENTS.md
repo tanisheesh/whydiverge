@@ -12,6 +12,7 @@ Follow these rules on every file you create or modify in **whydiverge**.
   - `src/whydiverge/` runs in the tool's own process: scan, runner, compare, lab, attribute, reports, CLI.
   - `src/whydiverge/_runtime/` runs inside the user's program. They share only the config file, the trace file and the names of the controls.
 - **Layers of the tool:** `runner` starts one run, `trace` reads it, `compare` compares two, `lab` repeats runs and keeps the journal, `attribute` decides what to run. A layer only calls the ones before it.
+- **Website:** `web/` is a Next.js app. It shares no code with the tool, and the tool never depends on it.
 - **Reusability (Rule of Two):** Extract any helper that is needed twice.
 - **No simulator:** no simulated network, no fault injection, no custom event loop. Controls are thin patches on what the program already calls.
 
@@ -46,7 +47,19 @@ Follow these rules on every file you create or modify in **whydiverge**.
 
 ---
 
-## 5. Security
+## 5. Website Rules (`web/`)
+
+- Use **pnpm**, never npm, yarn or bun. Pin exact versions.
+- App Router only. Server components by default, `"use client"` only for state or browser APIs. Files are `kebab-case`, exports are named, except where Next.js needs a default export.
+- No `any` and no `@ts-ignore`.
+- **Colours** come from the variables in `web/src/app/globals.css`: neutral surfaces and one accent. No gradients, glows, glass effects or decorative cards.
+- **Facts** on the page live in `web/src/data/content.ts`, and a test compares them with `docs/RESULTS.md` and `docs/USAGE.md`. The demo replays `web/src/data/demo-runs.json`, which `web/scripts/record_demo.py` writes from real runs. Never edit that file by hand.
+- Every page needs one `h1`, its own title (under 60 characters), a description (150 to 160) and a canonical address. A new page also goes into `sitemap.ts` and `llms.txt`.
+- Works at 375 px and 1280 px, in light and dark mode, with the keyboard, and with no accessibility violations.
+
+---
+
+## 6. Security
 
 - Commands are lists of arguments. Never use `shell=True` and never run anything that the user did not pass.
 - Text from a traced program is escaped in the HTML report. The report has no scripts and loads nothing.
@@ -54,7 +67,7 @@ Follow these rules on every file you create or modify in **whydiverge**.
 
 ---
 
-## 6. Testing & Verification
+## 7. Testing & Verification
 
 - **No work is complete without tests:** normal use and at least two failure or edge cases. A bug fix starts with a test that shows the bug.
 - Tests that start programs belong in `test_tracing.py`, `test_controls.py`, `test_attribute.py` or `test_cli.py`, and use few runs.
@@ -69,9 +82,15 @@ uv run python -m compileall -q src
 uv run pytest -n 4
 ```
 
+For changes in `web/`, run these in that folder:
+
+```bash
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && pnpm test && pnpm test:e2e
+```
+
 ---
 
-## 7. Git & Commit Rules
+## 8. Git & Commit Rules
 
 - **Atomic commits:** `<emoji> [#issue] [scope:] <present tense lowercase message>` (see `CONTRIBUTING.md`).
 - **PRs:** The title follows the commit format, because squash merges use it as the commit on `main`. Docs and tests belong in the same PR.

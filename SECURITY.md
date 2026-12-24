@@ -53,6 +53,7 @@ This repository runs continuous automated checks to reduce attack surface before
 | **Secret Prevention** | Gitleaks workflow + GitHub Secret Scanning & Push Protection |
 | **Supply Chain** | Dependency Review PR gate (blocking high/critical CVEs & incompatible licenses) + automated Renovate security updates |
 | **Runtime Hardening** | Commands run as argument lists without a shell, values are escaped in the HTML report, and the report has no scripts and loads nothing |
+| **Website** | Security headers with a content policy that only allows own files. The API Docs page also allows one CDN script, pinned by version and hash |
 
 ---
 
@@ -62,10 +63,11 @@ This repository runs continuous automated checks to reduce attack surface before
 
 - Source code and build/workflow configuration in this repository
 - The files that whydiverge writes: traces, journals and reports
+- The website at [whydiverge.tanisheesh.in](https://whydiverge.tanisheesh.in)
 
 ### Out of Scope
 
-- Vulnerabilities solely in upstream third-party infrastructure (for example GitHub or PyPI) — report those directly to the vendor
+- Vulnerabilities solely in upstream third-party infrastructure (for example GitHub, Vercel or PyPI) — report those directly to the vendor
 - What the traced program itself does. `record` and `attribute` run the command you give them, with your permissions
 - Traces hold values of local variables, which can include secrets. Treat a recording like a log file
 - Social engineering, phishing, or physical attacks

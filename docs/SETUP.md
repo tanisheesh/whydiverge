@@ -9,6 +9,7 @@ How to work on whydiverge itself. To use it, see [USAGE.md](USAGE.md).
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
 - Git
+- Only for the website: Node.js 24 and [pnpm](https://pnpm.io)
 - Windows or Linux. Both are tested. macOS is not
 
 ---
@@ -25,7 +26,7 @@ uv sync
 
 ## 2. Environment Variables
 
-None. `.env.example` only says so. While the tool runs a program, it sets `PYTHONPATH`, `WHYDIVERGE_CONFIG` and sometimes `PYTHONHASHSEED` for that program.
+The tool needs none. `.env.example` only says so. While the tool runs a program, it sets `PYTHONPATH`, `WHYDIVERGE_CONFIG` and sometimes `PYTHONHASHSEED` for that program.
 
 ---
 
@@ -37,6 +38,23 @@ The same commands as CI:
 uv run ruff check .
 uv run mypy .
 uv run pytest            # add -n 4 to use four processes
+```
+
+---
+
+For the website, run this in `web/`:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium   # once, for the browser tests
+pnpm lint && pnpm format:check && pnpm typecheck
+pnpm build && pnpm test && pnpm test:e2e
+```
+
+`pnpm dev` starts it at `http://localhost:3000`. Two optional variables are explained in `web/.env.example`. After a change to `examples/orders.py`, record the demo again:
+
+```bash
+uv run python web/scripts/record_demo.py
 ```
 
 ---

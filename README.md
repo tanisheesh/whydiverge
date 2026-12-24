@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://whydiverge.tanisheesh.in">Live demo</a> ·
   <a href="docs/USAGE.md">Usage</a> ·
   <a href="docs/RESULTS.md">Results</a> ·
   <a href="docs/paper/draft.md">Paper draft</a> ·
@@ -25,6 +26,8 @@
   <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
   <br>
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/uv-DE5FE9?style=flat-square&logo=uv&logoColor=white" alt="uv">
   <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest">
   <img src="https://img.shields.io/badge/Ruff-D7FF64?style=flat-square&logo=ruff&logoColor=black" alt="Ruff">
@@ -101,6 +104,7 @@ The four misses on Linux are races that hardly ever happened on that machine. Th
 | Tests | pytest · Hypothesis |
 | Checks | Ruff · mypy |
 | Packaging | uv · Hatchling |
+| Website (`web/`) | Next.js · TypeScript · Tailwind CSS · Vercel |
 
 ---
 
@@ -145,13 +149,14 @@ Compare child processes, and choose the number of runs from the measured diverge
 | [Decisions](docs/DECISIONS.md) | Technical decisions with alternatives and tradeoffs |
 | [Usage](docs/USAGE.md) | All commands and options, with an example |
 | [Setup](docs/SETUP.md) | Development, checks and experiments |
-| [Release](docs/DEPLOY.md) | How a version is released |
+| [Deploy and release](docs/DEPLOY.md) | How the website is deployed and a version is released |
 | [Results](docs/RESULTS.md) | All tables, generated from `results/` |
 | [Benchmark](docs/BENCHMARK_SPEC.md) | Programs, ground truth, metrics and changes |
 | [Paper draft](docs/paper/draft.md) | Problem, method, evaluation and threats to validity |
 | [Prior art](docs/research/PRIOR_ART.md) | Related tools and papers |
 | [Contributing](CONTRIBUTING.md) | Branches, commit style and checks |
 | [Changelog](CHANGELOG.md) | Release history |
+| [Accessibility](ACCESSIBILITY.md) | Accessibility of the website |
 | [Security](SECURITY.md) | How to report a vulnerability |
 
 ---
