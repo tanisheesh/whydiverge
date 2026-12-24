@@ -27,7 +27,7 @@ cd web && INDEXNOW_KEY=set BASE_URL=https://whydiverge.tanisheesh.in pnpm test:e
 
 To go back, open the project on Vercel, choose the last good deployment and select *Instant Rollback*. Then revert the commit on `main`.
 
-The workflow `seo-ping.yml` tells Bing and IndexNow about changes after each production deployment. It needs the repository variable `INDEXNOW_KEY` on GitHub with the same value as on Vercel, and the address of the site as the homepage of the repository. Without them it does nothing.
+The workflow `seo-ping.yml` tells Bing and IndexNow about changes in `web/`, after Vercel has deployed them. It needs the repository variable `INDEXNOW_KEY` on GitHub with the same value as on Vercel, and the address of the site as the homepage of the repository. Without them it does nothing.
 
 ---
 
