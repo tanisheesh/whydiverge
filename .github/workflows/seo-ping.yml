@@ -4,18 +4,14 @@
 # ║  Goes to: <repo>/.github/workflows/seo-ping.yml                      ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 #
-# Runs on push to main/master (or manual dispatch) whenever INDEXNOW_KEY
-# repo variable is set and the repo has a live https:// homepage URL.
+# Runs after a successful production deployment on Vercel (or manual dispatch), so
+# that the sitemap it reads is the new one. Needs the INDEXNOW_KEY repo variable
+# and a live https:// homepage URL.
 
 name: Search indexing ping
 
 on:
-  push:
-    branches: [main, master]
-    paths-ignore:
-      - "docs/**"
-      - "*.md"
-      - ".github/**"
+  deployment_status:
   workflow_dispatch:
 
 permissions:
@@ -23,7 +19,11 @@ permissions:
 
 jobs:
   ping:
-    if: vars.INDEXNOW_KEY != ''
+    if: >-
+      vars.INDEXNOW_KEY != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

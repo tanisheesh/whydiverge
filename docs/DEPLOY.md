@@ -26,7 +26,7 @@ cd web && BASE_URL=https://whydiverge.tanisheesh.in pnpm test:e2e
 
 To go back, open the project on Vercel, choose the last good deployment and select *Instant Rollback*. Then revert the commit on `main`.
 
-The workflow `seo-ping.yml` tells Bing and IndexNow about changes after a merge.
+The workflow `seo-ping.yml` tells Bing and IndexNow about changes after each production deployment.
 
 ---
 
