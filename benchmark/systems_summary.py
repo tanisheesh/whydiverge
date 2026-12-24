@@ -6,6 +6,8 @@ from typing import Any
 
 from benchmark.summary import share, table_lines
 
+STATUSES = ("cause", "not needed", "no control", "not executed")
+
 
 def _cell(row: dict[str, Any], oracle: str) -> str:
     if oracle not in row["differing"]:
@@ -49,6 +51,13 @@ def render_case(name: str, platform: str, data: dict[str, Any]) -> list[str]:
         "Residual runs, all controls", "Program runs",
     ]  # fmt: skip
     lines += table_lines(headers, rows)
+    rows = [
+        [oracle, *(str(item["finding_counts"].get(status, 0)) for status in STATUSES)]
+        for oracle, item in data["attribution"].items()
+        if "finding_counts" in item
+    ]
+    if rows:
+        lines += table_lines(["Static findings, compared by", *STATUSES], rows)
     uncovered = data["attribution"]["behaviour"]["result"]["uncovered"]
     lines += [f"Not covered: {', '.join(uncovered) or 'nothing reported'}", ""]
     return lines

@@ -135,7 +135,9 @@ def test_system_table_shows_the_residual(tmp_path: Path) -> None:
     data = {
         "commit": "6962777a95c3cf16",
         "rates": rates,
-        "attribution": {"behaviour": {"result": result}},
+        "attribution": {
+            "behaviour": {"result": result, "finding_counts": {"cause": 2, "not needed": 9}}
+        },
     }
     folder = tmp_path / "systems" / "win32"
     folder.mkdir(parents=True)
@@ -143,6 +145,7 @@ def test_system_table_shows_the_residual(tmp_path: Path) -> None:
     text = render_systems(tmp_path)
     assert "28 of 29 (96.6%), interval 80 to 100% | not measured" in text
     assert "clock (1 of 2 call sites) | `transport.py:240` | 3 of 57 | 400" in text
+    assert "| behaviour | 2 | 9 | 0 | 0 |" in text
     assert "Not covered: ctypes" in text
 
 
