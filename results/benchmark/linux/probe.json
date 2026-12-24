@@ -1,0 +1,284 @@
+{
+ "machine": {
+  "whydiverge": "1.0.0",
+  "python": "3.12.3",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpus": 8
+ },
+ "results": {
+  "s_clock_direct": {
+   "none": {
+    "differing": 56,
+    "pairs": 60,
+    "interval": [
+     0.8407442010623228,
+     0.973771725856802
+    ]
+   },
+   "off": {
+    "differing": 48,
+    "pairs": 60,
+    "interval": [
+     0.6821795390818299,
+     0.8817161026314104
+    ]
+   },
+   "control": {
+    "differing": 54,
+    "pairs": 60,
+    "interval": [
+     0.7985030550748896,
+     0.9533578005427642
+    ]
+   },
+   "values": {
+    "differing": 51,
+    "pairs": 60,
+    "interval": [
+     0.7388517410884038,
+     0.9190265075770431
+    ]
+   }
+  },
+  "s_hash_loop": {
+   "none": {
+    "differing": 58,
+    "pairs": 60,
+    "interval": [
+     0.8863601247107462,
+     0.9908108735098498
+    ]
+   },
+   "off": {
+    "differing": 56,
+    "pairs": 60,
+    "interval": [
+     0.8407442010623228,
+     0.973771725856802
+    ]
+   },
+   "control": {
+    "differing": 57,
+    "pairs": 60,
+    "interval": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   "values": {
+    "differing": 57,
+    "pairs": 60,
+    "interval": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   }
+  },
+  "s_identity_branch": {
+   "none": {
+    "differing": 39,
+    "pairs": 60,
+    "interval": [
+     0.5236238380947751,
+     0.7583239827618451
+    ]
+   },
+   "off": {
+    "differing": 37,
+    "pairs": 60,
+    "interval": [
+     0.4901736454040315,
+     0.7291191041511176
+    ]
+   },
+   "control": {
+    "differing": 44,
+    "pairs": 60,
+    "interval": [
+     0.6099104639810865,
+     0.8286750351292115
+    ]
+   },
+   "values": {
+    "differing": 47,
+    "pairs": 60,
+    "interval": [
+     0.6637973165265748,
+     0.8687707895359299
+    ]
+   }
+  },
+  "s_rng_module": {
+   "none": {
+    "differing": 56,
+    "pairs": 60,
+    "interval": [
+     0.8407442010623228,
+     0.973771725856802
+    ]
+   },
+   "off": {
+    "differing": 57,
+    "pairs": 60,
+    "interval": [
+     0.8629926537490016,
+     0.9828508088208587
+    ]
+   },
+   "control": {
+    "differing": 54,
+    "pairs": 60,
+    "interval": [
+     0.7985030550748896,
+     0.9533578005427642
+    ]
+   },
+   "values": {
+    "differing": 55,
+    "pairs": 60,
+    "interval": [
+     0.8193083153188752,
+     0.9638800759495141
+    ]
+   }
+  },
+  "s_thread_append": {
+   "none": {
+    "differing": 11,
+    "pairs": 60,
+    "interval": [
+     0.1055768903713613,
+     0.29919993226466285
+    ]
+   },
+   "off": {
+    "differing": 13,
+    "pairs": 60,
+    "interval": [
+     0.13122921046407016,
+     0.3362026834734252
+    ]
+   },
+   "control": {
+    "differing": 22,
+    "pairs": 60,
+    "interval": [
+     0.2562073884620827,
+     0.4931723263320327
+    ]
+   },
+   "values": {
+    "differing": 33,
+    "pairs": 60,
+    "interval": [
+     0.42491714548981496,
+     0.6690654614623918
+    ]
+   }
+  },
+  "s_thread_lost_update": {
+   "none": {
+    "differing": 53,
+    "pairs": 60,
+    "interval": [
+     0.7782097940014187,
+     0.9423235259654995
+    ]
+   },
+   "off": {
+    "differing": 51,
+    "pairs": 60,
+    "interval": [
+     0.7388517410884038,
+     0.9190265075770431
+    ]
+   },
+   "control": {
+    "differing": 53,
+    "pairs": 60,
+    "interval": [
+     0.7782097940014187,
+     0.9423235259654995
+    ]
+   },
+   "values": {
+    "differing": 52,
+    "pairs": 60,
+    "interval": [
+     0.7583460540992789,
+     0.9308597302169036
+    ]
+   }
+  },
+  "s_thread_pool": {
+   "none": {
+    "differing": 35,
+    "pairs": 60,
+    "interval": [
+     0.45727854313239624,
+     0.6993591351212818
+    ]
+   },
+   "off": {
+    "differing": 30,
+    "pairs": 60,
+    "interval": [
+     0.37734812427246284,
+     0.6226518757275372
+    ]
+   },
+   "control": {
+    "differing": 34,
+    "pairs": 60,
+    "interval": [
+     0.44103214654694856,
+     0.6842779960559936
+    ]
+   },
+   "values": {
+    "differing": 27,
+    "pairs": 60,
+    "interval": [
+     0.33093453853760824,
+     0.575082854510185
+    ]
+   }
+  },
+  "s_thread_queue": {
+   "none": {
+    "differing": 48,
+    "pairs": 60,
+    "interval": [
+     0.6821795390818299,
+     0.8817161026314104
+    ]
+   },
+   "off": {
+    "differing": 50,
+    "pairs": 60,
+    "interval": [
+     0.7196814850279217,
+     0.9068692279867897
+    ]
+   },
+   "control": {
+    "differing": 42,
+    "pairs": 60,
+    "interval": [
+     0.5749105303360957,
+     0.801019897472731
+    ]
+   },
+   "values": {
+    "differing": 25,
+    "pairs": 60,
+    "interval": [
+     0.30064086487871833,
+     0.5427214568676039
+    ]
+   }
+  }
+ },
+ "total_seconds": 72.2
+}

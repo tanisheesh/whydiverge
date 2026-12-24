@@ -162,6 +162,8 @@ Each finding of `scan` gets one of these results: `cause`, `not needed`, `not ex
 - Network timing, process ids, port numbers and socket handles come from the operating system and are not controlled.
 - On Windows, the order of a set of plain objects cannot be controlled, because address randomisation cannot be switched off for a single process.
 - With the `threads` control, a loop that waits by spinning, without any blocking call, never ends. It is reported as a hang.
+- Tracing is slow for tight loops, about 50 to 80 times. Trace less code, for example by running from a smaller folder, or use a smaller input.
+- Tracing can make a race more or less frequent. A rare race can be missed.
 - Child processes get the same controls, but their traces are not compared.
 - `python -I`, `-E` and `-S` ignore `PYTHONPATH`, so they cannot be traced.
 - An unused source can be the first different value in `diff`. Use `attribute` to sort it out.
