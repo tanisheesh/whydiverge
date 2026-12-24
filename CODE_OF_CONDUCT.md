@@ -1,19 +1,8 @@
-<!--
-  ╔══════════════════════════════════════════════════════════════╗
-  ║  TANISH'S SETUP TOOLKIT · template · tanisheesh.in            ║
-  ║  Keep the author footer at the bottom of the generated file.  ║
-  ╚══════════════════════════════════════════════════════════════╝
-
-  CODE OF CONDUCT TEMPLATE (Contributor Covenant)
-  Goes to: <repo>/CODE_OF_CONDUCT.md
-  How to fill: replace {{PROJECT_NAME}}, then delete these comments.
--->
-
 # Contributor Covenant Code of Conduct
 
 ## Our Pledge
 
-We as members, contributors, and maintainers of **{{PROJECT_NAME}}** pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
+We as members, contributors, and maintainers of **whydiverge** pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
 
 We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
 
@@ -50,13 +39,13 @@ Project maintainers have the right and responsibility to remove, edit, or reject
 
 ## Scope
 
-This Code of Conduct applies within all **{{PROJECT_NAME}}** community spaces (issues, pull requests, discussions, code reviews, commit messages, and documentation), and also applies when an individual is officially representing the project in public spaces.
+This Code of Conduct applies within all **whydiverge** community spaces (issues, pull requests, discussions, code reviews, commit messages, and documentation), and also applies when an individual is officially representing the project in public spaces.
 
 ---
 
 ## Reporting & Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainer at **[hi@tanisheesh.in](mailto:hi@tanisheesh.in)** with the subject `Conduct: {{PROJECT_NAME}}`. All complaints are reviewed and investigated promptly and fairly, with reporter confidentiality respected.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainer at **[hi@tanisheesh.in](mailto:hi@tanisheesh.in)** with the subject `Conduct: whydiverge`. All complaints are reviewed and investigated promptly and fairly, with reporter confidentiality respected.
 
 Maintainers follow these Community Impact Guidelines in determining consequences for any action deemed in violation of this Code of Conduct:
 

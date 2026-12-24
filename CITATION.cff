@@ -1,0 +1,28 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  TANISH'S SETUP TOOLKIT · tanisheesh.in                              ║
+# ║  Citation metadata (GitHub "Cite this repository" + Zenodo).         ║
+# ║  Goes to: <repo>/CITATION.cff  (Research / Academic repos only)      ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
+cff-version: 1.2.0
+title: "whydiverge"
+message: "If you use this software or research artifact, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: "Poddar"
+    given-names: "Tanish"
+    email: "hi@tanisheesh.in"
+    orcid: "https://orcid.org/0009-0008-3809-4192"
+    website: "https://tanisheesh.in"
+repository-code: "https://github.com/tanisheesh/whydiverge"
+abstract: "Finds where two runs of a Python program first differ, and tests by experiment which sources of non-determinism cause it."
+keywords:
+  - "nondeterminism"
+  - "determinism"
+  - "flaky tests"
+  - "delta debugging"
+  - "dynamic analysis"
+  - "python"
+license: GPL-3.0-or-later
+version: "1.0.0"
+date-released: "2026-12-24"

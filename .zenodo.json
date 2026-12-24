@@ -1,0 +1,28 @@
+{
+  "title": "whydiverge: Finds where two runs of a Python program first differ, and tests by experiment which sources of non-determinism cause it",
+  "description": "whydiverge runs a Python program several times, compares the control flow of each thread and asyncio task and the output, and uses delta debugging over seven controls (clock, random generators, entropy, hash seed, directory order, thread scheduling, object identity) to find a minimal set of sources that explains why the runs differ. It reports what remains when all controls are on.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "GPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Poddar, Tanish",
+      "orcid": "0009-0008-3809-4192"
+    }
+  ],
+  "keywords": [
+    "nondeterminism",
+    "determinism",
+    "flaky tests",
+    "delta debugging",
+    "dynamic analysis",
+    "python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tanisheesh/whydiverge",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

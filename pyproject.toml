@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Run a Python program twice, find where the runs first differ, and test which sources of non-determinism caused it."
 readme = "README.md"
 requires-python = ">=3.12"
-license = "GPL-3.0-only"
+license = "GPL-3.0-or-later"
 authors = [{ name = "Tanish Poddar", email = "hi@tanisheesh.in" }]
 keywords = ["nondeterminism", "determinism", "flaky-tests", "debugging", "delta-debugging"]
 classifiers = [
