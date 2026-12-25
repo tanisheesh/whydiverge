@@ -75,7 +75,7 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 | 10 pairs | 20 | 25.9% or more | ❌ Too weak as a final answer |
 | 299 pairs | 598 | 1% or more | ❌ Too slow as a default, use `--pairs 299` |
 
-**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. All runs are compared with one reference. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
+**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. All runs are compared with the first one. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
 
 **Tradeoff Accepted:** A cause that shows up in fewer than about one pair in ten can be missed, and the report says so.
 
@@ -201,7 +201,7 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 ## What I'd improve next
 
 - **Child processes** — they get the same controls, but their traces are not compared.
-- **Kernel-chosen numbers** — socket handles and ports are not controlled. On Windows, a set of handles iterates in a different order in each run, which is the residual found in PySyncObj.
+- **Kernel-chosen numbers** — socket handles and ports are not controlled. On Windows, the order of a set of handles can change from run to run, which probably causes the residual found in PySyncObj.
 - **Rare divergences** — the number of runs should follow from the measured rate.
 
 ---

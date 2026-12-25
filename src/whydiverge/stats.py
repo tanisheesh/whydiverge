@@ -18,8 +18,8 @@ def pairs_needed(rate: float, confidence: float = 0.95) -> int:
 def ruled_out_rate(pairs: int, confidence: float = 0.95) -> float:
     """Smallest divergence rate that ``pairs`` matching pairs rule out.
 
-    The tool compares ``2 * pairs`` runs with one reference run instead of
-    running separate pairs. That is at least as strong: if outcomes have
+    The tool makes ``2 * pairs`` runs and compares all of them with the first
+    instead of forming separate pairs. That is at least as strong: if outcomes have
     probabilities ``q_i`` and a pair differs with probability
     ``p = 1 - sum(q_i**2)``, then ``N`` runs all agree with probability
     ``sum(q_i**N) <= (1 - p)**(N / 2)``.
