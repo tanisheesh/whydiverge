@@ -6,14 +6,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
-## [Unreleased]
-
-### ✨ Added
-- Website with a demo that replays recorded runs, in `web/`
-
----
-
-## [1.0.0] — 2026-12-24
+## [1.0.0] — 2026-12-25
 
 ### ✨ Added
 - `scan` lists lines that may make two runs differ, also behind aliases and wrapper modules
@@ -21,6 +14,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 - `attribute` finds a minimal set of controls that makes the runs agree, narrows it down to call sites, and reports what remains
 - Controls for the clock, random generators, entropy, the hash seed, directory order, thread scheduling and object identity
 - `report` shows a result as text, JSON or one HTML file
+- Website with a demo that replays recorded runs, in `web/`
 - A benchmark of 52 programs with known causes, and experiments with PySyncObj and Kademlia
 
 ---
