@@ -136,21 +136,28 @@ jobs:
           if "upload_type" not in meta:
               meta["upload_type"] = "software"
 
-          existing_id = None
+          existing = None
           deps = req("GET", "https://zenodo.org/api/deposit/depositions?status=published&size=100")
           for item in deps:
               rels = item.get("metadata", {}).get("related_identifiers") or []
               if any((r.get("identifier") or "").rstrip("/") == repo_url for r in rels):
-                  existing_id = item.get("id")
-                  if item.get("metadata", {}).get("version") == meta["version"]:
-                      # Published by an earlier attempt: a DOI is permanent, so never mint a second one.
-                      print(item["doi"])
-                      sys.exit(0)
+                  existing = item
                   break
 
-          if existing_id:
-              nv = req("POST", f"https://zenodo.org/api/deposit/depositions/{existing_id}/actions/newversion")
-              draft_url = nv["links"]["latest_draft"]
+          if existing:
+              version = existing.get("metadata", {}).get("version")
+              submitted = existing.get("submitted")
+              state = existing.get("state")
+              print(f"Found {existing['id']}: version {version}, submitted {submitted}, {state}", file=sys.stderr)
+              if submitted and version == meta["version"] and existing.get("doi"):
+                  # Published by an earlier attempt: a DOI is permanent, so never mint a second one.
+                  print(existing["doi"])
+                  sys.exit(0)
+              own_url = f"https://zenodo.org/api/deposit/depositions/{existing['id']}"
+              if submitted:
+                  draft_url = req("POST", f"{own_url}/actions/newversion")["links"]["latest_draft"]
+              else:
+                  draft_url = own_url  # an earlier attempt left this draft behind
               dep = req("GET", draft_url)
               for f in dep.get("files", []):
                   del_req = urllib.request.Request(f["links"]["self"], headers=headers, method="DELETE")
