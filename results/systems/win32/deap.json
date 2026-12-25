@@ -1,0 +1,2613 @@
+{
+ "case": {
+  "target": "deap",
+  "script": "deap_onemax.py",
+  "arguments": [],
+  "include": []
+ },
+ "commit": "e4f816a7dfbad0de058bb381b71c3c3818e98a53",
+ "machine": {
+  "whydiverge": "1.0.0",
+  "python": "3.14.11",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "cpus": 12
+ },
+ "rates": {
+  "untraced": {
+   "pairs": 29,
+   "differing": {
+    "output": 29
+   },
+   "intervals": {
+    "output": [
+     0.8830264055344442,
+     1.0
+    ]
+   },
+   "first_differences": {
+    "output: output@stdout line 2": 29
+   },
+   "runs": [
+    [
+     0,
+     0.351
+    ],
+    [
+     0,
+     0.319
+    ],
+    [
+     0,
+     0.343
+    ],
+    [
+     0,
+     0.452
+    ],
+    [
+     0,
+     0.347
+    ],
+    [
+     0,
+     0.411
+    ],
+    [
+     0,
+     0.471
+    ],
+    [
+     0,
+     0.411
+    ],
+    [
+     0,
+     0.332
+    ],
+    [
+     0,
+     0.365
+    ],
+    [
+     0,
+     0.308
+    ],
+    [
+     0,
+     0.294
+    ],
+    [
+     0,
+     0.303
+    ],
+    [
+     0,
+     0.388
+    ],
+    [
+     0,
+     0.334
+    ],
+    [
+     0,
+     0.319
+    ],
+    [
+     0,
+     0.361
+    ],
+    [
+     0,
+     0.478
+    ],
+    [
+     0,
+     0.445
+    ],
+    [
+     0,
+     0.487
+    ],
+    [
+     0,
+     0.447
+    ],
+    [
+     0,
+     0.518
+    ],
+    [
+     0,
+     0.382
+    ],
+    [
+     0,
+     0.371
+    ],
+    [
+     0,
+     0.462
+    ],
+    [
+     0,
+     0.603
+    ],
+    [
+     0,
+     0.51
+    ],
+    [
+     0,
+     0.517
+    ],
+    [
+     0,
+     0.707
+    ],
+    [
+     0,
+     0.53
+    ],
+    [
+     0,
+     0.505
+    ],
+    [
+     0,
+     0.458
+    ],
+    [
+     0,
+     0.463
+    ],
+    [
+     0,
+     0.504
+    ],
+    [
+     0,
+     0.486
+    ],
+    [
+     0,
+     0.313
+    ],
+    [
+     0,
+     0.476
+    ],
+    [
+     0,
+     0.469
+    ],
+    [
+     0,
+     0.379
+    ],
+    [
+     0,
+     0.291
+    ],
+    [
+     0,
+     0.261
+    ],
+    [
+     0,
+     0.288
+    ],
+    [
+     0,
+     0.238
+    ],
+    [
+     0,
+     0.257
+    ],
+    [
+     0,
+     0.309
+    ],
+    [
+     0,
+     0.363
+    ],
+    [
+     0,
+     0.291
+    ],
+    [
+     0,
+     0.302
+    ],
+    [
+     0,
+     0.267
+    ],
+    [
+     0,
+     0.29
+    ],
+    [
+     0,
+     0.268
+    ],
+    [
+     0,
+     0.254
+    ],
+    [
+     0,
+     0.264
+    ],
+    [
+     0,
+     0.259
+    ],
+    [
+     0,
+     0.261
+    ],
+    [
+     0,
+     0.266
+    ],
+    [
+     0,
+     0.243
+    ],
+    [
+     0,
+     0.276
+    ]
+   ]
+  },
+  "traced": {
+   "pairs": 29,
+   "differing": {
+    "behaviour": 29,
+    "output": 29
+   },
+   "intervals": {
+    "behaviour": [
+     0.8830264055344442,
+     1.0
+    ],
+    "output": [
+     0.8830264055344442,
+     1.0
+    ]
+   },
+   "first_differences": {
+    "behaviour: control@deap/base.py:241": 29,
+    "output: output@stdout line 2": 27,
+    "output: output@stdout line 3": 2
+   },
+   "runs": [
+    [
+     0,
+     0.425
+    ],
+    [
+     0,
+     0.442
+    ],
+    [
+     0,
+     0.408
+    ],
+    [
+     0,
+     0.378
+    ],
+    [
+     0,
+     0.439
+    ],
+    [
+     0,
+     0.373
+    ],
+    [
+     0,
+     0.377
+    ],
+    [
+     0,
+     0.391
+    ],
+    [
+     0,
+     0.409
+    ],
+    [
+     0,
+     0.702
+    ],
+    [
+     0,
+     0.486
+    ],
+    [
+     0,
+     0.413
+    ],
+    [
+     0,
+     0.664
+    ],
+    [
+     0,
+     0.511
+    ],
+    [
+     0,
+     0.459
+    ],
+    [
+     0,
+     0.492
+    ],
+    [
+     0,
+     0.501
+    ],
+    [
+     0,
+     0.516
+    ],
+    [
+     0,
+     0.37
+    ],
+    [
+     0,
+     0.523
+    ],
+    [
+     0,
+     0.526
+    ],
+    [
+     0,
+     0.406
+    ],
+    [
+     0,
+     0.378
+    ],
+    [
+     0,
+     0.56
+    ],
+    [
+     0,
+     0.511
+    ],
+    [
+     0,
+     0.401
+    ],
+    [
+     0,
+     0.51
+    ],
+    [
+     0,
+     0.476
+    ],
+    [
+     0,
+     0.5
+    ],
+    [
+     0,
+     0.394
+    ],
+    [
+     0,
+     0.414
+    ],
+    [
+     0,
+     0.366
+    ],
+    [
+     0,
+     0.51
+    ],
+    [
+     0,
+     0.394
+    ],
+    [
+     0,
+     0.366
+    ],
+    [
+     0,
+     0.384
+    ],
+    [
+     0,
+     0.381
+    ],
+    [
+     0,
+     0.379
+    ],
+    [
+     0,
+     0.374
+    ],
+    [
+     0,
+     0.385
+    ],
+    [
+     0,
+     0.502
+    ],
+    [
+     0,
+     0.426
+    ],
+    [
+     0,
+     0.383
+    ],
+    [
+     0,
+     0.381
+    ],
+    [
+     0,
+     0.377
+    ],
+    [
+     0,
+     0.499
+    ],
+    [
+     0,
+     0.381
+    ],
+    [
+     0,
+     0.507
+    ],
+    [
+     0,
+     0.424
+    ],
+    [
+     0,
+     0.44
+    ],
+    [
+     0,
+     0.398
+    ],
+    [
+     0,
+     0.406
+    ],
+    [
+     0,
+     0.396
+    ],
+    [
+     0,
+     0.486
+    ],
+    [
+     0,
+     0.427
+    ],
+    [
+     0,
+     0.393
+    ],
+    [
+     0,
+     0.402
+    ],
+    [
+     0,
+     0.525
+    ]
+   ]
+  },
+  "all controls": {
+   "pairs": 29,
+   "differing": {
+    "behaviour": 0,
+    "output": 0
+   },
+   "intervals": {
+    "behaviour": [
+     0.0,
+     0.11697359446555587
+    ],
+    "output": [
+     0.0,
+     0.11697359446555587
+    ]
+   },
+   "first_differences": {},
+   "runs": [
+    [
+     0,
+     0.41
+    ],
+    [
+     0,
+     0.457
+    ],
+    [
+     0,
+     0.385
+    ],
+    [
+     0,
+     0.404
+    ],
+    [
+     0,
+     0.42
+    ],
+    [
+     0,
+     0.386
+    ],
+    [
+     0,
+     0.38
+    ],
+    [
+     0,
+     0.361
+    ],
+    [
+     0,
+     0.446
+    ],
+    [
+     0,
+     0.473
+    ],
+    [
+     0,
+     0.398
+    ],
+    [
+     0,
+     0.485
+    ],
+    [
+     0,
+     0.398
+    ],
+    [
+     0,
+     0.438
+    ],
+    [
+     0,
+     0.402
+    ],
+    [
+     0,
+     0.372
+    ],
+    [
+     0,
+     0.426
+    ],
+    [
+     0,
+     0.421
+    ],
+    [
+     0,
+     0.446
+    ],
+    [
+     0,
+     0.378
+    ],
+    [
+     0,
+     0.41
+    ],
+    [
+     0,
+     0.38
+    ],
+    [
+     0,
+     0.395
+    ],
+    [
+     0,
+     0.393
+    ],
+    [
+     0,
+     0.446
+    ],
+    [
+     0,
+     0.4
+    ],
+    [
+     0,
+     0.367
+    ],
+    [
+     0,
+     0.424
+    ],
+    [
+     0,
+     0.379
+    ],
+    [
+     0,
+     0.412
+    ],
+    [
+     0,
+     0.502
+    ],
+    [
+     0,
+     0.4
+    ],
+    [
+     0,
+     0.472
+    ],
+    [
+     0,
+     0.388
+    ],
+    [
+     0,
+     0.495
+    ],
+    [
+     0,
+     0.435
+    ],
+    [
+     0,
+     0.549
+    ],
+    [
+     0,
+     0.832
+    ],
+    [
+     0,
+     0.388
+    ],
+    [
+     0,
+     0.372
+    ],
+    [
+     0,
+     0.378
+    ],
+    [
+     0,
+     0.363
+    ],
+    [
+     0,
+     0.389
+    ],
+    [
+     0,
+     0.455
+    ],
+    [
+     0,
+     0.622
+    ],
+    [
+     0,
+     0.411
+    ],
+    [
+     0,
+     0.523
+    ],
+    [
+     0,
+     1.027
+    ],
+    [
+     0,
+     0.426
+    ],
+    [
+     0,
+     0.49
+    ],
+    [
+     0,
+     0.45
+    ],
+    [
+     0,
+     0.458
+    ],
+    [
+     0,
+     0.471
+    ],
+    [
+     0,
+     0.438
+    ],
+    [
+     0,
+     0.6
+    ],
+    [
+     0,
+     0.454
+    ],
+    [
+     0,
+     0.459
+    ],
+    [
+     0,
+     0.415
+    ]
+   ]
+  }
+ },
+ "attribution": {
+  "behaviour": {
+   "result": {
+    "status": "explained",
+    "command": [
+     "D:\\GitHub\\Portfolio Projects\\whydiverge\\targets\\venv-win32\\Scripts\\python.exe",
+     "D:\\GitHub\\Portfolio Projects\\whydiverge\\experiments\\systems\\deap_onemax.py"
+    ],
+    "baseline": {
+     "outcome": "diverge",
+     "runs": 20,
+     "compared": 10,
+     "diverged": 10,
+     "seconds": 0.7493627000003471,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [
+      "control@deap/base.py:241"
+     ],
+     "example": {
+      "kind": "control",
+      "where": "deap/base.py:241",
+      "stream": "main",
+      "index": 4782,
+      "last_common": "return deap/base.py:234 in Fitness.__gt__",
+      "left": "call deap/tools/support.py:573 in HallOfFame.__len__",
+      "right": "line deap/tools/support.py:531 in HallOfFame.update"
+     }
+    },
+    "baseline_rate": 1.0,
+    "baseline_interval": [
+     0.7224598312333834,
+     1.0
+    ],
+    "settings": {
+     "pairs": 29,
+     "search_pairs": 8,
+     "baseline_pairs": 10,
+     "witness_attempts": 20,
+     "timeout": null,
+     "refine_sites": true,
+     "jobs": 1,
+     "candidates": [
+      "clock",
+      "rng",
+      "entropy",
+      "hashseed",
+      "dirorder",
+      "threads",
+      "identity"
+     ],
+     "oracle": "behaviour",
+     "python": "3.14.11",
+     "platform": "win32"
+    },
+    "causes": [
+     {
+      "control": "rng",
+      "sites": [
+       "deap/algorithms.py:72",
+       "deap/algorithms.py:78",
+       "deap/tools/crossover.py:49",
+       "deap/tools/crossover.py:50",
+       "deap/tools/init.py:23",
+       "deap/tools/mutation.py:138",
+       "deap/tools/selection.py:24"
+      ],
+      "all_sites": [
+       "deap/algorithms.py:72",
+       "deap/algorithms.py:78",
+       "deap/tools/crossover.py:49",
+       "deap/tools/crossover.py:50",
+       "deap/tools/init.py:23",
+       "deap/tools/mutation.py:138",
+       "deap/tools/selection.py:24"
+      ],
+      "without": {
+       "outcome": "diverge",
+       "runs": 2,
+       "compared": 1,
+       "diverged": 1,
+       "seconds": 0.3732681999972556,
+       "exit_codes": [
+        0,
+        0
+       ],
+       "signatures": [
+        "control@deap/base.py:241"
+       ],
+       "example": {
+        "kind": "control",
+        "where": "deap/base.py:241",
+        "stream": "main",
+        "index": 4584,
+        "last_common": "return deap/base.py:234 in Fitness.__gt__",
+        "left": "line deap/tools/support.py:531 in HallOfFame.update",
+        "right": "call deap/tools/support.py:573 in HallOfFame.__len__"
+       }
+      },
+      "evidence": {
+       "value": {
+        "kind": "value",
+        "where": "deap/tools/init.py:23",
+        "stream": "main",
+        "index": 596,
+        "last_common": "line deap/tools/init.py:23 in initRepeat.<locals>.<genexpr>",
+        "left": "random.randint = 0",
+        "right": "random.randint = 1"
+       },
+       "control": {
+        "kind": "control",
+        "where": "deap/base.py:241",
+        "stream": "main",
+        "index": 4566,
+        "last_common": "return deap/base.py:234 in Fitness.__gt__",
+        "left": "call deap/tools/support.py:573 in HallOfFame.__len__",
+        "right": "line deap/tools/support.py:531 in HallOfFame.update"
+       },
+       "output": {
+        "kind": "output",
+        "where": "stdout line 2",
+        "stream": "stdout",
+        "index": 1,
+        "last_common": "gen\tnevals\tmax\tsum",
+        "left": "0  \t40    \t20 \t588",
+        "right": "0  \t40    \t21 \t630"
+       },
+       "exit": null
+      },
+      "streams": [
+       "main"
+      ]
+     }
+    ],
+    "full": {
+     "outcome": "match",
+     "runs": 58,
+     "compared": 57,
+     "diverged": 0,
+     "seconds": 0.41352584999549435,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [],
+     "example": null
+    },
+    "confirmed": {
+     "outcome": "match",
+     "runs": 58,
+     "compared": 57,
+     "diverged": 0,
+     "seconds": 0.43132060000061756,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [],
+     "example": null
+    },
+    "residual": [],
+    "ruled_out": 0.0981446276772957,
+    "uncovered": [
+     "ctypes",
+     "numpy._core._multiarray_umath",
+     "numpy.linalg._umath_linalg"
+    ],
+    "executed": [
+     "deap/__init__.py:1",
+     "deap/__init__.py:15",
+     "deap/__init__.py:16",
+     "deap/__init__.py:17",
+     "deap/algorithms.py:1",
+     "deap/algorithms.py:145",
+     "deap/algorithms.py:146",
+     "deap/algorithms.py:149",
+     "deap/algorithms.py:150",
+     "deap/algorithms.py:151",
+     "deap/algorithms.py:152",
+     "deap/algorithms.py:154",
+     "deap/algorithms.py:155",
+     "deap/algorithms.py:157",
+     "deap/algorithms.py:158",
+     "deap/algorithms.py:159",
+     "deap/algorithms.py:16",
+     "deap/algorithms.py:160",
+     "deap/algorithms.py:163",
+     "deap/algorithms.py:165",
+     "deap/algorithms.py:168",
+     "deap/algorithms.py:171",
+     "deap/algorithms.py:172",
+     "deap/algorithms.py:173",
+     "deap/algorithms.py:174",
+     "deap/algorithms.py:177",
+     "deap/algorithms.py:178",
+     "deap/algorithms.py:181",
+     "deap/algorithms.py:184",
+     "deap/algorithms.py:185",
+     "deap/algorithms.py:186",
+     "deap/algorithms.py:187",
+     "deap/algorithms.py:189",
+     "deap/algorithms.py:192",
+     "deap/algorithms.py:248",
+     "deap/algorithms.py:28",
+     "deap/algorithms.py:30",
+     "deap/algorithms.py:33",
+     "deap/algorithms.py:340",
+     "deap/algorithms.py:440",
+     "deap/algorithms.py:68",
+     "deap/algorithms.py:71",
+     "deap/algorithms.py:72",
+     "deap/algorithms.py:73",
+     "deap/algorithms.py:74",
+     "deap/algorithms.py:75",
+     "deap/algorithms.py:77",
+     "deap/algorithms.py:78",
+     "deap/algorithms.py:79",
+     "deap/algorithms.py:80",
+     "deap/algorithms.py:82",
+     "deap/algorithms.py:85",
+     "deap/base.py:1",
+     "deap/base.py:100",
+     "deap/base.py:125",
+     "deap/base.py:126",
+     "deap/base.py:148",
+     "deap/base.py:149",
+     "deap/base.py:16",
+     "deap/base.py:163",
+     "deap/base.py:164",
+     "deap/base.py:172",
+     "deap/base.py:173",
+     "deap/base.py:177",
+     "deap/base.py:181",
+     "deap/base.py:184",
+     "deap/base.py:185",
+     "deap/base.py:187",
+     "deap/base.py:188",
+     "deap/base.py:189",
+     "deap/base.py:190",
+     "deap/base.py:200",
+     "deap/base.py:201",
+     "deap/base.py:203",
+     "deap/base.py:204",
+     "deap/base.py:209",
+     "deap/base.py:21",
+     "deap/base.py:226",
+     "deap/base.py:227",
+     "deap/base.py:229",
+     "deap/base.py:23",
+     "deap/base.py:231",
+     "deap/base.py:234",
+     "deap/base.py:235",
+     "deap/base.py:237",
+     "deap/base.py:24",
+     "deap/base.py:240",
+     "deap/base.py:241",
+     "deap/base.py:243",
+     "deap/base.py:246",
+     "deap/base.py:249",
+     "deap/base.py:252",
+     "deap/base.py:259",
+     "deap/base.py:260",
+     "deap/base.py:261",
+     "deap/base.py:263",
+     "deap/base.py:267",
+     "deap/base.py:273",
+     "deap/base.py:279",
+     "deap/base.py:28",
+     "deap/base.py:280",
+     "deap/base.py:284",
+     "deap/base.py:285",
+     "deap/base.py:289",
+     "deap/base.py:29",
+     "deap/base.py:292",
+     "deap/base.py:295",
+     "deap/base.py:30",
+     "deap/base.py:308",
+     "deap/base.py:321",
+     "deap/base.py:33",
+     "deap/base.py:334",
+     "deap/base.py:337",
+     "deap/base.py:34",
+     "deap/base.py:350",
+     "deap/base.py:354",
+     "deap/base.py:48",
+     "deap/base.py:49",
+     "deap/base.py:50",
+     "deap/base.py:52",
+     "deap/base.py:81",
+     "deap/base.py:82",
+     "deap/base.py:83",
+     "deap/base.py:85",
+     "deap/base.py:89",
+     "deap/base.py:91",
+     "deap/base.py:93",
+     "deap/creator.py:1",
+     "deap/creator.py:100",
+     "deap/creator.py:101",
+     "deap/creator.py:103",
+     "deap/creator.py:109",
+     "deap/creator.py:110",
+     "deap/creator.py:111",
+     "deap/creator.py:112",
+     "deap/creator.py:113",
+     "deap/creator.py:115",
+     "deap/creator.py:117",
+     "deap/creator.py:121",
+     "deap/creator.py:122",
+     "deap/creator.py:123",
+     "deap/creator.py:124",
+     "deap/creator.py:126",
+     "deap/creator.py:127",
+     "deap/creator.py:128",
+     "deap/creator.py:130",
+     "deap/creator.py:134",
+     "deap/creator.py:137",
+     "deap/creator.py:138",
+     "deap/creator.py:139",
+     "deap/creator.py:140",
+     "deap/creator.py:143",
+     "deap/creator.py:16",
+     "deap/creator.py:184",
+     "deap/creator.py:191",
+     "deap/creator.py:193",
+     "deap/creator.py:24",
+     "deap/creator.py:25",
+     "deap/creator.py:26",
+     "deap/creator.py:27",
+     "deap/creator.py:29",
+     "deap/creator.py:30",
+     "deap/creator.py:41",
+     "deap/creator.py:42",
+     "deap/creator.py:43",
+     "deap/creator.py:52",
+     "deap/creator.py:53",
+     "deap/creator.py:62",
+     "deap/creator.py:63",
+     "deap/creator.py:68",
+     "deap/creator.py:71",
+     "deap/creator.py:74",
+     "deap/creator.py:77",
+     "deap/creator.py:78",
+     "deap/creator.py:79",
+     "deap/creator.py:82",
+     "deap/creator.py:92",
+     "deap/creator.py:96",
+     "deap/creator.py:99",
+     "deap/tools/__init__.py:1",
+     "deap/tools/__init__.py:15",
+     "deap/tools/__init__.py:23",
+     "deap/tools/__init__.py:24",
+     "deap/tools/__init__.py:25",
+     "deap/tools/__init__.py:26",
+     "deap/tools/__init__.py:27",
+     "deap/tools/__init__.py:28",
+     "deap/tools/__init__.py:29",
+     "deap/tools/__init__.py:30",
+     "deap/tools/__init__.py:31",
+     "deap/tools/_hypervolume/__init__.py:0",
+     "deap/tools/_hypervolume/__init__.py:1",
+     "deap/tools/_hypervolume/pyhv.py:1",
+     "deap/tools/_hypervolume/pyhv.py:100",
+     "deap/tools/_hypervolume/pyhv.py:178",
+     "deap/tools/_hypervolume/pyhv.py:188",
+     "deap/tools/_hypervolume/pyhv.py:198",
+     "deap/tools/_hypervolume/pyhv.py:199",
+     "deap/tools/_hypervolume/pyhv.py:206",
+     "deap/tools/_hypervolume/pyhv.py:208",
+     "deap/tools/_hypervolume/pyhv.py:216",
+     "deap/tools/_hypervolume/pyhv.py:219",
+     "deap/tools/_hypervolume/pyhv.py:222",
+     "deap/tools/_hypervolume/pyhv.py:233",
+     "deap/tools/_hypervolume/pyhv.py:247",
+     "deap/tools/_hypervolume/pyhv.py:25",
+     "deap/tools/_hypervolume/pyhv.py:251",
+     "deap/tools/_hypervolume/pyhv.py:261",
+     "deap/tools/_hypervolume/pyhv.py:27",
+     "deap/tools/_hypervolume/pyhv.py:270",
+     "deap/tools/_hypervolume/pyhv.py:281",
+     "deap/tools/_hypervolume/pyhv.py:292",
+     "deap/tools/_hypervolume/pyhv.py:30",
+     "deap/tools/_hypervolume/pyhv.py:306",
+     "deap/tools/_hypervolume/pyhv.py:308",
+     "deap/tools/_hypervolume/pyhv.py:40",
+     "deap/tools/_hypervolume/pyhv.py:41",
+     "deap/tools/_hypervolume/pyhv.py:51",
+     "deap/tools/_hypervolume/pyhv.py:56",
+     "deap/tools/constraint.py:1",
+     "deap/tools/constraint.py:103",
+     "deap/tools/constraint.py:109",
+     "deap/tools/constraint.py:11",
+     "deap/tools/constraint.py:12",
+     "deap/tools/constraint.py:138",
+     "deap/tools/constraint.py:141",
+     "deap/tools/constraint.py:143",
+     "deap/tools/constraint.py:2",
+     "deap/tools/constraint.py:3",
+     "deap/tools/constraint.py:42",
+     "deap/tools/constraint.py:5",
+     "deap/tools/constraint.py:50",
+     "deap/tools/constraint.py:6",
+     "deap/tools/constraint.py:68",
+     "deap/tools/constraint.py:71",
+     "deap/tools/constraint.py:72",
+     "deap/tools/crossover.py:1",
+     "deap/tools/crossover.py:143",
+     "deap/tools/crossover.py:17",
+     "deap/tools/crossover.py:187",
+     "deap/tools/crossover.py:2",
+     "deap/tools/crossover.py:240",
+     "deap/tools/crossover.py:262",
+     "deap/tools/crossover.py:290",
+     "deap/tools/crossover.py:36",
+     "deap/tools/crossover.py:366",
+     "deap/tools/crossover.py:389",
+     "deap/tools/crossover.py:4",
+     "deap/tools/crossover.py:418",
+     "deap/tools/crossover.py:447",
+     "deap/tools/crossover.py:456",
+     "deap/tools/crossover.py:462",
+     "deap/tools/crossover.py:48",
+     "deap/tools/crossover.py:49",
+     "deap/tools/crossover.py:5",
+     "deap/tools/crossover.py:50",
+     "deap/tools/crossover.py:51",
+     "deap/tools/crossover.py:52",
+     "deap/tools/crossover.py:54",
+     "deap/tools/crossover.py:56",
+     "deap/tools/crossover.py:57",
+     "deap/tools/crossover.py:59",
+     "deap/tools/crossover.py:62",
+     "deap/tools/crossover.py:72",
+     "deap/tools/crossover.py:9",
+     "deap/tools/crossover.py:93",
+     "deap/tools/emo.py:1",
+     "deap/tools/emo.py:120",
+     "deap/tools/emo.py:147",
+     "deap/tools/emo.py:15",
+     "deap/tools/emo.py:2",
+     "deap/tools/emo.py:204",
+     "deap/tools/emo.py:210",
+     "deap/tools/emo.py:227",
+     "deap/tools/emo.py:240",
+     "deap/tools/emo.py:285",
+     "deap/tools/emo.py:3",
+     "deap/tools/emo.py:307",
+     "deap/tools/emo.py:336",
+     "deap/tools/emo.py:356",
+     "deap/tools/emo.py:386",
+     "deap/tools/emo.py:4",
+     "deap/tools/emo.py:426",
+     "deap/tools/emo.py:460",
+     "deap/tools/emo.py:463",
+     "deap/tools/emo.py:464",
+     "deap/tools/emo.py:475",
+     "deap/tools/emo.py:482",
+     "deap/tools/emo.py:492",
+     "deap/tools/emo.py:5",
+     "deap/tools/emo.py:53",
+     "deap/tools/emo.py:577",
+     "deap/tools/emo.py:596",
+     "deap/tools/emo.py:6",
+     "deap/tools/emo.py:620",
+     "deap/tools/emo.py:640",
+     "deap/tools/emo.py:677",
+     "deap/tools/emo.py:705",
+     "deap/tools/emo.py:8",
+     "deap/tools/emo.py:824",
+     "deap/tools/emo.py:838",
+     "deap/tools/emo.py:844",
+     "deap/tools/emo.py:861",
+     "deap/tools/indicator.py:1",
+     "deap/tools/indicator.py:11",
+     "deap/tools/indicator.py:3",
+     "deap/tools/indicator.py:35",
+     "deap/tools/indicator.py:5",
+     "deap/tools/indicator.py:6",
+     "deap/tools/indicator.py:8",
+     "deap/tools/init.py:1",
+     "deap/tools/init.py:23",
+     "deap/tools/init.py:26",
+     "deap/tools/init.py:54",
+     "deap/tools/init.py:78",
+     "deap/tools/init.py:81",
+     "deap/tools/migration.py:1",
+     "deap/tools/migration.py:51",
+     "deap/tools/mutation.py:1",
+     "deap/tools/mutation.py:123",
+     "deap/tools/mutation.py:137",
+     "deap/tools/mutation.py:138",
+     "deap/tools/mutation.py:139",
+     "deap/tools/mutation.py:141",
+     "deap/tools/mutation.py:144",
+     "deap/tools/mutation.py:16",
+     "deap/tools/mutation.py:175",
+     "deap/tools/mutation.py:2",
+     "deap/tools/mutation.py:207",
+     "deap/tools/mutation.py:245",
+     "deap/tools/mutation.py:4",
+     "deap/tools/mutation.py:50",
+     "deap/tools/mutation.py:6",
+     "deap/tools/mutation.py:7",
+     "deap/tools/mutation.py:97",
+     "deap/tools/selection.py:1",
+     "deap/tools/selection.py:106",
+     "deap/tools/selection.py:12",
+     "deap/tools/selection.py:184",
+     "deap/tools/selection.py:2",
+     "deap/tools/selection.py:217",
+     "deap/tools/selection.py:24",
+     "deap/tools/selection.py:247",
+     "deap/tools/selection.py:27",
+     "deap/tools/selection.py:284",
+     "deap/tools/selection.py:324",
+     "deap/tools/selection.py:39",
+     "deap/tools/selection.py:4",
+     "deap/tools/selection.py:5",
+     "deap/tools/selection.py:51",
+     "deap/tools/selection.py:65",
+     "deap/tools/selection.py:66",
+     "deap/tools/selection.py:67",
+     "deap/tools/selection.py:68",
+     "deap/tools/selection.py:69",
+     "deap/tools/selection.py:72",
+     "deap/tools/support.py:1",
+     "deap/tools/support.py:100",
+     "deap/tools/support.py:117",
+     "deap/tools/support.py:15",
+     "deap/tools/support.py:150",
+     "deap/tools/support.py:151",
+     "deap/tools/support.py:16",
+     "deap/tools/support.py:175",
+     "deap/tools/support.py:176",
+     "deap/tools/support.py:177",
+     "deap/tools/support.py:178",
+     "deap/tools/support.py:180",
+     "deap/tools/support.py:192",
+     "deap/tools/support.py:193",
+     "deap/tools/support.py:195",
+     "deap/tools/support.py:2",
+     "deap/tools/support.py:201",
+     "deap/tools/support.py:203",
+     "deap/tools/support.py:204",
+     "deap/tools/support.py:205",
+     "deap/tools/support.py:206",
+     "deap/tools/support.py:209",
+     "deap/tools/support.py:210",
+     "deap/tools/support.py:229",
+     "deap/tools/support.py:240",
+     "deap/tools/support.py:241",
+     "deap/tools/support.py:244",
+     "deap/tools/support.py:259",
+     "deap/tools/support.py:260",
+     "deap/tools/support.py:273",
+     "deap/tools/support.py:274",
+     "deap/tools/support.py:275",
+     "deap/tools/support.py:276",
+     "deap/tools/support.py:3",
+     "deap/tools/support.py:311",
+     "deap/tools/support.py:312",
+     "deap/tools/support.py:313",
+     "deap/tools/support.py:327",
+     "deap/tools/support.py:328",
+     "deap/tools/support.py:333",
+     "deap/tools/support.py:340",
+     "deap/tools/support.py:341",
+     "deap/tools/support.py:342",
+     "deap/tools/support.py:347",
+     "deap/tools/support.py:349",
+     "deap/tools/support.py:381",
+     "deap/tools/support.py:382",
+     "deap/tools/support.py:396",
+     "deap/tools/support.py:397",
+     "deap/tools/support.py:399",
+     "deap/tools/support.py:4",
+     "deap/tools/support.py:410",
+     "deap/tools/support.py:427",
+     "deap/tools/support.py:428",
+     "deap/tools/support.py:429",
+     "deap/tools/support.py:431",
+     "deap/tools/support.py:432",
+     "deap/tools/support.py:434",
+     "deap/tools/support.py:435",
+     "deap/tools/support.py:436",
+     "deap/tools/support.py:441",
+     "deap/tools/support.py:442",
+     "deap/tools/support.py:443",
+     "deap/tools/support.py:444",
+     "deap/tools/support.py:445",
+     "deap/tools/support.py:448",
+     "deap/tools/support.py:449",
+     "deap/tools/support.py:450",
+     "deap/tools/support.py:451",
+     "deap/tools/support.py:452",
+     "deap/tools/support.py:453",
+     "deap/tools/support.py:455",
+     "deap/tools/support.py:456",
+     "deap/tools/support.py:457",
+     "deap/tools/support.py:458",
+     "deap/tools/support.py:460",
+     "deap/tools/support.py:461",
+     "deap/tools/support.py:462",
+     "deap/tools/support.py:472",
+     "deap/tools/support.py:473",
+     "deap/tools/support.py:475",
+     "deap/tools/support.py:476",
+     "deap/tools/support.py:478",
+     "deap/tools/support.py:479",
+     "deap/tools/support.py:481",
+     "deap/tools/support.py:483",
+     "deap/tools/support.py:484",
+     "deap/tools/support.py:485",
+     "deap/tools/support.py:488",
+     "deap/tools/support.py:489",
+     "deap/tools/support.py:5",
+     "deap/tools/support.py:509",
+     "deap/tools/support.py:510",
+     "deap/tools/support.py:511",
+     "deap/tools/support.py:512",
+     "deap/tools/support.py:513",
+     "deap/tools/support.py:515",
+     "deap/tools/support.py:524",
+     "deap/tools/support.py:525",
+     "deap/tools/support.py:528",
+     "deap/tools/support.py:529",
+     "deap/tools/support.py:530",
+     "deap/tools/support.py:531",
+     "deap/tools/support.py:534",
+     "deap/tools/support.py:539",
+     "deap/tools/support.py:540",
+     "deap/tools/support.py:541",
+     "deap/tools/support.py:543",
+     "deap/tools/support.py:555",
+     "deap/tools/support.py:556",
+     "deap/tools/support.py:557",
+     "deap/tools/support.py:558",
+     "deap/tools/support.py:560",
+     "deap/tools/support.py:565",
+     "deap/tools/support.py:566",
+     "deap/tools/support.py:568",
+     "deap/tools/support.py:573",
+     "deap/tools/support.py:574",
+     "deap/tools/support.py:576",
+     "deap/tools/support.py:577",
+     "deap/tools/support.py:579",
+     "deap/tools/support.py:580",
+     "deap/tools/support.py:582",
+     "deap/tools/support.py:585",
+     "deap/tools/support.py:589",
+     "deap/tools/support.py:590",
+     "deap/tools/support.py:6",
+     "deap/tools/support.py:607",
+     "deap/tools/support.py:610",
+     "deap/tools/support.py:64",
+     "deap/tools/support.py:641",
+     "deap/tools/support.py:643",
+     "deap/tools/support.py:69",
+     "deap/tools/support.py:9",
+     "deap/tools/support.py:99",
+     "deap_onemax.py:1",
+     "deap_onemax.py:11",
+     "deap_onemax.py:12",
+     "deap_onemax.py:13",
+     "deap_onemax.py:16",
+     "deap_onemax.py:17",
+     "deap_onemax.py:20",
+     "deap_onemax.py:21",
+     "deap_onemax.py:22",
+     "deap_onemax.py:23",
+     "deap_onemax.py:24",
+     "deap_onemax.py:25",
+     "deap_onemax.py:26",
+     "deap_onemax.py:27",
+     "deap_onemax.py:28",
+     "deap_onemax.py:29",
+     "deap_onemax.py:30",
+     "deap_onemax.py:32",
+     "deap_onemax.py:33",
+     "deap_onemax.py:34",
+     "deap_onemax.py:35",
+     "deap_onemax.py:36",
+     "deap_onemax.py:37",
+     "deap_onemax.py:38",
+     "deap_onemax.py:40",
+     "deap_onemax.py:43",
+     "deap_onemax.py:44",
+     "deap_onemax.py:7",
+     "deap_onemax.py:9"
+    ],
+    "observed_sites": {
+     "identity": [
+      "deap/algorithms.py:68",
+      "deap/tools/emo.py:8",
+      "deap/tools/support.py:555"
+     ],
+     "rng": [
+      "deap/algorithms.py:72",
+      "deap/algorithms.py:78",
+      "deap/tools/crossover.py:49",
+      "deap/tools/crossover.py:50",
+      "deap/tools/init.py:23",
+      "deap/tools/mutation.py:138",
+      "deap/tools/selection.py:24"
+     ]
+    },
+    "excluded": {
+     "clock": "no source of this kind was read in any run",
+     "entropy": "no source of this kind was read in any run",
+     "dirorder": "no source of this kind was read in any run"
+    },
+    "runs": 294,
+    "notes": []
+   },
+   "finding_counts": {
+    "cause": 6,
+    "not executed": 304,
+    "not needed": 1
+   },
+   "causes": [
+    {
+     "file": "deap/algorithms.py",
+     "line": 72,
+     "end_line": 72,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/algorithms.py",
+     "line": 78,
+     "end_line": 78,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/crossover.py",
+     "line": 49,
+     "end_line": 49,
+     "category": "rng",
+     "symbol": "random.randint",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/crossover.py",
+     "line": 50,
+     "end_line": 50,
+     "category": "rng",
+     "symbol": "random.randint",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/mutation.py",
+     "line": 138,
+     "end_line": 138,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/selection.py",
+     "line": 24,
+     "end_line": 24,
+     "category": "rng",
+     "symbol": "random.choice",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    }
+   ]
+  },
+  "output": {
+   "result": {
+    "status": "explained",
+    "command": [
+     "D:\\GitHub\\Portfolio Projects\\whydiverge\\targets\\venv-win32\\Scripts\\python.exe",
+     "D:\\GitHub\\Portfolio Projects\\whydiverge\\experiments\\systems\\deap_onemax.py"
+    ],
+    "baseline": {
+     "outcome": "diverge",
+     "runs": 20,
+     "compared": 10,
+     "diverged": 10,
+     "seconds": 0.40056025000376394,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [
+      "output@stdout line 2"
+     ],
+     "example": {
+      "kind": "output",
+      "where": "stdout line 2",
+      "stream": "stdout",
+      "index": 1,
+      "last_common": "gen\tnevals\tmax\tsum",
+      "left": "0  \t40    \t21 \t616",
+      "right": "0  \t40    \t22 \t597"
+     }
+    },
+    "baseline_rate": 1.0,
+    "baseline_interval": [
+     0.7224598312333834,
+     1.0
+    ],
+    "settings": {
+     "pairs": 29,
+     "search_pairs": 8,
+     "baseline_pairs": 10,
+     "witness_attempts": 20,
+     "timeout": null,
+     "refine_sites": true,
+     "jobs": 1,
+     "candidates": [
+      "clock",
+      "rng",
+      "entropy",
+      "hashseed",
+      "dirorder",
+      "threads",
+      "identity"
+     ],
+     "oracle": "output",
+     "python": "3.14.11",
+     "platform": "win32"
+    },
+    "causes": [
+     {
+      "control": "rng",
+      "sites": [
+       "deap/algorithms.py:72",
+       "deap/algorithms.py:78",
+       "deap/tools/crossover.py:49",
+       "deap/tools/crossover.py:50",
+       "deap/tools/init.py:23",
+       "deap/tools/mutation.py:138",
+       "deap/tools/selection.py:24"
+      ],
+      "all_sites": [
+       "deap/algorithms.py:72",
+       "deap/algorithms.py:78",
+       "deap/tools/crossover.py:49",
+       "deap/tools/crossover.py:50",
+       "deap/tools/init.py:23",
+       "deap/tools/mutation.py:138",
+       "deap/tools/selection.py:24"
+      ],
+      "without": {
+       "outcome": "diverge",
+       "runs": 2,
+       "compared": 1,
+       "diverged": 1,
+       "seconds": 0.6155317000011564,
+       "exit_codes": [
+        0,
+        0
+       ],
+       "signatures": [
+        "output@stdout line 2"
+       ],
+       "example": {
+        "kind": "output",
+        "where": "stdout line 2",
+        "stream": "stdout",
+        "index": 1,
+        "last_common": "gen\tnevals\tmax\tsum",
+        "left": "0  \t40    \t20 \t614",
+        "right": "0  \t40    \t22 \t599"
+       }
+      },
+      "evidence": {
+       "value": {
+        "kind": "value",
+        "where": "deap/tools/init.py:23",
+        "stream": "main",
+        "index": 596,
+        "last_common": "line deap/tools/init.py:23 in initRepeat.<locals>.<genexpr>",
+        "left": "random.randint = 1",
+        "right": "random.randint = 0"
+       },
+       "control": {
+        "kind": "control",
+        "where": "deap/base.py:241",
+        "stream": "main",
+        "index": 4566,
+        "last_common": "return deap/base.py:234 in Fitness.__gt__",
+        "left": "call deap/tools/support.py:573 in HallOfFame.__len__",
+        "right": "line deap/tools/support.py:531 in HallOfFame.update"
+       },
+       "output": {
+        "kind": "output",
+        "where": "stdout line 2",
+        "stream": "stdout",
+        "index": 1,
+        "last_common": "gen\tnevals\tmax\tsum",
+        "left": "0  \t40    \t20 \t618",
+        "right": "0  \t40    \t21 \t597"
+       },
+       "exit": null
+      },
+      "streams": [
+       "main"
+      ]
+     }
+    ],
+    "full": {
+     "outcome": "match",
+     "runs": 58,
+     "compared": 57,
+     "diverged": 0,
+     "seconds": 0.4499518000011449,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [],
+     "example": null
+    },
+    "confirmed": {
+     "outcome": "match",
+     "runs": 58,
+     "compared": 57,
+     "diverged": 0,
+     "seconds": 0.4912499499914702,
+     "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "signatures": [],
+     "example": null
+    },
+    "residual": [],
+    "ruled_out": 0.0981446276772957,
+    "uncovered": [
+     "ctypes",
+     "numpy._core._multiarray_umath",
+     "numpy.linalg._umath_linalg"
+    ],
+    "executed": [
+     "deap/__init__.py:1",
+     "deap/__init__.py:15",
+     "deap/__init__.py:16",
+     "deap/__init__.py:17",
+     "deap/algorithms.py:1",
+     "deap/algorithms.py:145",
+     "deap/algorithms.py:146",
+     "deap/algorithms.py:149",
+     "deap/algorithms.py:150",
+     "deap/algorithms.py:151",
+     "deap/algorithms.py:152",
+     "deap/algorithms.py:154",
+     "deap/algorithms.py:155",
+     "deap/algorithms.py:157",
+     "deap/algorithms.py:158",
+     "deap/algorithms.py:159",
+     "deap/algorithms.py:16",
+     "deap/algorithms.py:160",
+     "deap/algorithms.py:163",
+     "deap/algorithms.py:165",
+     "deap/algorithms.py:168",
+     "deap/algorithms.py:171",
+     "deap/algorithms.py:172",
+     "deap/algorithms.py:173",
+     "deap/algorithms.py:174",
+     "deap/algorithms.py:177",
+     "deap/algorithms.py:178",
+     "deap/algorithms.py:181",
+     "deap/algorithms.py:184",
+     "deap/algorithms.py:185",
+     "deap/algorithms.py:186",
+     "deap/algorithms.py:187",
+     "deap/algorithms.py:189",
+     "deap/algorithms.py:192",
+     "deap/algorithms.py:248",
+     "deap/algorithms.py:28",
+     "deap/algorithms.py:30",
+     "deap/algorithms.py:33",
+     "deap/algorithms.py:340",
+     "deap/algorithms.py:440",
+     "deap/algorithms.py:68",
+     "deap/algorithms.py:71",
+     "deap/algorithms.py:72",
+     "deap/algorithms.py:73",
+     "deap/algorithms.py:74",
+     "deap/algorithms.py:75",
+     "deap/algorithms.py:77",
+     "deap/algorithms.py:78",
+     "deap/algorithms.py:79",
+     "deap/algorithms.py:80",
+     "deap/algorithms.py:82",
+     "deap/algorithms.py:85",
+     "deap/base.py:1",
+     "deap/base.py:100",
+     "deap/base.py:125",
+     "deap/base.py:126",
+     "deap/base.py:148",
+     "deap/base.py:149",
+     "deap/base.py:16",
+     "deap/base.py:163",
+     "deap/base.py:164",
+     "deap/base.py:172",
+     "deap/base.py:173",
+     "deap/base.py:177",
+     "deap/base.py:181",
+     "deap/base.py:184",
+     "deap/base.py:185",
+     "deap/base.py:187",
+     "deap/base.py:188",
+     "deap/base.py:189",
+     "deap/base.py:190",
+     "deap/base.py:200",
+     "deap/base.py:201",
+     "deap/base.py:203",
+     "deap/base.py:204",
+     "deap/base.py:209",
+     "deap/base.py:21",
+     "deap/base.py:226",
+     "deap/base.py:227",
+     "deap/base.py:229",
+     "deap/base.py:23",
+     "deap/base.py:231",
+     "deap/base.py:234",
+     "deap/base.py:235",
+     "deap/base.py:237",
+     "deap/base.py:24",
+     "deap/base.py:240",
+     "deap/base.py:241",
+     "deap/base.py:243",
+     "deap/base.py:246",
+     "deap/base.py:249",
+     "deap/base.py:252",
+     "deap/base.py:259",
+     "deap/base.py:260",
+     "deap/base.py:261",
+     "deap/base.py:263",
+     "deap/base.py:267",
+     "deap/base.py:273",
+     "deap/base.py:279",
+     "deap/base.py:28",
+     "deap/base.py:280",
+     "deap/base.py:284",
+     "deap/base.py:285",
+     "deap/base.py:289",
+     "deap/base.py:29",
+     "deap/base.py:292",
+     "deap/base.py:295",
+     "deap/base.py:30",
+     "deap/base.py:308",
+     "deap/base.py:321",
+     "deap/base.py:33",
+     "deap/base.py:334",
+     "deap/base.py:337",
+     "deap/base.py:34",
+     "deap/base.py:350",
+     "deap/base.py:354",
+     "deap/base.py:48",
+     "deap/base.py:49",
+     "deap/base.py:50",
+     "deap/base.py:52",
+     "deap/base.py:81",
+     "deap/base.py:82",
+     "deap/base.py:83",
+     "deap/base.py:85",
+     "deap/base.py:89",
+     "deap/base.py:91",
+     "deap/base.py:93",
+     "deap/creator.py:1",
+     "deap/creator.py:100",
+     "deap/creator.py:101",
+     "deap/creator.py:103",
+     "deap/creator.py:109",
+     "deap/creator.py:110",
+     "deap/creator.py:111",
+     "deap/creator.py:112",
+     "deap/creator.py:113",
+     "deap/creator.py:115",
+     "deap/creator.py:117",
+     "deap/creator.py:121",
+     "deap/creator.py:122",
+     "deap/creator.py:123",
+     "deap/creator.py:124",
+     "deap/creator.py:126",
+     "deap/creator.py:127",
+     "deap/creator.py:128",
+     "deap/creator.py:130",
+     "deap/creator.py:134",
+     "deap/creator.py:137",
+     "deap/creator.py:138",
+     "deap/creator.py:139",
+     "deap/creator.py:140",
+     "deap/creator.py:143",
+     "deap/creator.py:16",
+     "deap/creator.py:184",
+     "deap/creator.py:191",
+     "deap/creator.py:193",
+     "deap/creator.py:24",
+     "deap/creator.py:25",
+     "deap/creator.py:26",
+     "deap/creator.py:27",
+     "deap/creator.py:29",
+     "deap/creator.py:30",
+     "deap/creator.py:41",
+     "deap/creator.py:42",
+     "deap/creator.py:43",
+     "deap/creator.py:52",
+     "deap/creator.py:53",
+     "deap/creator.py:62",
+     "deap/creator.py:63",
+     "deap/creator.py:68",
+     "deap/creator.py:71",
+     "deap/creator.py:74",
+     "deap/creator.py:77",
+     "deap/creator.py:78",
+     "deap/creator.py:79",
+     "deap/creator.py:82",
+     "deap/creator.py:92",
+     "deap/creator.py:96",
+     "deap/creator.py:99",
+     "deap/tools/__init__.py:1",
+     "deap/tools/__init__.py:15",
+     "deap/tools/__init__.py:23",
+     "deap/tools/__init__.py:24",
+     "deap/tools/__init__.py:25",
+     "deap/tools/__init__.py:26",
+     "deap/tools/__init__.py:27",
+     "deap/tools/__init__.py:28",
+     "deap/tools/__init__.py:29",
+     "deap/tools/__init__.py:30",
+     "deap/tools/__init__.py:31",
+     "deap/tools/_hypervolume/__init__.py:0",
+     "deap/tools/_hypervolume/__init__.py:1",
+     "deap/tools/_hypervolume/pyhv.py:1",
+     "deap/tools/_hypervolume/pyhv.py:100",
+     "deap/tools/_hypervolume/pyhv.py:178",
+     "deap/tools/_hypervolume/pyhv.py:188",
+     "deap/tools/_hypervolume/pyhv.py:198",
+     "deap/tools/_hypervolume/pyhv.py:199",
+     "deap/tools/_hypervolume/pyhv.py:206",
+     "deap/tools/_hypervolume/pyhv.py:208",
+     "deap/tools/_hypervolume/pyhv.py:216",
+     "deap/tools/_hypervolume/pyhv.py:219",
+     "deap/tools/_hypervolume/pyhv.py:222",
+     "deap/tools/_hypervolume/pyhv.py:233",
+     "deap/tools/_hypervolume/pyhv.py:247",
+     "deap/tools/_hypervolume/pyhv.py:25",
+     "deap/tools/_hypervolume/pyhv.py:251",
+     "deap/tools/_hypervolume/pyhv.py:261",
+     "deap/tools/_hypervolume/pyhv.py:27",
+     "deap/tools/_hypervolume/pyhv.py:270",
+     "deap/tools/_hypervolume/pyhv.py:281",
+     "deap/tools/_hypervolume/pyhv.py:292",
+     "deap/tools/_hypervolume/pyhv.py:30",
+     "deap/tools/_hypervolume/pyhv.py:306",
+     "deap/tools/_hypervolume/pyhv.py:308",
+     "deap/tools/_hypervolume/pyhv.py:40",
+     "deap/tools/_hypervolume/pyhv.py:41",
+     "deap/tools/_hypervolume/pyhv.py:51",
+     "deap/tools/_hypervolume/pyhv.py:56",
+     "deap/tools/constraint.py:1",
+     "deap/tools/constraint.py:103",
+     "deap/tools/constraint.py:109",
+     "deap/tools/constraint.py:11",
+     "deap/tools/constraint.py:12",
+     "deap/tools/constraint.py:138",
+     "deap/tools/constraint.py:141",
+     "deap/tools/constraint.py:143",
+     "deap/tools/constraint.py:2",
+     "deap/tools/constraint.py:3",
+     "deap/tools/constraint.py:42",
+     "deap/tools/constraint.py:5",
+     "deap/tools/constraint.py:50",
+     "deap/tools/constraint.py:6",
+     "deap/tools/constraint.py:68",
+     "deap/tools/constraint.py:71",
+     "deap/tools/constraint.py:72",
+     "deap/tools/crossover.py:1",
+     "deap/tools/crossover.py:143",
+     "deap/tools/crossover.py:17",
+     "deap/tools/crossover.py:187",
+     "deap/tools/crossover.py:2",
+     "deap/tools/crossover.py:240",
+     "deap/tools/crossover.py:262",
+     "deap/tools/crossover.py:290",
+     "deap/tools/crossover.py:36",
+     "deap/tools/crossover.py:366",
+     "deap/tools/crossover.py:389",
+     "deap/tools/crossover.py:4",
+     "deap/tools/crossover.py:418",
+     "deap/tools/crossover.py:447",
+     "deap/tools/crossover.py:456",
+     "deap/tools/crossover.py:462",
+     "deap/tools/crossover.py:48",
+     "deap/tools/crossover.py:49",
+     "deap/tools/crossover.py:5",
+     "deap/tools/crossover.py:50",
+     "deap/tools/crossover.py:51",
+     "deap/tools/crossover.py:52",
+     "deap/tools/crossover.py:54",
+     "deap/tools/crossover.py:56",
+     "deap/tools/crossover.py:57",
+     "deap/tools/crossover.py:59",
+     "deap/tools/crossover.py:62",
+     "deap/tools/crossover.py:72",
+     "deap/tools/crossover.py:9",
+     "deap/tools/crossover.py:93",
+     "deap/tools/emo.py:1",
+     "deap/tools/emo.py:120",
+     "deap/tools/emo.py:147",
+     "deap/tools/emo.py:15",
+     "deap/tools/emo.py:2",
+     "deap/tools/emo.py:204",
+     "deap/tools/emo.py:210",
+     "deap/tools/emo.py:227",
+     "deap/tools/emo.py:240",
+     "deap/tools/emo.py:285",
+     "deap/tools/emo.py:3",
+     "deap/tools/emo.py:307",
+     "deap/tools/emo.py:336",
+     "deap/tools/emo.py:356",
+     "deap/tools/emo.py:386",
+     "deap/tools/emo.py:4",
+     "deap/tools/emo.py:426",
+     "deap/tools/emo.py:460",
+     "deap/tools/emo.py:463",
+     "deap/tools/emo.py:464",
+     "deap/tools/emo.py:475",
+     "deap/tools/emo.py:482",
+     "deap/tools/emo.py:492",
+     "deap/tools/emo.py:5",
+     "deap/tools/emo.py:53",
+     "deap/tools/emo.py:577",
+     "deap/tools/emo.py:596",
+     "deap/tools/emo.py:6",
+     "deap/tools/emo.py:620",
+     "deap/tools/emo.py:640",
+     "deap/tools/emo.py:677",
+     "deap/tools/emo.py:705",
+     "deap/tools/emo.py:8",
+     "deap/tools/emo.py:824",
+     "deap/tools/emo.py:838",
+     "deap/tools/emo.py:844",
+     "deap/tools/emo.py:861",
+     "deap/tools/indicator.py:1",
+     "deap/tools/indicator.py:11",
+     "deap/tools/indicator.py:3",
+     "deap/tools/indicator.py:35",
+     "deap/tools/indicator.py:5",
+     "deap/tools/indicator.py:6",
+     "deap/tools/indicator.py:8",
+     "deap/tools/init.py:1",
+     "deap/tools/init.py:23",
+     "deap/tools/init.py:26",
+     "deap/tools/init.py:54",
+     "deap/tools/init.py:78",
+     "deap/tools/init.py:81",
+     "deap/tools/migration.py:1",
+     "deap/tools/migration.py:51",
+     "deap/tools/mutation.py:1",
+     "deap/tools/mutation.py:123",
+     "deap/tools/mutation.py:137",
+     "deap/tools/mutation.py:138",
+     "deap/tools/mutation.py:139",
+     "deap/tools/mutation.py:141",
+     "deap/tools/mutation.py:144",
+     "deap/tools/mutation.py:16",
+     "deap/tools/mutation.py:175",
+     "deap/tools/mutation.py:2",
+     "deap/tools/mutation.py:207",
+     "deap/tools/mutation.py:245",
+     "deap/tools/mutation.py:4",
+     "deap/tools/mutation.py:50",
+     "deap/tools/mutation.py:6",
+     "deap/tools/mutation.py:7",
+     "deap/tools/mutation.py:97",
+     "deap/tools/selection.py:1",
+     "deap/tools/selection.py:106",
+     "deap/tools/selection.py:12",
+     "deap/tools/selection.py:184",
+     "deap/tools/selection.py:2",
+     "deap/tools/selection.py:217",
+     "deap/tools/selection.py:24",
+     "deap/tools/selection.py:247",
+     "deap/tools/selection.py:27",
+     "deap/tools/selection.py:284",
+     "deap/tools/selection.py:324",
+     "deap/tools/selection.py:39",
+     "deap/tools/selection.py:4",
+     "deap/tools/selection.py:5",
+     "deap/tools/selection.py:51",
+     "deap/tools/selection.py:65",
+     "deap/tools/selection.py:66",
+     "deap/tools/selection.py:67",
+     "deap/tools/selection.py:68",
+     "deap/tools/selection.py:69",
+     "deap/tools/selection.py:72",
+     "deap/tools/support.py:1",
+     "deap/tools/support.py:100",
+     "deap/tools/support.py:117",
+     "deap/tools/support.py:15",
+     "deap/tools/support.py:150",
+     "deap/tools/support.py:151",
+     "deap/tools/support.py:16",
+     "deap/tools/support.py:175",
+     "deap/tools/support.py:176",
+     "deap/tools/support.py:177",
+     "deap/tools/support.py:178",
+     "deap/tools/support.py:180",
+     "deap/tools/support.py:192",
+     "deap/tools/support.py:193",
+     "deap/tools/support.py:195",
+     "deap/tools/support.py:2",
+     "deap/tools/support.py:201",
+     "deap/tools/support.py:203",
+     "deap/tools/support.py:204",
+     "deap/tools/support.py:205",
+     "deap/tools/support.py:206",
+     "deap/tools/support.py:209",
+     "deap/tools/support.py:210",
+     "deap/tools/support.py:229",
+     "deap/tools/support.py:240",
+     "deap/tools/support.py:241",
+     "deap/tools/support.py:244",
+     "deap/tools/support.py:259",
+     "deap/tools/support.py:260",
+     "deap/tools/support.py:273",
+     "deap/tools/support.py:274",
+     "deap/tools/support.py:275",
+     "deap/tools/support.py:276",
+     "deap/tools/support.py:3",
+     "deap/tools/support.py:311",
+     "deap/tools/support.py:312",
+     "deap/tools/support.py:313",
+     "deap/tools/support.py:327",
+     "deap/tools/support.py:328",
+     "deap/tools/support.py:333",
+     "deap/tools/support.py:340",
+     "deap/tools/support.py:341",
+     "deap/tools/support.py:342",
+     "deap/tools/support.py:347",
+     "deap/tools/support.py:349",
+     "deap/tools/support.py:381",
+     "deap/tools/support.py:382",
+     "deap/tools/support.py:396",
+     "deap/tools/support.py:397",
+     "deap/tools/support.py:399",
+     "deap/tools/support.py:4",
+     "deap/tools/support.py:410",
+     "deap/tools/support.py:427",
+     "deap/tools/support.py:428",
+     "deap/tools/support.py:429",
+     "deap/tools/support.py:431",
+     "deap/tools/support.py:432",
+     "deap/tools/support.py:434",
+     "deap/tools/support.py:435",
+     "deap/tools/support.py:436",
+     "deap/tools/support.py:441",
+     "deap/tools/support.py:442",
+     "deap/tools/support.py:443",
+     "deap/tools/support.py:444",
+     "deap/tools/support.py:445",
+     "deap/tools/support.py:448",
+     "deap/tools/support.py:449",
+     "deap/tools/support.py:450",
+     "deap/tools/support.py:451",
+     "deap/tools/support.py:452",
+     "deap/tools/support.py:453",
+     "deap/tools/support.py:455",
+     "deap/tools/support.py:456",
+     "deap/tools/support.py:457",
+     "deap/tools/support.py:458",
+     "deap/tools/support.py:460",
+     "deap/tools/support.py:461",
+     "deap/tools/support.py:462",
+     "deap/tools/support.py:472",
+     "deap/tools/support.py:473",
+     "deap/tools/support.py:475",
+     "deap/tools/support.py:476",
+     "deap/tools/support.py:478",
+     "deap/tools/support.py:479",
+     "deap/tools/support.py:481",
+     "deap/tools/support.py:483",
+     "deap/tools/support.py:484",
+     "deap/tools/support.py:485",
+     "deap/tools/support.py:488",
+     "deap/tools/support.py:489",
+     "deap/tools/support.py:5",
+     "deap/tools/support.py:509",
+     "deap/tools/support.py:510",
+     "deap/tools/support.py:511",
+     "deap/tools/support.py:512",
+     "deap/tools/support.py:513",
+     "deap/tools/support.py:515",
+     "deap/tools/support.py:524",
+     "deap/tools/support.py:525",
+     "deap/tools/support.py:528",
+     "deap/tools/support.py:529",
+     "deap/tools/support.py:530",
+     "deap/tools/support.py:531",
+     "deap/tools/support.py:534",
+     "deap/tools/support.py:539",
+     "deap/tools/support.py:540",
+     "deap/tools/support.py:541",
+     "deap/tools/support.py:543",
+     "deap/tools/support.py:555",
+     "deap/tools/support.py:556",
+     "deap/tools/support.py:557",
+     "deap/tools/support.py:558",
+     "deap/tools/support.py:560",
+     "deap/tools/support.py:565",
+     "deap/tools/support.py:566",
+     "deap/tools/support.py:568",
+     "deap/tools/support.py:573",
+     "deap/tools/support.py:574",
+     "deap/tools/support.py:576",
+     "deap/tools/support.py:577",
+     "deap/tools/support.py:579",
+     "deap/tools/support.py:580",
+     "deap/tools/support.py:582",
+     "deap/tools/support.py:585",
+     "deap/tools/support.py:589",
+     "deap/tools/support.py:590",
+     "deap/tools/support.py:6",
+     "deap/tools/support.py:607",
+     "deap/tools/support.py:610",
+     "deap/tools/support.py:64",
+     "deap/tools/support.py:641",
+     "deap/tools/support.py:643",
+     "deap/tools/support.py:69",
+     "deap/tools/support.py:9",
+     "deap/tools/support.py:99",
+     "deap_onemax.py:1",
+     "deap_onemax.py:11",
+     "deap_onemax.py:12",
+     "deap_onemax.py:13",
+     "deap_onemax.py:16",
+     "deap_onemax.py:17",
+     "deap_onemax.py:20",
+     "deap_onemax.py:21",
+     "deap_onemax.py:22",
+     "deap_onemax.py:23",
+     "deap_onemax.py:24",
+     "deap_onemax.py:25",
+     "deap_onemax.py:26",
+     "deap_onemax.py:27",
+     "deap_onemax.py:28",
+     "deap_onemax.py:29",
+     "deap_onemax.py:30",
+     "deap_onemax.py:32",
+     "deap_onemax.py:33",
+     "deap_onemax.py:34",
+     "deap_onemax.py:35",
+     "deap_onemax.py:36",
+     "deap_onemax.py:37",
+     "deap_onemax.py:38",
+     "deap_onemax.py:40",
+     "deap_onemax.py:43",
+     "deap_onemax.py:44",
+     "deap_onemax.py:7",
+     "deap_onemax.py:9"
+    ],
+    "observed_sites": {
+     "identity": [
+      "deap/algorithms.py:68",
+      "deap/tools/emo.py:8",
+      "deap/tools/support.py:555"
+     ],
+     "rng": [
+      "deap/algorithms.py:72",
+      "deap/algorithms.py:78",
+      "deap/tools/crossover.py:49",
+      "deap/tools/crossover.py:50",
+      "deap/tools/init.py:23",
+      "deap/tools/mutation.py:138",
+      "deap/tools/selection.py:24"
+     ]
+    },
+    "excluded": {
+     "clock": "no source of this kind was read in any run",
+     "entropy": "no source of this kind was read in any run",
+     "dirorder": "no source of this kind was read in any run"
+    },
+    "runs": 294,
+    "notes": []
+   },
+   "finding_counts": {
+    "cause": 6,
+    "not executed": 304,
+    "not needed": 1
+   },
+   "causes": [
+    {
+     "file": "deap/algorithms.py",
+     "line": 72,
+     "end_line": 72,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/algorithms.py",
+     "line": 78,
+     "end_line": 78,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/crossover.py",
+     "line": 49,
+     "end_line": 49,
+     "category": "rng",
+     "symbol": "random.randint",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/crossover.py",
+     "line": 50,
+     "end_line": 50,
+     "category": "rng",
+     "symbol": "random.randint",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/mutation.py",
+     "line": 138,
+     "end_line": 138,
+     "category": "rng",
+     "symbol": "random.random",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    },
+    {
+     "file": "deap/tools/selection.py",
+     "line": 24,
+     "end_line": 24,
+     "category": "rng",
+     "symbol": "random.choice",
+     "reason": "uses the shared generator, which starts from system entropy unless seeded",
+     "confidence": "high",
+     "controlled": true,
+     "status": "cause"
+    }
+   ]
+  }
+ }
+}

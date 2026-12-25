@@ -123,3 +123,17 @@ def _patch_random(sources: Sources, module: Any) -> None:
     for name, value in list(vars(module).items()):
         if getattr(value, "__self__", None) is natural and name not in _STATE_METHODS:
             setattr(module, name, BuiltinLike(name, observe(name)))
+    module._inst = _shared_generator(module)
+
+
+def _shared_generator(module: Any) -> Any:
+    """Stand-in for ``random._inst``, which some libraries use directly.
+
+    It is an ordinary ``Random``, but all its methods are the patched functions
+    of the module, so both ways to draw share one state.
+    """
+    shared = module.Random(0)
+    for name in dir(module.Random):
+        if not name.startswith("_") and callable(getattr(module, name, None)):
+            setattr(shared, name, getattr(module, name))
+    return shared

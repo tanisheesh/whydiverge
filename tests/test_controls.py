@@ -57,6 +57,36 @@ def test_seeded_generators_are_left_alone(run: Runner) -> None:
     assert text(run(source, *controls.NAMES)) == text(run(source, trace="none"))
 
 
+HIDDEN = "import random\ng = random._inst\nprint(g.choice(range(10**9)), g.random(), g.sample(range(10**6), 3))"
+
+
+def test_shared_generator_used_directly_is_controlled(run: Runner) -> None:
+    """NetworkX draws from ``random._inst`` instead of calling ``random.choice``."""
+    assert text(run(HIDDEN)) != text(run(None))
+    controlled = run(None, "rng")
+    assert text(controlled) == text(run(None, "rng"))
+    assert controlled.trace is not None
+    assert ("rng", "random.choice", "main.py:3") in controlled.trace.counts
+
+
+def test_shared_generator_keeps_its_type_and_seed(run: Runner) -> None:
+    source = """\
+    import copy, random
+    g = random._inst
+    print(type(g) is random.Random, isinstance(g, random.Random))
+    g.seed(5)
+    print(g.random(), random.random(), g.getrandbits(40))
+    state = g.getstate()
+    twin = copy.deepcopy(g)
+    print(g.random() == twin.random())
+    g.setstate(state)
+    print(g.gauss(0, 1), random.choice("abcdef"))
+    """
+    expected = text(run(source, trace="none"))
+    assert text(run(None)) == expected
+    assert text(run(None, *controls.NAMES)) == expected
+
+
 def test_control_can_be_limited_to_a_call_site(run: Runner, project: object, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from whydiverge.runner import RunSpec, execute
 
