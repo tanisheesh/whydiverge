@@ -131,6 +131,72 @@ Program runs per attribution, programs with causes: median 176, from 154 to 321
 
 ## Real systems
 
+### deap on `linux`
+
+Commit `e4f816a7dfba`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 6 | 1 | 0 | 304 |
+| output | 6 | 1 | 0 | 304 |
+
+Not covered: ctypes, numpy._core._multiarray_umath, numpy.linalg._umath_linalg
+
+### dramatiq on `linux`
+
+Commit `3ccb3562cf41`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 25 of 29 (86.2%), interval 69 to 95% | not measured |
+| traced | 25 of 29 (86.2%), interval 69 to 95% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 762 |
+| output | explained | clock (1 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 397 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 7 | 10 | 3 | 122 |
+| output | 6 | 11 | 3 | 122 |
+
+Not covered: ctypes
+
+### huey on `linux`
+
+Commit `110e07865241`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | entropy (1 of 2 call sites) | none | 0 of 57 | 284 |
+| output | explained | entropy (1 of 2 call sites) | none | 0 of 57 | 284 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 1 | 14 | 1 | 142 |
+| output | 1 | 14 | 1 | 142 |
+
+Not covered: nothing reported
+
 ### kademlia on `linux`
 
 Commit `34b47f6b95bf`.
@@ -150,6 +216,50 @@ Commit `34b47f6b95bf`.
 | --- | --- | --- | --- | --- |
 | behaviour | 1 | 10 | 0 | 12 |
 | output | 1 | 10 | 0 | 12 |
+
+Not covered: nothing reported
+
+### networkx-tool-1.0.0 on `linux`
+
+Commit `49ca2290b80c`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | unexplained | none | `control@networkx/algorithms/community/louvain.py:288`; `control@networkx/algorithms/community/louvain.py:320`; `control@networkx/algorithms/mis.py:111` | 57 of 57 | 154 |
+| output | unexplained | none | `output@stdout line 1` | 57 of 57 | 154 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 0 | 13 | 0 | 738 |
+| output | 0 | 13 | 0 | 738 |
+
+Not covered: nothing reported
+
+### networkx on `linux`
+
+Commit `49ca2290b80c`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 1 | 12 | 0 | 738 |
+| output | 1 | 12 | 0 | 738 |
 
 Not covered: nothing reported
 
@@ -175,6 +285,80 @@ Commit `6962777a95c3`.
 
 Not covered: ctypes
 
+### Checks without whydiverge on `linux`
+
+| Program | Runs | Different results | Most common result |
+| --- | --- | --- | --- |
+| huey, order of finished tasks | 58 | 3 | 56 |
+| networkx, seed=1 | 58 | 58 | 1 |
+| networkx, seed=1, PYTHONHASHSEED=0 | 58 | 1 | 58 |
+
+### deap on `win32`
+
+Commit `e4f816a7dfba`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 6 | 1 | 0 | 304 |
+| output | 6 | 1 | 0 | 304 |
+
+Not covered: ctypes, numpy._core._multiarray_umath, numpy.linalg._umath_linalg
+
+### dramatiq on `win32`
+
+Commit `3ccb3562cf41`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 27 of 29 (93.1%), interval 78 to 98% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 1132 |
+| output | explained | clock (2 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 372 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 7 | 9 | 4 | 122 |
+| output | 6 | 10 | 4 | 122 |
+
+Not covered: ctypes
+
+### huey on `win32`
+
+Commit `110e07865241`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 350 |
+| output | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 356 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 2 | 13 | 1 | 142 |
+| output | 2 | 13 | 1 | 142 |
+
+Not covered: nothing reported
+
 ### kademlia on `win32`
 
 Commit `34b47f6b95bf`.
@@ -194,6 +378,50 @@ Commit `34b47f6b95bf`.
 | --- | --- | --- | --- | --- |
 | behaviour | 1 | 11 | 0 | 11 |
 | output | 1 | 10 | 0 | 12 |
+
+Not covered: nothing reported
+
+### networkx-tool-1.0.0 on `win32`
+
+Commit `49ca2290b80c`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | unexplained | none | `control@networkx/algorithms/community/louvain.py:288`; `control@networkx/algorithms/community/louvain.py:320`; `control@networkx/algorithms/mis.py:111` | 57 of 57 | 154 |
+| output | unexplained | none | `output@stdout line 1` | 57 of 57 | 154 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 0 | 9 | 4 | 738 |
+| output | 0 | 9 | 4 | 738 |
+
+Not covered: nothing reported
+
+### networkx on `win32`
+
+Commit `49ca2290b80c`.
+
+| Setting | Pairs whose output differs | Pairs whose behaviour differs |
+| --- | --- | --- |
+| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
+
+| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
+| --- | --- | --- | --- | --- | --- |
+| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+
+| Static findings, compared by | cause | not needed | no control | not executed |
+| --- | --- | --- | --- | --- |
+| behaviour | 1 | 8 | 4 | 738 |
+| output | 1 | 8 | 4 | 738 |
 
 Not covered: nothing reported
 
@@ -240,6 +468,14 @@ Commit `6962777a95c3`.
 | output | 2 | 17 | 16 | 106 |
 
 Not covered: ctypes
+
+### Checks without whydiverge on `win32`
+
+| Program | Runs | Different results | Most common result |
+| --- | --- | --- | --- |
+| huey, order of finished tasks | 58 | 9 | 38 |
+| networkx, seed=1 | 58 | 58 | 1 |
+| networkx, seed=1, PYTHONHASHSEED=0 | 58 | 1 | 58 |
 
 ### simloom on the same asyncio program
 

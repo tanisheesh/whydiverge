@@ -142,7 +142,12 @@ def test_system_table_shows_the_residual(tmp_path: Path) -> None:
     folder = tmp_path / "systems" / "win32"
     folder.mkdir(parents=True)
     (folder / "raft.json").write_text(json.dumps(data))
+    (folder / "checks").mkdir()
+    check = {"queue, order": {"runs": 58, "different": 9, "most_common": 38}}
+    (folder / "checks" / "plain.json").write_text(json.dumps(check))
     text = render_systems(tmp_path)
+    assert "### Checks without whydiverge on `win32`" in text
+    assert "| queue, order | 58 | 9 | 38 |" in text
     assert "28 of 29 (96.6%), interval 80 to 100% | not measured" in text
     assert "clock (1 of 2 call sites) | `transport.py:240` | 3 of 57 | 400" in text
     assert "| behaviour | 2 | 9 | 0 | 0 |" in text

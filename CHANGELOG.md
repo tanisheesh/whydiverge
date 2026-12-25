@@ -6,6 +6,16 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+## [Unreleased]
+
+### ✨ Added
+- Experiments with four more real projects: DEAP, NetworkX, Dramatiq and Huey
+
+### 🐛 Fixed
+- The `rng` control missed libraries that draw from `random._inst`, such as NetworkX, and the report said that no random numbers were read
+
+---
+
 ## [1.0.0] — 2026-12-25
 
 ### ✨ Added

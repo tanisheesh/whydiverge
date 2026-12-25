@@ -65,6 +65,9 @@ def main() -> None:
         script = str(ROOT / "experiments" / "systems" / "run.py")
         command = [sys.executable, script, "--fetch", "--results", str(folder / "systems")]
         subprocess.run(command, check=True)
+        checks = str(ROOT / "experiments" / "systems" / "plain_checks.py")
+        output = str(folder / "systems")
+        subprocess.run([sys.executable, checks, "--results", output], check=True)
 
 
 if __name__ == "__main__":

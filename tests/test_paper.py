@@ -84,12 +84,30 @@ def test_real_systems() -> None:
     lines = [
         [cell.strip() for cell in line.strip("|").split("|")]
         for line in section(PAPER, "**Real systems.** Without", "*PySyncObj, output.*").splitlines()
-        if line.startswith(("| PySyncObj", "| Kademlia"))
+        if "| Linux |" in line or "| Windows |" in line
     ]
-    assert len(lines) == 4
+    assert len(lines) == 12
     for system, platform, untraced, output, behaviour in lines:
         start = f"### {system.lower()} on `{PLATFORMS[platform]}`"
         source = rows(section(RESULTS, start, "\n### "))
         assert source["untraced"][0].startswith(f"{untraced} ")
         assert source["all controls"][0].startswith(f"{output} ")
         assert source["all controls"][1].startswith(f"{behaviour} ")
+
+
+def test_expected_and_found_causes() -> None:
+    lines = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in section(PAPER, "**Expected and found.**", "*NetworkX: the tool").splitlines()
+        if "| output |" in line or "| behaviour |" in line
+    ]
+    assert len(lines) == 8
+    right = 0
+    for system, oracle, expected, *found in lines:
+        for platform, controls in zip(("win32", "linux"), found, strict=True):
+            start = f"### {system.lower()} on `{platform}`"
+            needed = rows(section(RESULTS, start, "| Static findings"))[oracle][1]
+            needed = re.sub(r" \([^)]*\)", "", needed)
+            assert controls.replace("`", "") == needed
+            right += controls == expected
+    assert f"right in {right} of 16 cases" in PAPER

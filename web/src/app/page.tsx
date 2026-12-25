@@ -11,6 +11,7 @@ import {
   INSTALL_COMMANDS,
   LIMITS,
   PYSYNCOBJ,
+  REAL_PROJECTS,
   STEPS,
 } from "@/data/content";
 import { REPO_URL, TAGLINE, docUrl } from "@/lib/site";
@@ -104,7 +105,9 @@ export default function HomePage() {
         <ResultsTable />
         <p className="mt-6 max-w-2xl leading-7 text-quiet">
           The benchmark was written together with the tool, so these numbers are not a forecast for
-          other programs. On PySyncObj, a Raft library, the output differed in{" "}
+          other programs. It was also run on {REAL_PROJECTS.length} real projects:{" "}
+          {REAL_PROJECTS.join(", ")}. With all controls on, the output of none of them differed in
+          29 pairs of runs. On PySyncObj, a Raft library, the output differed in{" "}
           {PYSYNCOBJ.outputUntraced} pairs of runs on Windows. With all controls on, it differed in{" "}
           {PYSYNCOBJ.outputControlled}. The control flow still differed in{" "}
           {PYSYNCOBJ.flowControlled} pairs, and the tool reports that part as unexplained.{" "}

@@ -2,7 +2,7 @@
 
 Tanish Poddar, [ORCID 0009-0008-3809-4192](https://orcid.org/0009-0008-3809-4192), December 2026
 
-**Not peer reviewed.** The numbers in the tables come from the files in `results/`. `python -m benchmark.reproduce --systems` measures them again. Because the subject is random behaviour, a new measurement gives similar and not identical numbers. Code, benchmark and results: <https://github.com/tanisheesh/whydiverge>, GPL-3.0, archived as version 1.0.0 at <https://doi.org/10.5281/zenodo.25622639>.
+**Not peer reviewed.** The numbers in the tables come from the files in `results/`. `python -m benchmark.reproduce --systems` measures them again. Because the subject is random behaviour, a new measurement gives similar and not identical numbers. Code, benchmark and results: <https://github.com/tanisheesh/whydiverge>, GPL-3.0, archived at <https://doi.org/10.5281/zenodo.25622638>.
 
 ---
 
@@ -10,7 +10,7 @@ Tanish Poddar, [ORCID 0009-0008-3809-4192](https://orcid.org/0009-0008-3809-4192
 
 Two runs of the same program can differ for many reasons: the clock, random numbers, hash seeds, thread scheduling and others. Static analysis lists the candidates, and trace comparison shows where runs part. Neither shows which source is responsible. We present whydiverge, a tool that answers this question for Python programs by experiment. It holds sources fixed, runs the program again, and uses delta debugging to find a minimal set of controls that makes the runs agree. Every result comes with the divergence rate that the runs rule out. The parts of this method are known. The combination and its evaluation on ordinary Python programs are what we contribute.
 
-On 52 small programs with known causes, attribution raises the precision of a static scan from 70% to 99% on Windows and 100% on Linux, while recall falls from 100% to 97% and 93%. On these programs it never names a control that is not a cause. It misses races that hardly ever occur on the machine at hand, which happened in four programs on Linux. In PySyncObj, a Raft library, two controls explain why the output differs, and of the two lines that draw random numbers, only the one for the election timeout matters. On Linux no difference was seen with all controls on. On Windows, differences in the control flow remain. The tool points at a clock read in C code and at the lookup of a connection, whose order probably depends on socket handles. An attribution takes a few hundred program runs. Tight loops run about 50 to 80 times slower under tracing, and tracing changes how often some races occur.
+On 52 small programs with known causes, attribution raises the precision of a static scan from 70% to 99% on Windows and 100% on Linux, while recall falls from 100% to 97% and 93%. On these programs it never names a control that is not a cause. It misses races that hardly ever occur on the machine at hand, which happened in four programs on Linux. We also run it on six real projects: PySyncObj, Kademlia, DEAP, NetworkX, Dramatiq and Huey. With all controls on, no output differed in 29 pairs of runs. For NetworkX this needed a bug fix in the tool, which had missed its random numbers. In PySyncObj on Windows, differences in the control flow remain. In NetworkX, the tool shows that a random seed is not enough, because one algorithm also depends on string hashing. An attribution takes a few hundred program runs, in one case over a thousand. Tight loops run about 50 to 80 times slower under tracing, and tracing changes how often some races occur.
 
 ---
 
@@ -98,6 +98,8 @@ The tool never says that a program is deterministic. It says how many runs agree
 
 **Real systems.** PySyncObj [11], a Raft library: a cluster of three nodes in one process, connected over loopback, with threads that tick on their own. The workload elects a leader and replicates six operations. Kademlia [12], a distributed hash table on asyncio: six nodes over loopback UDP that store and read four keys. Both are used at a fixed commit and are not modified. raftos was planned as the asyncio system, but it uses an argument of `asyncio.Queue` that Python 3.10 removed, so it does not start.
 
+After version 1.0.0 of the tool we added four projects: DEAP [14], where a genetic algorithm solves OneMax, NetworkX [15], with two randomised algorithms on a graph with string nodes, Dramatiq [16], a task queue with four worker threads and retries after a random delay, and Huey [17], a task queue with three worker threads. The rules for choosing them, the workloads and the causes we expected from reading the code were committed before the tool was run on any of them, see [BENCHMARK_SPEC.md](../BENCHMARK_SPEC.md). A project was to stay in the results whatever the outcome.
+
 **Machines.** One laptop, with Windows 11 and Python 3.14, and with Ubuntu under WSL 2 and Python 3.12. Versions and hardware are stored with every result.
 
 ## 5. Results
@@ -116,7 +118,7 @@ On the benchmark, the scan reports all 94 seeded lines. 68 of them are causes. P
 
 The counts are small. With 95% intervals, precision after attribution is 92 to 100% on Windows (66 of 67 lines) and 94 to 100% on Linux (63 of 63), and recall is 90 to 99% (66 of 68) and 84 to 97% (63 of 68). These intervals treat lines as independent, which lines of one program are not.
 
-The precision of the scan depends on how many decoys we put into the benchmark, so 70% says little by itself. Real systems are more telling. In Kademlia on Linux, the scan reports 23 lines. 12 of them did not run, 10 ran and were not needed, and one is the cause. In PySyncObj on Linux, 141 lines are reported. 112 did not run, 22 were not needed, 3 cannot be controlled, and 4 are causes of the changed control flow. Two of these four also explain the output. On Windows, where the control flow is explained only in part (see 5.3), 15 lines are labelled as causes. We do not read these labels as precise.
+The precision of the scan depends on how many decoys we put into the benchmark, so 70% says little by itself. Real systems are more telling. In Kademlia on Linux, the scan reports 23 lines. 12 of them did not run, 10 ran and were not needed, and one is the cause. In PySyncObj on Linux, 141 lines are reported. 112 did not run, 22 were not needed, 3 cannot be controlled, and 4 are causes of the changed control flow. Two of these four also explain the output. On Windows, where the control flow is explained only in part (see 5.3), 15 lines are labelled as causes. We do not read these labels as precise. In the four projects that were added later, 86 to 98% of the reported lines did not run at all, because a workload uses a small part of a library.
 
 On Windows, attribution makes three mistakes on single lines. In `s_clock_deadline`, on both platforms, two lines read the clock to compute and to check a deadline, and controlling either one is enough, so only one is reported. In `s_thread_pool`, a harmless line that also belongs to the thread category is reported, because thread scheduling can only be controlled for the whole process. `s_identity_set` depends on object addresses, which cannot be fixed on Windows. This was marked in the benchmark in advance. On Linux, the other four missed lines start threads, see 5.3.
 
@@ -155,6 +157,16 @@ No control was ever reported that is not a seeded cause. All errors are missing 
 | PySyncObj | Windows | 27 of 29 | 0 of 29 | 17 of 29 |
 | Kademlia | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
 | Kademlia | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+| DEAP | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
+| DEAP | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+| NetworkX | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
+| NetworkX | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+| Dramatiq | Linux | 25 of 29 | 0 of 29 | 0 of 29 |
+| Dramatiq | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+| Huey | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
+| Huey | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+
+The rows for NetworkX were measured with a corrected version of the tool. Version 1.0.0 failed on it, see below.
 
 *PySyncObj, output.* On both platforms, two controls are needed: `rng` and `threads`. Of the two lines that draw random numbers, only `syncobj.py:1111` matters. It draws the election timeout of Raft, which decides who becomes leader. The program prints the leader.
 
@@ -162,11 +174,34 @@ No control was ever reported that is not a seeded cause. All errors are missing 
 
 *Kademlia.* On both platforms, one line explains everything, `network.py:41`, where each node draws its random identifier. That the network and the event loop are real does not matter for this workload.
 
+**Expected and found.** For the four projects that were added later, we had written down which causes we expected:
+
+| Project | Compared by | Expected | Found, Windows | Found, Linux |
+|---|---|---|---|---|
+| DEAP | output | `rng` | `rng` | `rng` |
+| DEAP | behaviour | `rng` | `rng` | `rng` |
+| NetworkX | output | `rng`, `hashseed` | `rng`, `hashseed` | `rng`, `hashseed` |
+| NetworkX | behaviour | `rng`, `hashseed` | `rng`, `hashseed` | `rng`, `hashseed` |
+| Dramatiq | output | `rng`, `entropy`, `threads` | `clock`, `rng`, `threads` | `clock`, `rng`, `threads` |
+| Dramatiq | behaviour | `rng`, `threads` | `clock`, `rng`, `hashseed`, `threads` | `clock`, `rng`, `hashseed`, `threads` |
+| Huey | output | `entropy`, `threads` | `entropy`, `threads` | `entropy` |
+| Huey | behaviour | `clock`, `threads` | `entropy`, `threads` | `entropy` |
+
+The expectation was right in 9 of 16 cases. It is not a ground truth, so we looked at each difference.
+
+*NetworkX: the tool was wrong first.* Version 1.0.0 could not explain it. All 29 pairs still differed with all controls on, and the report said that no random numbers were read. NetworkX draws from `random._inst`, the hidden generator behind the functions of `random`, and the tool only watched those functions. We corrected the tool and measured NetworkX again. The other projects were measured before the correction. The first results are kept in `results/`. After the correction, the tool finds that fixed random numbers are not enough: `maximal_independent_set` draws from a list that it makes from a set of nodes, and the order of a set of strings changes with the hash seed. We checked this without the tool. With `seed=1`, the function returned 58 different sets in 58 runs, on both platforms. With `PYTHONHASHSEED=0` as well, all 58 were equal.
+
+*Dramatiq: the expectation was wrong.* The error log shows the name and the arguments of a job and not its random id, so `entropy` does not matter. A retry is due at a time that is computed from the clock (`common.py:77`), which we had overlooked. The control flow also depends on the hash seed, because the names of the queues are kept in a set. The tool is less reliable about single lines here. On Linux it names `common.py:77` for the output. On Windows it names two other clock reads in `stub.py`, which only compute timeouts. We cannot explain why controlling these two was enough in 58 runs.
+
+*Huey: the tool missed a cause on Linux.* The expectation overlooked that a comparison by behaviour includes the output, where the error log shows random task ids. For the threads the expectation was right. In 58 runs without the tool, the tasks finished in 9 different orders on Windows. On Linux there were 3, but 56 of the 58 runs had the same one. This race is too rare for the default settings, as in the four benchmark programs above.
+
+*DEAP.* All seven lines that draw random numbers are needed. The static scan had missed one of them, `init.py:23`, which calls the generator through a function that the user registers.
+
 **Comparison with a simulator.** We ran the same Kademlia program under simloom, 20 times with one seed, on Windows with Python 3.13. With its default settings, all 20 outputs were different and the result was `ok`. With virtual time and seeded randomness switched on, all 20 were equal. For this program, simloom with the right settings is the simpler way to repeatable runs. It does not say which source was responsible. It does not apply to PySyncObj, which uses threads and is not an asyncio program. In turn, whydiverge does not explore other schedules or inject faults.
 
 ### 5.4 RQ4: what does it cost?
 
-An attribution of a benchmark program with causes takes a median of 176 program runs (154 to 321 on Windows, 78 to 362 on Linux). The real systems took 192 to 615 runs. Runs can be made in parallel if the program does not use fixed ports or files.
+An attribution of a benchmark program with causes takes a median of 176 program runs (154 to 321 on Windows, 78 to 362 on Linux). The real systems took 192 to 1132 runs. Runs can be made in parallel if the program does not use fixed ports or files.
 
 Slowdown on Windows, median of 7 runs:
 
@@ -228,7 +263,7 @@ A race can therefore look more or less frequent under the tool than in reality. 
 
 ## 6. Threats to validity
 
-**The benchmark is a development set.** The same author wrote the programs and the tool, and pilot runs on the benchmark were used to find bugs in the tool. One ground-truth marker (`s_thread_pool`) was added after the tool had reported that line. High scores show that the tool does what it was built for. They do not predict the result on other programs. The two real libraries are the only code here that was not written for this work, and we wrote the workloads that drive them.
+**The benchmark is a development set.** The same author wrote the programs and the tool, and pilot runs on the benchmark were used to find bugs in the tool. One ground-truth marker (`s_thread_pool`) was added after the tool had reported that line. High scores show that the tool does what it was built for. They do not predict the result on other programs. The six real projects are the only code here that was not written for this work, and we wrote the workloads that drive them. The first of them that used random numbers in an unusual way made the tool fail, so other projects can be expected to show more such gaps.
 
 **The baseline for RQ2 is weak.** We compare with a plain diff of the output and not with another trace-based tool, because we found none for Python that we could run.
 
@@ -269,6 +304,10 @@ The software, the experiments and this paper were made with the help of an AI co
 11. *PySyncObj.* <https://github.com/bakwc/PySyncObj>
 12. *Kademlia.* <https://github.com/bmuller/kademlia>
 13. Lourenço, Freire, Shasha. *BugDoc: Algorithms to Debug Computational Processes.* SIGMOD 2020. <https://doi.org/10.1145/3318464.3389763>
+14. *DEAP.* <https://github.com/DEAP/deap>
+15. *NetworkX.* <https://github.com/networkx/networkx>
+16. *Dramatiq.* <https://github.com/Bogdanp/dramatiq>
+17. *Huey.* <https://github.com/coleifer/huey>
 
 ---
 

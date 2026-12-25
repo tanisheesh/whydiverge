@@ -77,10 +77,11 @@ It never claims that a program is deterministic. It says how many runs agreed, a
 | Seeded set of causes found exactly | 51 of 52 | 48 of 52 |
 | PySyncObj, pairs whose output differs: untraced → all controls | 27 of 29 → 0 of 29 | 28 of 29 → 0 of 29 |
 | PySyncObj, pairs whose control flow differs with all controls | 17 of 29 | 0 of 29 |
+| Real projects whose output still differs with all controls, of 6 | 0 | 0 |
 | Program runs per attribution, median | 176 | 176 |
 | Slowdown in tight loops (control flow, worst case) | 56x to 78x | 47x to 83x |
 
-The four misses on Linux are races that hardly ever happened on that machine. The benchmark was written together with the tool, so these numbers are not a forecast for other programs. All tables: [docs/RESULTS.md](docs/RESULTS.md).
+The six real projects are PySyncObj, Kademlia, DEAP, NetworkX, Dramatiq and Huey, with 29 pairs of runs each. NetworkX needed a bug fix that came after version 1.0.0. The four misses on Linux are races that hardly ever happened on that machine. The benchmark was written together with the tool, so these numbers are not a forecast for other programs. All tables: [docs/RESULTS.md](docs/RESULTS.md).
 
 ---
 

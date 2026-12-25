@@ -86,6 +86,7 @@ Unless noted, these were made on 2026-12-24 during four-pair pilot runs, before 
 - Clarified: `CAUSE` lines always count as correct places for the first divergence, also in programs that have `DIVERGE` lines.
 - After the main run on Linux: `s_thread_pool` was reported as "unexplained" with the note that no control changes the result. That note was wrong. All controls did remove the divergence, but it was so rare (first seen in run 55) that the runs without controls also agreed when they were checked again. The tool now reports this case as "too rare to attribute". The saved results are from before this change and were **not** run again. No setting was changed.
 - After the main run: `clockutil.py` in `s_clock_wrapper` got `__all__ = ["now"]`, because a code scanner took its re-export for an unused import. The names and the clock reads are the same.
+- After the first run on NetworkX, on 2026-12-25: the `rng` control did not cover `random._inst`, so nothing was explained. The tool was corrected and only NetworkX was measured again. The first results are in `results/systems/*/networkx-tool-1.0.0.json`.
 - The pilot runs were used to find and fix bugs in the tool. The benchmark is therefore a development set and not a held-out test. This is listed as a threat to validity.
 
 ---

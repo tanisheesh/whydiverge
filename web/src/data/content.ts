@@ -49,6 +49,16 @@ export const PYSYNCOBJ = {
   flowControlled: "17 of 29",
 } as const;
 
+/** Every real project that was tested, by the name of its results. */
+export const REAL_PROJECTS = [
+  "PySyncObj",
+  "Kademlia",
+  "DEAP",
+  "NetworkX",
+  "Dramatiq",
+  "Huey",
+] as const;
+
 export const STEPS = [
   {
     title: "Run it twice and compare",

@@ -128,7 +128,7 @@ An event is one integer: `stream << 44 | code << 23 | kind << 20 | line`. Kinds 
 | Control | Patched | Not reached |
 |---|---|---|
 | `clock` | `time`, `datetime.now`, `date.today` | Clock reads in C code and `ctypes` |
-| `rng` | Shared generator of `random`, unseeded `Random()` | NumPy, extension modules |
+| `rng` | Shared generator of `random`, also as `random._inst`, and unseeded `Random()` | NumPy, extension modules |
 | `entropy` | `os.urandom`, `os.getrandom`, `uuid.uuid1` | Extension modules, `ssl` |
 | `hashseed` | `PYTHONHASHSEED` | Nothing known |
 | `dirorder` | `os.listdir`, `os.scandir`, and what is built on them | Listings by child processes |

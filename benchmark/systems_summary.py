@@ -74,6 +74,16 @@ def render_simulators(data: dict[str, Any]) -> list[str]:
     return lines + table_lines(headers, rows)
 
 
+def render_checks(platform: str, data: dict[str, Any]) -> list[str]:
+    """Different results of plain runs, counted without the tool."""
+    lines = [f"### Checks without whydiverge on `{platform}`", ""]
+    rows = [
+        [name, str(row["runs"]), str(row["different"]), str(row["most_common"])]
+        for name, row in data.items()
+    ]
+    return lines + table_lines(["Program", "Runs", "Different results", "Most common result"], rows)
+
+
 def render_systems(results: Path) -> str:
     """All saved system results."""
     lines = ["## Real systems", ""]
@@ -81,6 +91,9 @@ def render_systems(results: Path) -> str:
         for file in sorted(folder.glob("*.json")) if folder.is_dir() else []:
             data = json.loads(file.read_text(encoding="utf-8"))
             lines += render_case(file.stem, folder.name, data)
+        checks = folder / "checks" / "plain.json"
+        if checks.is_file():
+            lines += render_checks(folder.name, json.loads(checks.read_text(encoding="utf-8")))
     comparison = results / "baselines" / "simloom_kademlia.json"
     if comparison.is_file():
         lines += render_simulators(json.loads(comparison.read_text(encoding="utf-8")))

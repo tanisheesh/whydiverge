@@ -1,0 +1,17 @@
+{
+ "huey, order of finished tasks": {
+  "runs": 58,
+  "different": 3,
+  "most_common": 56
+ },
+ "networkx, seed=1": {
+  "runs": 58,
+  "different": 58,
+  "most_common": 1
+ },
+ "networkx, seed=1, PYTHONHASHSEED=0": {
+  "runs": 58,
+  "different": 1,
+  "most_common": 58
+ }
+}

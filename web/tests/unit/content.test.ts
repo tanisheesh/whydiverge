@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ATTRIBUTE_OUTPUT, BENCHMARK_PROGRAMS, CONTROLS, PYSYNCOBJ, RESULTS } from "@/data/content";
+import {
+  ATTRIBUTE_OUTPUT,
+  BENCHMARK_PROGRAMS,
+  CONTROLS,
+  PYSYNCOBJ,
+  REAL_PROJECTS,
+  RESULTS,
+} from "@/data/content";
 import { demoSource } from "@/lib/demo";
 import { DESCRIPTION } from "@/lib/site";
 
@@ -47,6 +54,15 @@ describe("facts on the page", () => {
     expect(PYSYNCOBJ.outputUntraced).toBe(pairs("untraced", 2));
     expect(PYSYNCOBJ.outputControlled).toBe(pairs("all controls", 2));
     expect(PYSYNCOBJ.flowControlled).toBe(pairs("all controls", 3));
+  });
+
+  it("match the results for every real project", () => {
+    for (const name of REAL_PROJECTS)
+      for (const platform of ["win32", "linux"]) {
+        const start = `### ${name.toLowerCase()} on \`${platform}\``;
+        const section = read("docs/RESULTS.md").split(start)[1] ?? "";
+        expect(cells(section, "all controls")[2]).toMatch(/^0 of 29 /);
+      }
   });
 
   it("name the size of the benchmark", () => {
