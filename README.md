@@ -12,7 +12,7 @@
   <a href="https://whydiverge.tanisheesh.in">Live demo</a> ·
   <a href="docs/USAGE.md">Usage</a> ·
   <a href="docs/RESULTS.md">Results</a> ·
-  <a href="docs/paper/draft.md">Paper draft</a> ·
+  <a href="docs/paper/draft.md">Paper</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/SETUP.md">Setup</a> ·
   <a href="docs/DECISIONS.md">Decisions</a>
@@ -155,7 +155,7 @@ Compare child processes, and choose the number of runs from the measured diverge
 | [Deploy and release](docs/DEPLOY.md) | How the website is deployed and a version is released |
 | [Results](docs/RESULTS.md) | All tables, generated from `results/` |
 | [Benchmark](docs/BENCHMARK_SPEC.md) | Programs, ground truth, metrics and changes |
-| [Paper draft](docs/paper/draft.md) | Problem, method, evaluation and threats to validity |
+| [Paper](docs/paper/draft.md) | Problem, method, evaluation and threats to validity |
 | [Prior art](docs/research/PRIOR_ART.md) | Related tools and papers |
 | [Contributing](CONTRIBUTING.md) | Branches, commit style and checks |
 | [Changelog](CHANGELOG.md) | Release history |

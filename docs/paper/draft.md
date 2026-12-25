@@ -2,7 +2,7 @@
 
 Tanish Poddar, [ORCID 0009-0008-3809-4192](https://orcid.org/0009-0008-3809-4192), December 2026
 
-**Draft, not peer reviewed.** The numbers in the tables come from the files in `results/`. `python -m benchmark.reproduce --systems` measures them again. Because the subject is random behaviour, a new measurement gives similar and not identical numbers. Code, benchmark and results: <https://github.com/tanisheesh/whydiverge>, GPL-3.0.
+**Not peer reviewed.** The numbers in the tables come from the files in `results/`. `python -m benchmark.reproduce --systems` measures them again. Because the subject is random behaviour, a new measurement gives similar and not identical numbers. Code, benchmark and results: <https://github.com/tanisheesh/whydiverge>, GPL-3.0, archived as version 1.0.0 at <https://doi.org/10.5281/zenodo.25622639>.
 
 ---
 
@@ -86,7 +86,7 @@ A set of controls gets one of four outcomes: `match`, `diverge`, `hang`, or `bro
 
 ### 3.5 How much is a match worth?
 
-If two runs differ with probability *p*, then *n* independent pairs all agree with probability (1 − *p*)^*n*. With *n* = 29, a rate of 9.8% or more is ruled out at 95% confidence. We use the same number of runs, 58, but compare 57 of them with the first one instead of forming 29 separate pairs. If the possible behaviours have probabilities *q*₁, *q*₂, …, then a pair matches with probability 1 − *p* = Σ *qᵢ*². All 58 runs are equal with probability Σ *qᵢ*⁵⁸, and 29 separate pairs all match with probability (Σ *qᵢ*²)²⁹. The first is never larger than the second, since Σ *xᵢ*²⁹ ≤ (Σ *xᵢ*)²⁹ for non-negative *xᵢ* = *qᵢ*². The statement therefore holds for our scheme as well. It holds for agreement only. If some runs differ, their number depends on which behaviour the first run happened to show, so we give rates of divergence from separate pairs.
+If two runs differ with probability $p$, then $n$ independent pairs all agree with probability $(1-p)^n$. With $n = 29$, a rate of 9.8% or more is ruled out at 95% confidence. We use the same number of runs, 58, but compare 57 of them with the first one instead of forming 29 separate pairs. If the possible behaviours have probabilities $q_1, q_2, \dots$, then a pair matches with probability $1 - p = \sum_i q_i^2$. All 58 runs are equal with probability $\sum_i q_i^{58}$, and 29 separate pairs all match with probability $\left(\sum_i q_i^2\right)^{29}$. The first is never larger than the second, since $\sum_i x_i^{29} \le \left(\sum_i x_i\right)^{29}$ for non-negative $x_i = q_i^2$. The statement therefore holds for our scheme as well. It holds for agreement only. If some runs differ, their number depends on which behaviour the first run happened to show, so we give rates of divergence from separate pairs.
 
 The tool never says that a program is deterministic. It says how many runs agreed and which rate this rules out.
 
@@ -252,7 +252,7 @@ Fixing sources and running again answers a question that neither a static scan n
 
 ## Use of AI
 
-The software, the experiments and this draft were made with the help of an AI coding assistant (Claude Code). The author is responsible for the content.
+The software, the experiments and this paper were made with the help of an AI coding assistant (Claude Code). The author is responsible for the content.
 
 ## References
 
