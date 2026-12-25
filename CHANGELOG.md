@@ -6,7 +6,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
-## [Unreleased]
+## [1.1.0] — 2026-12-25
 
 ### ✨ Added
 - Experiments with four more real projects: DEAP, NetworkX, Dramatiq and Huey
@@ -29,6 +29,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+[1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.0.0
 
 ---

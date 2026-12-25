@@ -50,8 +50,8 @@ uv build
 ## 3. Release
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 The workflow `release.yml` creates a GitHub release for the tag. If the repository has the secret `ZENODO_TOKEN`, it also archives the release on Zenodo with the details in `.zenodo.json`.
@@ -63,7 +63,7 @@ The package is not published on PyPI. The workflow does not do that either.
 ## 4. Check a Release
 
 ```bash
-uv tool install dist/whydiverge-1.0.0-py3-none-any.whl
+uv tool install dist/whydiverge-1.1.0-py3-none-any.whl
 whydiverge --version
 whydiverge attribute -- python examples/orders.py
 ```

@@ -81,7 +81,7 @@ It never claims that a program is deterministic. It says how many runs agreed, a
 | Program runs per attribution, median | 176 | 176 |
 | Slowdown in tight loops (control flow, worst case) | 56x to 78x | 47x to 83x |
 
-The six real projects are PySyncObj, Kademlia, DEAP, NetworkX, Dramatiq and Huey, with 29 pairs of runs each. NetworkX needed a bug fix that came after version 1.0.0. The four misses on Linux are races that hardly ever happened on that machine. The benchmark was written together with the tool, so these numbers are not a forecast for other programs. All tables: [docs/RESULTS.md](docs/RESULTS.md).
+The six real projects are PySyncObj, Kademlia, DEAP, NetworkX, Dramatiq and Huey, with 29 pairs of runs each. NetworkX needed a bug fix that is part of version 1.1.0. The four misses on Linux are races that hardly ever happened on that machine. The benchmark was written together with the tool, so these numbers are not a forecast for other programs. All tables: [docs/RESULTS.md](docs/RESULTS.md).
 
 ---
 
