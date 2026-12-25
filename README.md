@@ -21,6 +21,7 @@
 <p align="center">
   <a href="https://github.com/tanisheesh/whydiverge/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/whydiverge/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI"></a>
   <a href="https://github.com/tanisheesh/whydiverge/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanisheesh/whydiverge/codeql.yml?branch=main&style=flat-square&logo=github&logoColor=white&label=CodeQL" alt="CodeQL"></a>
+  <a href="https://doi.org/10.5281/zenodo.25622638"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25622638-007EC6?style=flat-square" alt="DOI"></a>
   <img src="https://img.shields.io/badge/License-GPL--3.0-B45309?style=flat-square" alt="License">
   <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
   <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
@@ -131,10 +132,12 @@ Compare child processes, and choose the number of runs from the measured diverge
 
 ```bibtex
 @software{poddar_whydiverge,
-  author = {Poddar, Tanish},
-  title  = {whydiverge},
-  year   = {2026},
-  url    = {https://github.com/tanisheesh/whydiverge}
+  author    = {Poddar, Tanish},
+  title     = {whydiverge},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25622638},
+  url       = {https://doi.org/10.5281/zenodo.25622638}
 }
 ```
 

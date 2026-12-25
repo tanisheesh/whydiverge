@@ -1,4 +1,4 @@
-import { DESCRIPTION, REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DESCRIPTION, DOI, REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const AUTHOR_ID = "https://tanisheesh.in/#person";
 const LICENSE = "https://www.gnu.org/licenses/gpl-3.0.html";
@@ -33,6 +33,7 @@ export const homeJsonLd = {
       "@type": "SoftwareSourceCode",
       name: SITE_NAME,
       codeRepository: REPO_URL,
+      identifier: `https://doi.org/${DOI}`,
       programmingLanguage: "Python",
       license: LICENSE,
       author: { "@id": AUTHOR_ID },

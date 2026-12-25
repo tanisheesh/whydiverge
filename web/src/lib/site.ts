@@ -3,6 +3,8 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://whydiverge.tanisheesh.in"
 ).replace(/\/$/, "");
 export const REPO_URL = "https://github.com/tanisheesh/whydiverge";
+/** Stands for all versions, Zenodo resolves it to the latest one. */
+export const DOI = "10.5281/zenodo.25622638";
 export const TAGLINE = "Find out why two runs of a Python program differ";
 export const DESCRIPTION =
   "whydiverge runs a flaky Python program again and again, finds the first difference between runs, and tests which clock, seed or thread causes it. Open source.";

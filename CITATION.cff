@@ -16,6 +16,7 @@ authors:
     website: "https://tanisheesh.in"
 repository-code: "https://github.com/tanisheesh/whydiverge"
 url: "https://whydiverge.tanisheesh.in"
+doi: "10.5281/zenodo.25622638"
 abstract: "Finds where two runs of a Python program first differ, and tests by experiment which sources of non-determinism cause it."
 keywords:
   - "nondeterminism"
