@@ -40,8 +40,24 @@ COMMITS = {
         "https://github.com/bmuller/kademlia",
         "34b47f6b95bf599024ee6424f3ccfa1dd556d741",
     ),
+    "deap": (
+        "https://github.com/DEAP/deap",
+        "e4f816a7dfbad0de058bb381b71c3c3818e98a53",
+    ),
+    "networkx": (
+        "https://github.com/networkx/networkx",
+        "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    ),
+    "dramatiq": (
+        "https://github.com/Bogdanp/dramatiq",
+        "3ccb3562cf4169b7eb6fd64746790c9a88d1cb89",
+    ),
+    "huey": (
+        "https://github.com/coleifer/huey",
+        "110e0786524106a7881ee2c3dcae5543e03f2578",
+    ),
 }
-REQUIREMENTS = ["rpcudp==5.0.1", "u-msgpack-python==2.9.0"]
+REQUIREMENTS = ["rpcudp==5.0.1", "u-msgpack-python==2.9.0", "numpy==2.5.5"]
 PAIRS = 29
 RESULTS = ROOT / "results" / "systems" / sys.platform
 
@@ -60,6 +76,10 @@ CASES = {
     "pysyncobj": Case("PySyncObj", "pysyncobj_cluster.py"),
     "pysyncobj-python-clock": Case("PySyncObj", "pysyncobj_cluster.py", ("--python-clock",)),
     "kademlia": Case("kademlia", "kademlia_network.py", include=("rpcudp",)),
+    "deap": Case("deap", "deap_onemax.py"),
+    "networkx": Case("networkx", "networkx_novel.py"),
+    "dramatiq": Case("dramatiq", "dramatiq_worker.py"),
+    "huey": Case("huey", "huey_consumer.py"),
 }
 
 

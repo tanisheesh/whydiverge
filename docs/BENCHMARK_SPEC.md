@@ -51,6 +51,25 @@ The set of causes of a program is the set of controls on its `CAUSE` lines. A pr
 - No exclusions. A program that fails to run is reported as failed.
 - Benchmark programs are not changed to improve a result. A bug in a program (its ground truth is wrong by construction) may be fixed, and is listed below.
 
+## Real systems added after version 1.0.0
+
+Written and committed on 2026-12-25, before the tool was run on any of these projects. The only runs before this commit checked that each program starts and finishes.
+
+**How they were chosen.** Pure Python code, works without an external service, more than 1,000 stars on GitHub, active in 2026, and four different kinds of program. The latest release is used. A project stays in the results whatever the outcome is, also if it fails to run.
+
+**Workloads.** One short program per project in `experiments/systems/`, using the public API. The logging of the projects is left as it is. The measurement is the same as for PySyncObj and Kademlia: 29 pairs per setting, then an attribution by output and one by behaviour, with the default settings.
+
+**Predictions**, from reading the source code:
+
+| Project | Version | Kind of program | Expected causes, output | Expected causes, behaviour |
+|---|---|---|---|---|
+| DEAP | 1.4.1 | Genetic algorithm | `rng` | `rng` |
+| NetworkX | 3.7 | Graph algorithms on string nodes | `rng`, `hashseed` | `rng`, `hashseed` |
+| Dramatiq | 2.2.1 | Task queue, four worker threads, random retry delay | `entropy` (message ids in the error log), `threads`, `rng` | `threads`, `rng` |
+| Huey | 3.5.5 | Task queue, three worker threads | `entropy` (task ids in the error log), `threads` | `threads`, `clock` |
+
+For NetworkX, `maximal_independent_set` draws from a list made from a set of nodes, so fixing the random numbers alone should not be enough. A prediction that turns out wrong is reported as wrong. It is an expectation and not a ground truth.
+
 ## Exit checks
 
 1. `scan` finds every seeded source.

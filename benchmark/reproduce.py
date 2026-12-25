@@ -2,7 +2,7 @@
 
     python -m benchmark.reproduce                 # run everything again, in a new folder
     python -m benchmark.reproduce --quick         # a few programs, about two minutes
-    python -m benchmark.reproduce --systems       # also PySyncObj and Kademlia (clones them)
+    python -m benchmark.reproduce --systems       # also six real projects (clones them)
     python -m benchmark.reproduce --summary-only  # rebuild docs/RESULTS.md from saved results
 
 Runs go to ``.whydiverge/reproduced/``, so the results in the repository stay

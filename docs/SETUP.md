@@ -64,11 +64,11 @@ uv run python web/scripts/record_demo.py
 ```bash
 uv run python -m benchmark.reproduce --quick         # five programs
 uv run python -m benchmark.reproduce                 # everything on this platform
-uv run python -m benchmark.reproduce --systems       # also PySyncObj and Kademlia
+uv run python -m benchmark.reproduce --systems       # also six real projects
 uv run python -m benchmark.reproduce --summary-only  # rebuild docs/RESULTS.md
 ```
 
-New runs go to `.whydiverge/reproduced/`. An interrupted run continues when the command is started again. `--systems` clones two repositories at pinned commits into `targets/` and installs their two dependencies into an environment there.
+New runs go to `.whydiverge/reproduced/`. An interrupted run continues when the command is started again. `--systems` clones six repositories at pinned commits into `targets/` and installs their dependencies into an environment there.
 
 The simulator baselines need their own environment, because they are no dependency of this project:
 
