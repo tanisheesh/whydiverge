@@ -131,7 +131,7 @@ Compare child processes, and choose the number of runs from the measured diverge
 ## Citation
 
 ```bibtex
-@software{poddar_whydiverge,
+@software{tanisheesh_whydiverge,
   author    = {Poddar, Tanish},
   title     = {whydiverge},
   year      = {2026},
