@@ -29,6 +29,12 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \setlength{\LTpost}{10pt}
 """
 
+AUTHOR = (
+    "\\author{Tanish Poddar\\\\ \\small Independent researcher\\\\ "
+    "\\small \\href{mailto:hi@tanisheesh.in}{hi@tanisheesh.in}, "
+    "ORCID \\href{https://orcid.org/0009-0008-3809-4192}{0009-0008-3809-4192}}"
+)
+
 
 def convert(markdown: str) -> str:
     """Pandoc's LaTeX for a piece of Markdown."""
@@ -74,9 +80,7 @@ def build(source: str) -> str:
         [
             PREAMBLE,
             f"\\title{{{title}}}",
-            "\\author{Tanish Poddar\\\\ \\small Independent researcher\\\\ "
-            "\\small \\href{mailto:hi@tanisheesh.in}{hi@tanisheesh.in}, "
-            "ORCID \\href{https://orcid.org/0009-0008-3809-4192}{0009-0008-3809-4192}}",
+            AUTHOR,
             "\\date{December 2026}",
             "\\begin{document}\n\\maketitle",
             f"\\begin{{abstract}}\n{convert(abstract)}\\end{{abstract}}\n",
