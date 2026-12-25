@@ -250,6 +250,10 @@ A race can therefore look more or less frequent under the tool than in reality. 
 
 Fixing sources and running again answers a question that neither a static scan nor a trace comparison can answer, which is whether a source matters. The price is many program runs, and an answer that is statistical. The method is limited by what can be controlled from within Python. On a real system, the most useful output may well be the residual, because it names what is still uncontrolled.
 
+## Use of AI
+
+The software, the experiments and this draft were made with the help of an AI coding assistant (Claude Code). The author is responsible for the content.
+
 ## References
 
 1. Reproducible Builds project. *reprotest* 0.7.33, option `--auto-build`. <https://salsa.debian.org/reproducible-builds/reprotest>
