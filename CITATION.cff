@@ -28,3 +28,17 @@ keywords:
 license: GPL-3.0-or-later
 version: "1.2.0"
 date-released: "2026-12-27"
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Which source of non-determinism made these two runs differ?"
+  authors:
+    - family-names: "Poddar"
+      given-names: "Tanish"
+      orcid: "https://orcid.org/0009-0008-3809-4192"
+  year: 2026
+  month: 12
+  publisher:
+    name: "Zenodo"
+  doi: "10.5281/zenodo.25671232"
+  url: "https://whydiverge.tanisheesh.in/paper"

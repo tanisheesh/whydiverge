@@ -5,6 +5,7 @@ import { LAST_UPDATED, SITE_URL } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, lastModified: LAST_UPDATED, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE_URL}/paper`, lastModified: LAST_UPDATED, priority: 0.8 },
     { url: `${SITE_URL}/api-docs`, lastModified: LAST_UPDATED, priority: 0.3 },
     { url: `${SITE_URL}/privacy`, lastModified: LAST_UPDATED, priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified: LAST_UPDATED, priority: 0.3 },

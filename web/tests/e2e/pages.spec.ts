@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   { path: "/", status: 200 },
+  { path: "/paper", status: 200 },
   { path: "/privacy", status: 200 },
   { path: "/terms", status: 200 },
   { path: "/no-such-page", status: 404 },

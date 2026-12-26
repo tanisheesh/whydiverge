@@ -12,7 +12,7 @@
   <a href="https://whydiverge.tanisheesh.in">Live demo</a> ·
   <a href="docs/USAGE.md">Usage</a> ·
   <a href="docs/RESULTS.md">Results</a> ·
-  <a href="docs/paper/draft.md">Paper</a> ·
+  <a href="https://whydiverge.tanisheesh.in/paper">Paper</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/SETUP.md">Setup</a> ·
   <a href="docs/DECISIONS.md">Decisions</a>
@@ -29,6 +29,7 @@
   <img src="https://img.shields.io/badge/Ruff-D7FF64?style=flat-square&logo=ruff&logoColor=black" alt="Ruff">
   <img src="https://img.shields.io/badge/mypy-2A6DB2?style=flat-square" alt="mypy">
   <a href="https://doi.org/10.5281/zenodo.25622638"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25622638-007EC6?style=flat-square" alt="DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25671232"><img src="https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25671232-1F6FEB?style=flat-square" alt="Preprint DOI"></a>
   <img src="https://img.shields.io/badge/License-GPL--3.0-B45309?style=flat-square" alt="License">
   <a href="https://github.com/sponsors/tanisheesh"><img src="https://img.shields.io/badge/Sponsor-GitHub_Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
   <a href="https://buymeacoffee.com/tanisheesh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
@@ -119,6 +120,8 @@ Faster tracing of tight loops, which needs a tracer in C or Rust with a build fo
 
 ## Citation
 
+The software:
+
 ```bibtex
 @software{tanisheesh_whydiverge,
   author    = {Poddar, Tanish},
@@ -127,6 +130,20 @@ Faster tracing of tight loops, which needs a tracer in C or Rust with a build fo
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.25622638},
   url       = {https://doi.org/10.5281/zenodo.25622638}
+}
+```
+
+The paper, which is a preprint:
+
+```bibtex
+@misc{tanisheesh_whydiverge_paper,
+  author    = {Poddar, Tanish},
+  title     = {Which source of non-determinism made these two runs differ?},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25671232},
+  url       = {https://doi.org/10.5281/zenodo.25671232},
+  note      = {Preprint}
 }
 ```
 
@@ -144,7 +161,7 @@ Faster tracing of tight loops, which needs a tracer in C or Rust with a build fo
 | [Deploy and release](docs/DEPLOY.md) | How the website is deployed and a version is released |
 | [Results](docs/RESULTS.md) | All tables, generated from `results/` |
 | [Benchmark](docs/BENCHMARK_SPEC.md) | Programs, ground truth, metrics and changes |
-| [Paper](docs/paper/draft.md) | Problem, method, evaluation and threats to validity |
+| [Paper](https://whydiverge.tanisheesh.in/paper) ([source](docs/paper/draft.md)) | Preprint: problem, method, evaluation and threats to validity |
 | [Prior art](docs/research/PRIOR_ART.md) | Related tools and papers |
 | [Contributing](CONTRIBUTING.md) | Branches, commit style and checks |
 | [Changelog](CHANGELOG.md) | Release history |
