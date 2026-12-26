@@ -14,7 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from benchmark import experiments, overhead
+from benchmark import experiments, overhead, reach_experiment
+from benchmark.reach_experiment import render_reach
 from benchmark.summary import render, summarise
 from benchmark.systems_summary import render_systems
 from benchmark.workspace import ROOT
@@ -35,6 +36,8 @@ def rebuild_document() -> Path:
         for folder in sorted((ROOT / "results" / "benchmark").iterdir())
         if folder.is_dir()
     ]
+    reach = [folder for folder in sorted((ROOT / "results" / "reach").glob("*")) if folder.is_dir()]
+    parts.append("\n".join(["## Reach", "", *(line for f in reach for line in render_reach(f))]))
     parts.append(render_systems(ROOT / "results"))
     path = ROOT / "docs" / "RESULTS.md"
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -60,7 +63,10 @@ def main() -> None:
         experiments.run(name, args.jobs, QUICK if args.quick else "", folder)
     if not args.quick:
         overhead.run(args.jobs, folder)
+        reach_experiment.run(args.jobs, folder / "reach" / sys.platform)
     print(render(summarise(folder)))
+    if not args.quick:
+        print("\n".join(render_reach(folder / "reach" / sys.platform)))
     if args.systems:
         script = str(ROOT / "experiments" / "systems" / "run.py")
         command = [sys.executable, script, "--fetch", "--results", str(folder / "systems")]

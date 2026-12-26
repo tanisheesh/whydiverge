@@ -108,7 +108,6 @@ def changed_locals(
             changes[name] = text
         seen[name] = (value if type(value) in _SCALARS else None, text)
     if _COPIES_LOCALS:
-        value = None
         _forget(frame, variables)
     return changes
 

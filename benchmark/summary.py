@@ -129,7 +129,7 @@ def summarise(folder: Path) -> dict[str, Any]:
     if parts["attribute"]:
         summary["findings"] = finding_quality(parts["attribute"], programs)
         summary["sets"] = set_quality(parts["attribute"], programs, folder.name)
-    for name in ("overhead", "probe"):
+    for name in ("overhead", "overhead-1.1.0", "probe"):
         file = folder / f"{name}.json"
         if file.is_file():
             summary[name] = json.loads(file.read_text(encoding="utf-8"))["results"]
@@ -223,16 +223,10 @@ def _costs(summary: dict[str, Any]) -> list[str]:
     lines = []
     if "overhead" in summary:
         lines += ["### RQ4: cost of tracing, as a multiple of the untraced time", ""]
-        rows = [
-            [
-                name,
-                f"{1000 * row['median_seconds']['none']:.0f} ms",
-                *(f"{row['slowdown'][mode]:.2f}x" for mode in ("off", "control", "values")),
-            ]
-            for name, row in summary["overhead"].items()
-        ]
-        headers = ["Workload", "Untraced", "Controls only", "Control flow", "Control flow + values"]
-        lines += table_lines(headers, rows)
+        lines += _render_overhead(summary["overhead"])
+    if "overhead-1.1.0" in summary:
+        lines += ["### The same measurement with version 1.1.0, right after", ""]
+        lines += _render_overhead(summary["overhead-1.1.0"])
     if "probe" in summary:
         lines += ["### Does tracing change how often the output differs", ""]
         modes = ("none", "off", "control", "values")
@@ -243,6 +237,19 @@ def _costs(summary: dict[str, Any]) -> list[str]:
         headers = ["Program", "Untraced", "Controls only", "Control flow", "Control flow + values"]
         lines += table_lines(headers, rows)
     return lines
+
+
+def _render_overhead(results: dict[str, Any]) -> list[str]:
+    rows = [
+        [
+            name,
+            f"{1000 * row['median_seconds']['none']:.0f} ms",
+            *(f"{row['slowdown'][mode]:.2f}x" for mode in ("off", "control", "values")),
+        ]
+        for name, row in results.items()
+    ]
+    headers = ["Workload", "Untraced", "Controls only", "Control flow", "Control flow + values"]
+    return table_lines(headers, rows)
 
 
 def _probe_cell(cell: Row) -> str:
