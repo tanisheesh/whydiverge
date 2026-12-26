@@ -352,7 +352,7 @@ A race can therefore look more or less frequent under the tool than in reality. 
 
 Fixing sources and running again answers a question that neither a static scan nor a trace comparison can answer, which is whether a source matters. For our four questions:
 
-- **RQ1:** Most reported lines are not causes. In the real projects, most did not even run. Testing them by experiment removes nearly all harmless ones.
+- **RQ1:** In the real projects, most of the reported lines did not even run. On the benchmark, 29 of 97 were harmless, and testing them by experiment removed all but one of these.
 - **RQ2:** With one cause, the first difference in a trace is a reliable pointer. With three, it is no better than a diff of the output.
 - **RQ3:** One to four controls were enough for every benchmark program and project, apart from object addresses on Windows and the order of connections in PySyncObj on Windows.
 - **RQ4:** The price is hundreds of program runs and a slowdown that matters for tight loops.
