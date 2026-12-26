@@ -2,16 +2,16 @@
 export const ATTRIBUTE_COMMAND =
   "uv run whydiverge attribute --jobs 4 -- python examples/orders.py";
 export const ATTRIBUTE_OUTPUT = [
-  "without controls: 7 of 10 pairs diverged (70.0%, 95% interval 39.7% to 89.2%)",
+  "without controls: 9 of 10 pairs diverged (90.0%, 95% interval 59.6% to 98.2%)",
   "",
   "1. clock: time and datetime reads advance by fixed steps",
   "   call sites: examples/orders.py:13",
   "   2 other call sites of this kind are not needed",
-  "   output differs at stdout line 4: shift late | shift early",
+  "   output differs at stdout line 4: shift early | shift late",
   "",
   "2. hashseed: PYTHONHASHSEED=0",
-  "   value differs at examples/orders.py:10: name = 'coffee' | name = 'tea'",
-  "   output differs at stdout line 2: pack coffee | pack tea",
+  "   value differs at examples/orders.py:10: name = 'juice' | name = 'tea'",
+  "   output differs at stdout line 1: pack juice | pack tea",
 ] as const;
 
 export const INSTALL_COMMANDS = [
@@ -22,8 +22,8 @@ export const INSTALL_COMMANDS = [
 ] as const;
 
 export const CONTROLS = [
-  { name: "clock", effect: "time and datetime move by fixed steps" },
-  { name: "rng", effect: "Unseeded random generators get a fixed seed" },
+  { name: "clock", effect: "time, datetime and clocks read through ctypes move by fixed steps" },
+  { name: "rng", effect: "Unseeded generators of random and NumPy get a fixed seed" },
   { name: "entropy", effect: "os.urandom, secrets and uuid return repeatable bytes" },
   { name: "hashseed", effect: "PYTHONHASHSEED is set to 0, so strings hash the same in every run" },
   { name: "dirorder", effect: "Directory listings are sorted" },
@@ -34,19 +34,19 @@ export const CONTROLS = [
 /** Measured values. tests/unit/content.test.ts compares them with docs/RESULTS.md. */
 export const RESULTS = [
   { metric: "Precision of the scan alone", windows: "70.1%", linux: "70.1%" },
-  { metric: "Precision of scan and attribute", windows: "98.5%", linux: "100.0%" },
-  { metric: "Recall of scan and attribute", windows: "97.1%", linux: "92.6%" },
-  { metric: "Seeded set of causes found exactly", windows: "51 of 52", linux: "48 of 52" },
-  { metric: "Median program runs per attribution", windows: "176", linux: "176" },
+  { metric: "Precision of scan and attribute", windows: "98.5%", linux: "98.5%" },
+  { metric: "Recall of scan and attribute", windows: "97.1%", linux: "98.5%" },
+  { metric: "Seeded set of causes found exactly", windows: "51 of 52", linux: "52 of 52" },
+  { metric: "Median program runs per attribution", windows: "238", linux: "239" },
 ] as const;
 
 export const BENCHMARK_PROGRAMS = 52;
 
 /** PySyncObj on Windows, from the same document. */
 export const PYSYNCOBJ = {
-  outputUntraced: "27 of 29",
+  outputUntraced: "26 of 29",
   outputControlled: "0 of 29",
-  flowControlled: "17 of 29",
+  flowControlled: "14 of 29",
 } as const;
 
 /** Every real project that was tested, by the name of its results. */
@@ -62,7 +62,7 @@ export const REAL_PROJECTS = [
 export const STEPS = [
   {
     title: "Run it twice and compare",
-    text: "Each thread and asyncio task is compared on its own. The first value, step or output line that differs is the starting point.",
+    text: "Each process, thread and asyncio task is compared on its own. The first value, step or output line that differs is the starting point.",
   },
   {
     title: "Hold everything fixed",
@@ -74,14 +74,14 @@ export const STEPS = [
   },
   {
     title: "Confirm with new runs",
-    text: "The result has to hold in 29 fresh pairs of runs. That rules out a divergence rate of 9.8% or more, at 95% confidence.",
+    text: "The result has to hold in 60 fresh pairs of runs. That rules out a divergence rate of 4.9% or more, at 95% confidence.",
   },
 ] as const;
 
 export const LIMITS = [
   "It runs your command many times. Do not point it at a program that sends mail, charges cards or deletes data.",
-  "Tracing is slow. Tight loops took 47 to 83 times longer on Linux, and over 400 times with values recorded. It can also change how often a race happens.",
-  "A rare race can be missed. All four misses on Linux were races that hardly ever happened on that machine.",
-  "Child processes are not compared, and a clock read through ctypes is not controlled.",
+  "Tracing is slow. Tight loops took 16 to 39 times longer, and 350 to 480 times with values recorded. It can also change how often a race happens.",
+  "A rare cause can be missed. In simulated searches, one that shows in 1% of the runs was found in only 18% of them, and in 0.7% a wrong cause was named.",
+  "Not everything can be controlled: which child process runs first, the network, and most C extensions. The report lists what it recognises.",
   "Agreeing runs are not proof. The report says how many runs agreed and which rate that rules out.",
 ] as const;

@@ -39,30 +39,30 @@ uv run whydiverge report --format html -o report.html
 `examples/orders.py` reads the clock twice, once harmlessly, and iterates over a set. The output of `attribute`:
 
 ```text
-controlling clock, hashseed is enough: no divergence in 29 pairs of runs (rules out a divergence rate of 9.8% or more, at 95% confidence), and each one is needed
+controlling clock, hashseed is enough: no divergence in 60 pairs of runs (rules out a divergence rate of 4.9% or more, at 95% confidence), and each one is needed
 
 command: python examples/orders.py
-without controls: 7 of 10 pairs diverged (70.0%, 95% interval 39.7% to 89.2%)
+without controls: 9 of 10 pairs diverged (90.0%, 95% interval 59.6% to 98.2%)
 
 1. clock: time and datetime reads advance by fixed steps
    call sites: examples/orders.py:13
    2 other call sites of this kind are not needed
-   without this control, the outcome is 'diverge' after 2 runs
-   value differs at examples/orders.py:13: time.time_ns = 1798111943349092000 | time.time_ns = 1798111943610886900
-   output differs at stdout line 4: shift late | shift early
+   without this control, the outcome is 'diverge' after 8 runs
+   value differs at examples/orders.py:13: time.time_ns = 1798323152807480100 | time.time_ns = 1798323153069993400
+   output differs at stdout line 4: shift early | shift late
 
 2. hashseed: PYTHONHASHSEED=0
    without this control, the outcome is 'diverge' after 2 runs
-   value differs at examples/orders.py:10: name = 'coffee' | name = 'tea'
-   output differs at stdout line 2: pack coffee | pack tea
+   value differs at examples/orders.py:10: name = 'juice' | name = 'tea'
+   output differs at stdout line 1: pack juice | pack tea
 
-static findings in code that ran: 5, confirmed as a cause: 2 (767 more in code that did not run)
+static findings in code that ran: 5, confirmed as a cause: 2 (199 more in code that did not run)
   examples/orders.py:10 set iteration
   examples/orders.py:13 time.time_ns
 not tested: rng, no source of this kind was read in any run
 not tested: entropy, no source of this kind was read in any run
 not tested: dirorder, no source of this kind was read in any run
-program runs used: 286
+program runs used: 361
 ```
 
 ---
