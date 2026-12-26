@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from benchmark.reach_experiment import PROGRAMS, render_reach
 from benchmark.summary import finding_quality, location_quality, render, set_quality, summarise
 from benchmark.systems_summary import render_systems
 from benchmark.truth import Program, load_programs
@@ -38,6 +39,39 @@ def test_wrapper_programs_have_all_their_files() -> None:
     program = load_programs("s_rng_wrapper")[0]
     assert [file.name for file in program.files] == ["backoff.py", "main.py"]
     assert program.causes == {("backoff.py", 6): "rng"}
+
+
+def test_reach_programs_have_a_ground_truth() -> None:
+    programs = load_programs(folder=PROGRAMS)
+    assert len(programs) == 8
+    for program in programs:
+        assert len(program.expected) == {"s": 1, "d": 2}[program.group], program.name
+
+
+def test_reach_table_marks_wrong_and_missing_results(tmp_path: Path) -> None:
+    """A race of processes is right only if it stays open, a failure is never hidden."""
+    folder = tmp_path / "linux"
+    folder.mkdir()
+
+    def row(name: str, found: list[str], status: str) -> dict[str, Any]:
+        expected = ["threads"] if name == "s_child_order" else ["rng"]
+        result = {"status": status, "runs": 9}
+        return {"program": name, "expected": expected, "found": found, "attribution": result}
+
+    saved = [
+        row("s_numpy_global", ["rng"], "explained"),
+        row("s_rare_branch", ["clock"], "explained"),
+        row("s_child_order", [], "unexplained"),
+        {"program": "s_child_pool", "error": "OSError: boom"},
+    ]
+    lines = [json.dumps(item) for item in ({"config": {}}, *saved)]
+    (folder / "1.2.0.jsonl").write_text("\n".join(lines), encoding="utf-8")
+    text = "\n".join(render_reach(folder))
+    assert "| s_numpy_global | rng | right: rng, explained, 9 runs |" in text
+    assert "| s_rare_branch | rng | wrong: clock, explained, 9 runs |" in text
+    assert "| s_child_order | no control | right: none, unexplained, 9 runs |" in text
+    assert "| s_child_pool | entropy | failed: OSError: boom |" in text
+    assert "| s_child_random | rng | not run |" in text
 
 
 def test_precision_and_recall() -> None:

@@ -70,6 +70,27 @@ Written and committed on 2026-12-25, before the tool was run on any of these pro
 
 For NetworkX, `maximal_independent_set` draws from a list made from a set of nodes, so fixing the random numbers alone should not be enough. A prediction that turns out wrong is reported as wrong. It is an expectation and not a ground truth.
 
+## Measuring version 1.2
+
+Written and committed on 2026-12-27, before version 1.2 was measured. The unit tests and a single plain run of each new program came first.
+
+Version 1.2 changes how the tool measures: a faster tracer, controls for NumPy and for clocks that are read through `ctypes`, traces of child processes, and a number of runs that follows the measured rate. The final check now uses 60 pairs (120 runs), which rules out a divergence rate of 4.9% or more. All experiments are therefore run again: the 52 programs, the slowdown, and the six real projects. The older results stay in `results/before-1.2/`.
+
+**Reach.** Eight more programs in `benchmark/reach/` test what is new. They were written together with the new code, so they show that a feature works and not how often it helps. They are kept apart from the 52 programs. Two of them need NumPy. The same programs are also run with version 1.1.0.
+
+| Program | Right answer | Expected from 1.1.0 | Expected from 1.2.0 |
+|---|---|---|---|
+| `s_numpy_global` | `rng` | wrong, names `entropy` | right |
+| `d_numpy_generator` | `clock`, `rng` | wrong, names `entropy` instead of `rng` | right |
+| `s_ctypes_clock` | `clock` | wrong, finds nothing | right |
+| `s_child_random` | `rng`, seen only in the child | wrong, sees no divergence | right |
+| `s_child_pool` | `entropy` | right | right |
+| `s_child_order` | a residual, processes race | right | right |
+| `s_rare_branch` | `rng`, in about 4% of the runs | right or too rare | right |
+| `d_rare_branch` | `entropy`, and `rng` in about 4% of the runs | wrong, misses `rng` | right |
+
+**Other expectations.** The scan finds the same share of causes, since none of the 52 programs uses NumPy. No control set of the 52 programs gets worse, and the rare races that were missed on Linux are found more often. For PySyncObj on Windows, fewer than 17 of 29 pairs behave differently with all controls on, but some still do. For Huey on Linux, `threads` is found as well. Expectations that turn out wrong are reported as wrong.
+
 ## Exit checks
 
 1. `scan` finds every seeded source.

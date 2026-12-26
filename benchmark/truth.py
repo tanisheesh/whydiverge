@@ -48,10 +48,10 @@ def _read(program: Program) -> None:
             program.uncontrolled_on.update(_UNCONTROLLED.findall(line))
 
 
-def load_programs(pattern: str = "") -> list[Program]:
-    """All programs whose name starts with the regular expression ``pattern``."""
+def load_programs(pattern: str = "", folder: Path = PROGRAMS) -> list[Program]:
+    """Programs of a folder whose name starts with the regular expression ``pattern``."""
     programs = []
-    for path in sorted(PROGRAMS.iterdir()):
+    for path in sorted(folder.iterdir()):
         if path.name.startswith("__") or not re.match(pattern, path.name):
             continue
         if path.is_dir():
