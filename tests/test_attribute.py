@@ -12,10 +12,22 @@ from whydiverge import attribution
 from whydiverge.attribute import Attributor
 from whydiverge.attribution import Attribution, Settings
 from whydiverge.findings import CAUSE, NO_CONTROL, NOT_NEEDED, NOT_RUN, judge, scan_program
+from whydiverge.lab import DIVERGE, Verdict
 from whydiverge.report.terminal import attribution_text
 from whydiverge.runner import RunSpec
+from whydiverge.search import follow_rate
 
-FAST = Settings(pairs=5, search_pairs=3, baseline_pairs=3, witness_attempts=5, jobs=3)
+FAST = Settings(pairs=5, max_pairs=5, search_pairs=3, baseline_pairs=3, witness_attempts=5, jobs=3)
+# Every 9th run is special. Later runs see what the few runs of the search cannot.
+COUNTED = """\
+from pathlib import Path
+log = Path("runs.txt")
+count = len(log.read_text()) if log.exists() else 0
+log.write_text("x" * (count + 1))
+special = count % 9 == 8
+import random, uuid
+"""
+RARE = Settings(pairs=2, max_pairs=10, search_pairs=1, baseline_pairs=1, witness_attempts=5)
 Attribute = Callable[..., tuple[Attribution, dict[int, str]]]
 
 
@@ -109,8 +121,62 @@ def test_divergence_that_is_too_rare_is_not_blamed_on_missing_controls(
     assert "no control changes" not in text
 
 
+def test_rare_cause_next_to_a_frequent_one_is_found(attribute: Attribute) -> None:
+    """0.844... is what the controlled generator returns, so only the free one can differ."""
+    source = COUNTED + (
+        "print(uuid.uuid4())\nnumber = random.random()\n"
+        "print(number if special else 0.8444218515250481)\n"
+    )
+    result, lines = attribute(source, RARE)
+    assert result.controls == ["rng", "entropy"]
+    assert result.status == attribution.EXPLAINED
+    assert (lines[7], lines[8]) == (CAUSE, CAUSE)
+    assert result.confirmed is not None and result.confirmed["runs"] == 20
+    few, _ = attribute(source, replace(RARE, max_pairs=1))
+    assert few.checked_pairs == 2
+
+
+def test_rare_difference_that_no_control_removes_is_reported(attribute: Attribute) -> None:
+    source = COUNTED + "print(random.random())\nprint('odd' if special else 'even')\n"
+    result, _ = attribute(source, RARE)
+    assert result.controls == ["rng"]
+    assert result.status == attribution.PARTIAL
+    assert result.residual == ["output@stdout line 2"]
+    assert any(note.startswith("a rare difference appeared only in run") for note in result.notes)
+
+
+def test_runs_follow_the_measured_rate() -> None:
+    def seen_after(compared: int) -> Verdict:
+        return Verdict(DIVERGE, compared + 1, compared, 1, 0.0)
+
+    assert follow_rate(8, seen_after(3), 60) == 16
+    assert follow_rate(8, seen_after(30), 60) == 45
+    assert follow_rate(8, seen_after(100), 60) == 60
+
+
+def test_cause_inside_a_child_process(attribute: Attribute) -> None:
+    source = """\
+        import random, subprocess, sys
+        def pick():
+            return random.randrange(10**6)
+        if len(sys.argv) > 1:
+            number = pick()
+            while number % 7:
+                number += 1
+        else:
+            subprocess.run([sys.executable, "main.py", "child"], check=True)
+        """
+    result, lines = attribute(source)
+    assert result.controls == ["rng"]
+    assert result.status == attribution.EXPLAINED
+    assert result.causes[0].sites == ["main.py:3"]
+    assert lines[3] == CAUSE
+    assert result.causes[0].evidence is not None
+    assert result.causes[0].evidence["value"]["stream"] == "[main/process@main.py:9#0] main"
+
+
 def test_program_that_always_hangs(attribute: Attribute) -> None:
-    settings = Settings(pairs=2, search_pairs=1, baseline_pairs=1, timeout=1.5)
+    settings = Settings(pairs=2, max_pairs=2, search_pairs=1, baseline_pairs=1, timeout=1.5)
     result, _ = attribute("import threading\nthreading.Event().wait()\n", settings)
     assert result.status == attribution.UNEXPLAINED
     assert "timeout" in result.notes[0]

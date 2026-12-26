@@ -14,7 +14,7 @@ from whydiverge.findings import JudgedFinding, judge, relative_to_cwd, scan_prog
 from whydiverge.report import html, terminal
 from whydiverge.runner import RunResult, RunSpec, execute
 from whydiverge.scan import Finding, scan
-from whydiverge.trace import CodeTable, TraceError, load
+from whydiverge.trace import CodeTable, TraceError, load_all
 
 OK, DIFFERENT, FAILED = 0, 1, 2
 _DEFAULT_FOLDER = Path(".whydiverge")
@@ -57,6 +57,9 @@ def _parser() -> argparse.ArgumentParser:
     attributor.add_argument("-o", "--output", type=Path, default=_DEFAULT_FOLDER / "attribution")
     defaults = Settings()
     attributor.add_argument("--pairs", type=int, default=defaults.pairs)
+    attributor.add_argument(
+        "--max-pairs", type=int, default=defaults.max_pairs, help="pairs for the final check"
+    )
     attributor.add_argument("--search-pairs", type=int, default=defaults.search_pairs)
     attributor.add_argument("--baseline-pairs", type=int, default=defaults.baseline_pairs)
     attributor.add_argument("--controls", default="all", help="controls to consider")
@@ -139,7 +142,7 @@ def _load_recording(folder: Path, table: CodeTable) -> RunResult:
         (folder / "stdout.txt").read_bytes(),
         (folder / "stderr.txt").read_bytes(),
         meta["seconds"],
-        load(folder / "trace-0.jsonl.gz", table),
+        *load_all(folder, table),
     )
 
 
@@ -154,11 +157,12 @@ def _diff(args: argparse.Namespace) -> int:
 
 
 def _attribute(args: argparse.Namespace) -> int:
-    for name in ("pairs", "search_pairs", "baseline_pairs", "jobs"):
+    for name in ("pairs", "max_pairs", "search_pairs", "baseline_pairs", "jobs"):
         if getattr(args, name) < 1:
             raise ValueError(f"--{name.replace('_', '-')} must be at least 1")
     settings = Settings(
         pairs=args.pairs,
+        max_pairs=args.max_pairs,
         search_pairs=min(args.search_pairs, args.pairs),
         baseline_pairs=args.baseline_pairs,
         timeout=args.timeout,

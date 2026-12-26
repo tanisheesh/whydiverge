@@ -55,7 +55,18 @@ def test_controlled_recordings_agree(folder: Path, capsys: pytest.CaptureFixture
 
 
 def test_attribute_and_report(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    few = ["--pairs", "4", "--search-pairs", "2", "--baseline-pairs", "2", "--jobs", "3"]
+    few = [
+        "--pairs",
+        "4",
+        "--max-pairs",
+        "4",
+        "--search-pairs",
+        "2",
+        "--baseline-pairs",
+        "2",
+        "--jobs",
+        "3",
+    ]
     assert main(["attribute", *few, "--", sys.executable, "main.py"]) == 1
     shown = capsys.readouterr().out
     assert "controlling rng is enough: no divergence in 4 pairs of runs" in shown

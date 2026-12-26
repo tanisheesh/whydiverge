@@ -4,7 +4,6 @@ import sys
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
 
 from whydiverge import controls
 from whydiverge.attribution import (
@@ -18,9 +17,9 @@ from whydiverge.attribution import (
     Settings,
 )
 from whydiverge.compare import Comparison
-from whydiverge.ddmin import ddmin
-from whydiverge.lab import DIVERGE, HANG, MATCH, Lab, Setup, Sites, Verdict
+from whydiverge.lab import DIVERGE, HANG, MATCH, Lab, Setup, Verdict
 from whydiverge.runner import RunSpec
+from whydiverge.search import Found, Search
 from whydiverge.stats import ruled_out_rate, wilson_interval
 
 
@@ -37,11 +36,9 @@ class Attributor:
         self._settings = settings
         self._say = say
         self._exit_codes: frozenset[int | None] = frozenset()
-        self._tolerated: frozenset[str] = frozenset()
-        self._search_pairs = settings.search_pairs
 
     def run(self) -> Attribution:
-        """Baseline, all controls, delta debugging, confirmation, call sites."""
+        """Baseline, all controls, delta debugging, call sites, confirmation."""
         lab, settings = self._lab, self._settings
         self._say("running without controls")
         baseline = lab.rate(Setup(()), settings.baseline_pairs)
@@ -51,9 +48,9 @@ class Attributor:
             result.notes.append("the program hits the timeout without any control")
             return self._finish(result)
         if baseline.outcome == MATCH:
-            baseline = lab.judge(Setup(()), settings.pairs)
+            baseline = lab.judge(Setup(()), settings.most_pairs)
             if baseline.outcome == MATCH:
-                result.ruled_out = ruled_out_rate(settings.pairs)
+                result.ruled_out = ruled_out_rate(settings.most_pairs)
                 return self._finish(result)
             result.notes.append("diverges rarely: not seen in the first pairs, only in more runs")
         self._exit_codes = frozenset(baseline.exit_codes) | frozenset(result.baseline["exit_codes"])
@@ -94,15 +91,19 @@ class Attributor:
             full = self._lab.judge(
                 Setup(candidates), settings.pairs, exit_codes=self._exit_codes, full=True
             )
-            self._tolerated = frozenset(full.signatures)
-            result.residual = sorted(self._tolerated)
-        result.full = full.to_dict()
-
-        needed = self._minimise(candidates, result)
-        if needed is None:
+        search = Search(
+            self._lab, settings, self._exit_codes, self._say, frozenset(full.signatures)
+        )
+        found = search.minimise(candidates)
+        result.full = (search.full or full).to_dict()
+        result.residual = sorted(search.tolerated)
+        result.notes += search.notes
+        self._note_processes(result)
+        if found is None:
             result.status = UNEXPLAINED
             return
-        result.causes, result.confirmed = needed
+        result.causes = self._explain(candidates, found, search)
+        result.confirmed = found.confirmed.to_dict()
         result.status = PARTIAL if result.residual else EXPLAINED
         if not result.causes and result.residual:
             result.status = UNEXPLAINED
@@ -111,7 +112,15 @@ class Attributor:
             result.status = TOO_RARE
             result.notes.append("when checked again, the runs also agreed without any control")
         if not result.residual:
-            result.ruled_out = ruled_out_rate(settings.pairs)
+            result.ruled_out = ruled_out_rate(settings.most_pairs)
+
+    @staticmethod
+    def _note_processes(result: Attribution) -> None:
+        example = (result.full or {}).get("example") or {}
+        if result.residual and str(example.get("stream", "")).startswith("["):
+            result.notes.append(
+                "a child process still differs. No control decides which process runs first"
+            )
 
     def _candidates(self, result: Attribution) -> tuple[str, ...]:
         """Leave out controls whose sources were never read. They cannot matter."""
@@ -138,103 +147,16 @@ class Attributor:
                 return rest, verdict
         return None
 
-    def _accepts(self, setup: Setup, pairs: int) -> Verdict:
-        return self._lab.judge(setup, pairs, tolerated=self._tolerated, exit_codes=self._exit_codes)
-
-    def _holds(self, chosen: tuple[str, ...]) -> bool:
-        return self._accepts(Setup(chosen), self._search_pairs).outcome == MATCH
-
-    def _minimise(
-        self, candidates: tuple[str, ...], result: Attribution
-    ) -> tuple[list[Cause], dict[str, Any]] | None:
-        """Search with few runs, confirm with many, search again if that fails."""
-        pairs = self._settings.pairs
-        while True:
-            self._say(f"searching for a minimal set ({self._search_pairs} pairs per step)")
-            found, without = self._drop_unneeded(ddmin(candidates, self._holds))
-            self._say("confirming the set with fresh runs")
-            confirmed = self._accepts(Setup(found), pairs)
-            if confirmed.outcome == MATCH:
-                break
-            if self._search_pairs >= pairs:
-                result.notes.append("the minimal set did not hold when it was confirmed")
-                return None
-            self._search_pairs = min(pairs, self._search_pairs * 2)
-            self._say("the set did not hold, searching again with more runs")
-        sites: Sites = {}
-        if self._settings.refine_sites:
-            sites, narrowed = self._confirmed_sites(found, result)
-            confirmed = narrowed or confirmed
-        return self._explain(candidates, found, sites, without), confirmed.to_dict()
-
-    def _drop_unneeded(self, found: tuple[str, ...]) -> tuple[tuple[str, ...], dict[str, Verdict]]:
-        """Take each control away once more, now with the full number of runs."""
-        without: dict[str, Verdict] = {}
-        for name in found:
-            rest = tuple(other for other in found if other != name)
-            verdict = self._accepts(Setup(rest), self._settings.pairs)
-            if verdict.outcome == MATCH:
-                return self._drop_unneeded(rest)
-            without[name] = verdict
-        return found, without
-
-    def _confirmed_sites(
-        self, found: tuple[str, ...], result: Attribution
-    ) -> tuple[Sites, Verdict | None]:
-        """Narrow to call sites, and check the outcome like the control set itself."""
-        pairs = self._search_pairs
-        while True:
-            sites = self._minimise_sites(found, pairs)
-            if not sites:
-                return {}, None
-            self._say("confirming the call sites with fresh runs")
-            verdict = self._accepts(Setup.of(found, sites), self._settings.pairs)
-            if verdict.outcome == MATCH:
-                return sites, verdict
-            if pairs >= self._settings.pairs:
-                result.notes.append("call sites could not be narrowed down reliably")
-                return {}, None
-            pairs = min(self._settings.pairs, pairs * 2)
-
-    def _minimise_sites(self, found: tuple[str, ...], pairs: int) -> Sites:
-        """For each control, find the call sites that really need it."""
-        sites: Sites = {}
-        for name in found:
-            keys = self._site_keys(name)
-            if not controls.BY_NAME[name].per_site or len(keys) < 2:
-                continue
-            self._say(f"narrowing {name} down from {len(keys)} call sites")
-
-            def accept(subset: tuple[str, ...], name: str = name) -> bool:
-                setup = Setup.of(found, {**sites, name: subset})
-                return self._accepts(setup, pairs).outcome == MATCH
-
-            if accept(keys):
-                sites[name] = ddmin(keys, accept)
-        return sites
-
-    def _site_keys(self, name: str) -> tuple[str, ...]:
-        """Known call sites. Library code without a caller in scope is the empty string."""
-        known = sorted(self._lab.observed_sites.get(name, ()))
-        return tuple(dict.fromkeys("" if site.startswith("<") else site for site in known))
-
-    def _explain(
-        self,
-        candidates: tuple[str, ...],
-        found: tuple[str, ...],
-        sites: Sites,
-        without: dict[str, Verdict],
-    ) -> list[Cause]:
+    def _explain(self, candidates: tuple[str, ...], found: Found, search: Search) -> list[Cause]:
         causes = []
-        for name in found:
-            everything = self._site_keys(name)
-            chosen = sites.get(name, everything)
+        for name in found.controls:
+            everything = search.site_keys(name)
+            chosen = found.sites.get(name, everything)
             per_site = controls.BY_NAME[name].per_site
-            cause = Cause(
-                name, list(chosen) if per_site else [], list(everything), without[name].to_dict()
-            )
+            without = found.without[name].to_dict()
+            cause = Cause(name, list(chosen) if per_site else [], list(everything), without)
             self._say(f"collecting evidence for {name}")
-            seen = self._witness(candidates, found, sites, name)
+            seen = self._witness(candidates, found, everything, name)
             if seen is not None:
                 comparison, cause.streams = seen
                 cause.evidence = comparison.to_dict()
@@ -242,19 +164,19 @@ class Attributor:
         return causes
 
     def _witness(
-        self, candidates: tuple[str, ...], found: tuple[str, ...], sites: Sites, name: str
+        self, candidates: tuple[str, ...], found: Found, keys: tuple[str, ...], name: str
     ) -> tuple[Comparison, list[str]] | None:
         """Free only this cause, so that the first difference seen belongs to it."""
-        attempts = self._settings.witness_attempts
-        rest = tuple(other for other in candidates if other != name)
-        harmless = tuple(key for key in self._site_keys(name) if key not in sites.get(name, ()))
-        if name in sites:
+        attempts = max(self._settings.witness_attempts, 3 * found.without[name].compared)
+        if name in found.sites:
+            harmless = tuple(key for key in keys if key not in found.sites[name])
             seen = self._lab.witness(Setup.of(candidates, {name: harmless}), attempts)
         else:
+            rest = tuple(other for other in candidates if other != name)
             seen = self._lab.witness(Setup(rest), attempts)
         if seen is None:
-            others = tuple(other for other in found if other != name)
-            seen = self._lab.witness(Setup.of(others, sites), attempts)
+            others = tuple(other for other in found.controls if other != name)
+            seen = self._lab.witness(Setup.of(others, found.sites), attempts)
         return seen
 
     def _finish(self, result: Attribution) -> Attribution:

@@ -17,6 +17,8 @@ class Settings:
     """How much evidence to collect."""
 
     pairs: int = 29
+    max_pairs: int = 60
+    """The final result has to hold for this many. More than ``pairs``, for rare races."""
     search_pairs: int = 8
     baseline_pairs: int = 10
     witness_attempts: int = 20
@@ -24,6 +26,11 @@ class Settings:
     refine_sites: bool = True
     jobs: int = 1
     candidates: tuple[str, ...] = controls.NAMES
+
+    @property
+    def most_pairs(self) -> int:
+        """Pairs behind every final statement."""
+        return max(self.pairs, self.max_pairs)
 
 
 @dataclass
@@ -70,6 +77,11 @@ class Attribution:
     def controls(self) -> list[str]:
         """Names of the needed controls."""
         return [cause.control for cause in self.causes]
+
+    @property
+    def checked_pairs(self) -> int:
+        """Pairs behind the final statement. Results of version 1.1 have one number only."""
+        return max(int(self.settings["pairs"]), int(self.settings.get("max_pairs", 0)))
 
     def to_dict(self) -> dict[str, Any]:
         """Plain data for JSON."""

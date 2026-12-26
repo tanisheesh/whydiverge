@@ -96,11 +96,11 @@ def _cause_lines(number: int, cause: Cause) -> list[str]:
 
 def _headline(result: Attribution) -> str:
     if result.status == attribution.NO_DIVERGENCE:
-        return no_divergence(result.settings["pairs"])
+        return no_divergence(result.checked_pairs)
     names = ", ".join(result.controls)
     if result.status == attribution.EXPLAINED:
         return (
-            f"controlling {names} is enough: {no_divergence(result.settings['pairs'])}, "
+            f"controlling {names} is enough: {no_divergence(result.checked_pairs)}, "
             "and each one is needed"
         )
     if result.status == attribution.PARTIAL:
@@ -108,7 +108,7 @@ def _headline(result: Attribution) -> str:
     if result.status == attribution.TOO_RARE:
         return (
             "a divergence was seen, but it is too rare to attribute with "
-            f"{result.settings['pairs']} pairs of runs. Try a higher --pairs"
+            f"{result.checked_pairs} pairs of runs. Try a higher --max-pairs"
         )
     return "the divergence could not be attributed to any control"
 
