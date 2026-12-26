@@ -68,10 +68,10 @@ class Search:
             found, without = self._drop_unneeded(ddmin(candidates, self._holds))
             sites, verdict = self._confirm(found, self._pairs_for(without))
             if verdict.outcome == MATCH:
-                suspect = self._wrongly_suspected(candidates, without)
+                suspect = self._wrongly_suspected(candidates, found, without)
                 if suspect is None:
                     return Found(found, sites, without, verdict)
-                self.say(f"{suspect} alone makes no difference, searching again without it")
+                self.say(f"the set with {suspect} passed by luck, searching again without it")
                 candidates = tuple(name for name in candidates if name != suspect)
             elif not self._widen(candidates, verdict):
                 self.notes.append("the minimal set did not hold when it was confirmed")
@@ -87,21 +87,27 @@ class Search:
         return min(3 * self._limit, max(self._limit, 2 * rarest))
 
     def _wrongly_suspected(
-        self, candidates: tuple[str, ...], without: dict[str, Verdict]
+        self, candidates: tuple[str, ...], found: tuple[str, ...], without: dict[str, Verdict]
     ) -> str | None:
         """A control that only seemed to remove a rare difference.
 
         The search tries many sets. One without the real cause can pass by luck if
         the difference is rare. So a cause that does not show at once also has to show
-        when it is the only thing that is not controlled. If it does not, the other
-        controls are enough without it.
+        when it is the only thing that is not controlled.
+
+        If it does not, either ``found`` passed by luck, or the other controls together
+        happen to hide the difference as well. Many more runs of ``found`` tell which.
         """
         for name, verdict in without.items():
             if verdict.compared <= _AT_ONCE:
                 continue
             rest = tuple(other for other in candidates if other != name)
-            if self._accepts(Setup(rest), self._pairs_for({name: verdict})).outcome == MATCH:
+            if self._accepts(Setup(rest), self._pairs_for({name: verdict})).outcome != MATCH:
+                continue
+            self.say(f"the other controls also work without {name}, checking the set again")
+            if self._accepts(Setup(found), 3 * self._limit).outcome != MATCH:
                 return name
+            self.notes.append(f"all other controls together also work without {name}")
         return None
 
     def _widen(self, candidates: tuple[str, ...], verdict: Verdict) -> bool:

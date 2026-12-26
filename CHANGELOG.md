@@ -14,9 +14,11 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 - Child processes are traced and compared, and a cause inside a child is reported with its line
 - `--max-pairs`: the final result is checked with 60 pairs of runs, and the search uses more runs when a difference is rare
 - Eight programs in `benchmark/reach/` for the new features
+- `python -m benchmark.search_simulation` measures how often the search errs when a cause is rare
 
 ### ♻️ Changed
 - Recording the control flow is faster, see `docs/RESULTS.md`
+- A cause that does not show at once is checked twice, so that a rare race is not blamed on another control
 - Trace files have a new format. Recordings made with older versions can still be read
 
 ### 🐛 Fixed

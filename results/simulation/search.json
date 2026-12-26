@@ -22,54 +22,54 @@
    "rate": 0.05,
    "searches": 1000,
    "answers": {
-    "exact": 993,
-    "incomplete, says so": 7
+    "exact": 996,
+    "incomplete, says so": 4
    },
-   "mean_runs": 759
+   "mean_runs": 757
   },
   {
    "rate": 0.03,
    "searches": 1000,
    "answers": {
-    "exact": 925,
+    "exact": 935,
     "incomplete": 21,
-    "incomplete, says so": 53,
+    "incomplete, says so": 43,
     "wrong cause": 1
    },
-   "mean_runs": 1081
+   "mean_runs": 1075
   },
   {
    "rate": 0.02,
    "searches": 1000,
    "answers": {
-    "exact": 640,
-    "incomplete, says so": 252,
-    "incomplete": 104,
-    "wrong cause": 4
+    "exact": 676,
+    "incomplete, says so": 218,
+    "incomplete": 103,
+    "wrong cause": 3
    },
-   "mean_runs": 1271
+   "mean_runs": 1243
   },
   {
    "rate": 0.01,
    "searches": 1000,
    "answers": {
-    "incomplete, says so": 396,
-    "incomplete": 454,
-    "exact": 140,
-    "wrong cause": 10
+    "incomplete, says so": 370,
+    "incomplete": 448,
+    "exact": 175,
+    "wrong cause": 7
    },
-   "mean_runs": 1076
+   "mean_runs": 1066
   },
   {
    "rate": 0.005,
    "searches": 1000,
    "answers": {
-    "incomplete": 815,
-    "incomplete, says so": 173,
-    "exact": 6,
-    "wrong cause": 6
+    "incomplete": 806,
+    "incomplete, says so": 162,
+    "exact": 17,
+    "wrong cause": 15
    },
-   "mean_runs": 641
+   "mean_runs": 634
   }
  ]
 }
