@@ -79,14 +79,20 @@ RULES: dict[str, Rule] = {
     ),
     **_table(
         "random.Random random.seed numpy.random.default_rng numpy.random.RandomState "
-        "numpy.random.seed",
+        "numpy.random.seed numpy.random.SeedSequence numpy.random.PCG64 numpy.random.PCG64DXSM "
+        "numpy.random.MT19937 numpy.random.Philox numpy.random.SFC64",
         Rule("rng", "seeds itself from system entropy without an argument", source_up_to_args=0),
     ),
     **_table(
         "numpy.random.rand numpy.random.randn numpy.random.randint numpy.random.random "
+        "numpy.random.random_sample numpy.random.sample numpy.random.ranf numpy.random.bytes "
         "numpy.random.choice numpy.random.shuffle numpy.random.permutation numpy.random.normal "
-        "numpy.random.uniform",
-        Rule("rng", "uses NumPy's global generator, seeded in C code", controlled=False),
+        "numpy.random.standard_normal numpy.random.uniform numpy.random.beta "
+        "numpy.random.binomial numpy.random.exponential numpy.random.gamma "
+        "numpy.random.multivariate_normal numpy.random.poisson",
+        Rule(
+            "rng", "uses NumPy's shared generator, which starts from system entropy unless seeded"
+        ),
     ),
     **_table(
         "os.urandom os.getrandom uuid.uuid1 uuid.uuid4 uuid.uuid6 uuid.uuid7 random.SystemRandom "

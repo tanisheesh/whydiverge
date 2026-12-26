@@ -95,3 +95,26 @@ def test_every_seeded_line_is_found(program: object) -> None:
             f.file == file and f.line <= line <= f.end_line and f.category == control
             for f in findings
         ), (file, line, control)
+
+
+def test_numpy_generators_are_controlled_and_seeded_ones_are_left_out(tmp_path: Path) -> None:
+    path = tmp_path / "sample.py"
+    path.write_text(
+        "import numpy as np\n"
+        "from numpy.random import default_rng, poisson\n"
+        "np.random.rand(2)\n"
+        "default_rng()\n"
+        "default_rng(5)\n"
+        "poisson(3)\n"
+        "np.random.Generator(np.random.PCG64())\n"
+        "np.random.Generator(np.random.PCG64(1))\n",
+        encoding="utf-8",
+    )
+    found = scan(path).findings
+    assert [(item.line, item.category) for item in found] == [
+        (3, "rng"),
+        (4, "rng"),
+        (6, "rng"),
+        (7, "rng"),
+    ]
+    assert all(item.controlled for item in found)
