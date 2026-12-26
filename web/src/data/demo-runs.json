@@ -1,6 +1,6 @@
 {
- "recorded": "2026-12-24",
- "whydiverge": "1.0.0",
+ "recorded": "2026-12-26",
+ "whydiverge": "1.2.0",
  "python": "3.14.11",
  "system": "Windows",
  "source": [
@@ -27,23 +27,11 @@
     "pack juice",
     "pack tea",
     "pack coffee",
-    "shift early"
+    "shift late"
    ],
    [
-    "pack coffee",
     "pack juice",
     "pack tea",
-    "shift early"
-   ],
-   [
-    "pack tea",
-    "pack juice",
-    "pack coffee",
-    "shift early"
-   ],
-   [
-    "pack tea",
-    "pack juice",
     "pack coffee",
     "shift late"
    ],
@@ -60,15 +48,9 @@
     "shift late"
    ],
    [
-    "pack tea",
-    "pack coffee",
     "pack juice",
-    "shift early"
-   ],
-   [
     "pack coffee",
     "pack tea",
-    "pack juice",
     "shift late"
    ],
    [
@@ -78,40 +60,10 @@
     "shift late"
    ],
    [
-    "pack juice",
-    "pack tea",
-    "pack coffee",
-    "shift late"
-   ],
-   [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
-    "shift late"
-   ],
-   [
     "pack coffee",
     "pack tea",
     "pack juice",
     "shift late"
-   ],
-   [
-    "pack tea",
-    "pack coffee",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack tea",
-    "pack juice",
-    "pack coffee",
-    "shift early"
-   ],
-   [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
-    "shift early"
    ],
    [
     "pack juice",
@@ -120,40 +72,16 @@
     "shift early"
    ],
    [
-    "pack tea",
-    "pack juice",
-    "pack coffee",
-    "shift late"
-   ],
-   [
     "pack coffee",
     "pack tea",
     "pack juice",
-    "shift late"
-   ],
-   [
-    "pack juice",
-    "pack tea",
-    "pack coffee",
-    "shift late"
-   ],
-   [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
     "shift early"
    ],
    [
     "pack juice",
     "pack tea",
     "pack coffee",
-    "shift early"
-   ],
-   [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
-    "shift early"
+    "shift late"
    ],
    [
     "pack coffee",
@@ -165,49 +93,91 @@
     "pack tea",
     "pack coffee",
     "pack juice",
+    "shift late"
+   ],
+   [
+    "pack juice",
+    "pack coffee",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack tea",
+    "pack juice",
+    "pack coffee",
+    "shift early"
+   ],
+   [
+    "pack tea",
+    "pack coffee",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
+    "shift early"
+   ],
+   [
+    "pack juice",
+    "pack coffee",
+    "pack tea",
+    "shift early"
+   ],
+   [
+    "pack tea",
+    "pack coffee",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack tea",
+    "pack coffee",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack tea",
+    "pack juice",
+    "pack coffee",
+    "shift early"
+   ],
+   [
+    "pack juice",
+    "pack coffee",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack juice",
+    "pack tea",
+    "pack coffee",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
     "shift late"
    ]
   ],
   "clock": [
    [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
-    "shift late"
-   ],
-   [
-    "pack juice",
     "pack tea",
     "pack coffee",
+    "pack juice",
     "shift late"
    ],
    [
     "pack tea",
-    "pack juice",
     "pack coffee",
-    "shift late"
-   ],
-   [
-    "pack juice",
-    "pack coffee",
-    "pack tea",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack juice",
-    "pack tea",
-    "shift late"
-   ],
-   [
-    "pack juice",
-    "pack tea",
-    "pack coffee",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
     "pack juice",
     "shift late"
    ],
@@ -218,21 +188,21 @@
     "shift late"
    ],
    [
+    "pack tea",
     "pack juice",
     "pack coffee",
-    "pack tea",
     "shift late"
    ],
    [
+    "pack juice",
     "pack tea",
     "pack coffee",
-    "pack juice",
     "shift late"
    ],
    [
     "pack coffee",
-    "pack tea",
     "pack juice",
+    "pack tea",
     "shift late"
    ],
    [
@@ -249,19 +219,13 @@
    ],
    [
     "pack juice",
-    "pack tea",
     "pack coffee",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack juice",
     "pack tea",
     "shift late"
    ],
    [
-    "pack tea",
     "pack coffee",
+    "pack tea",
     "pack juice",
     "shift late"
    ],
@@ -279,26 +243,14 @@
    ],
    [
     "pack tea",
-    "pack coffee",
     "pack juice",
+    "pack coffee",
     "shift late"
    ],
    [
-    "pack coffee",
     "pack juice",
     "pack tea",
-    "shift late"
-   ],
-   [
     "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
     "shift late"
    ],
    [
@@ -308,9 +260,57 @@
     "shift late"
    ],
    [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
+    "shift late"
+   ],
+   [
     "pack juice",
     "pack coffee",
     "pack tea",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack juice",
+    "pack tea",
+    "pack coffee",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack juice",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack juice",
+    "pack coffee",
+    "pack tea",
+    "shift late"
+   ],
+   [
+    "pack tea",
+    "pack coffee",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack juice",
+    "pack tea",
+    "pack coffee",
+    "shift late"
+   ],
+   [
+    "pack tea",
+    "pack juice",
+    "pack coffee",
     "shift late"
    ]
   ],
@@ -331,84 +331,6 @@
     "pack coffee",
     "pack tea",
     "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift early"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift early"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
-    "shift late"
-   ],
-   [
-    "pack coffee",
-    "pack tea",
-    "pack juice",
     "shift early"
    ],
    [
@@ -458,6 +380,84 @@
     "pack tea",
     "pack juice",
     "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift early"
+   ],
+   [
+    "pack coffee",
+    "pack tea",
+    "pack juice",
+    "shift late"
    ]
   ],
   "clock,hashseed": [
