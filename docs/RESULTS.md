@@ -14,16 +14,16 @@ Seeded source lines found: 94 of 94 (100.0%)
 | --- | --- | --- | --- |
 | scan, all findings | 97 | 70.1% (68) | 100.0% (68 of 68) |
 | scan, high confidence only | 88 | 76.1% (67) | 98.5% (67 of 68) |
-| scan + attribute | 63 | 100.0% (63) | 92.6% (63 of 68) |
+| scan + attribute | 68 | 98.5% (67) | 98.5% (67 of 68) |
 
 ### RQ2: is the first reported difference on a right line
 
 | Programs / method | Differing pairs | Right line | Mean distance in lines |
 | --- | --- | --- | --- |
-| one cause / whydiverge (28) | 767 of 812 | 767 of 767 (100.0%) | 0.00 |
-| one cause / output diff (28) | 604 of 812 | 94 of 604 (15.6%) | 1.85 |
-| two causes / whydiverge (10) | 290 of 290 | 205 of 290 (70.7%) | 0.59 |
-| two causes / output diff (10) | 281 of 290 | 174 of 281 (61.9%) | 0.38 |
+| one cause / whydiverge (28) | 752 of 812 | 752 of 752 (100.0%) | 0.00 |
+| one cause / output diff (28) | 577 of 812 | 83 of 577 (14.4%) | 1.84 |
+| two causes / whydiverge (10) | 290 of 290 | 204 of 290 (70.3%) | 0.59 |
+| two causes / output diff (10) | 283 of 290 | 174 of 283 (61.5%) | 0.39 |
 | three causes / whydiverge (6) | 174 of 174 | 116 of 174 (66.7%) | 2.17 |
 | three causes / output diff (6) | 174 of 174 | 117 of 174 (67.2%) | 0.33 |
 
@@ -33,39 +33,44 @@ Decoy-only programs, pairs whose behaviour differed: 0 of 232 (0.0%)
 
 | Programs | Exact set | Extra controls | Missing controls |
 | --- | --- | --- | --- |
-| one cause | 26 of 28 (92.9%) | 0 | 2 |
+| one cause | 28 of 28 (100.0%) | 0 | 0 |
 | two causes | 10 of 10 (100.0%) | 0 | 0 |
-| three causes | 4 of 6 (66.7%) | 0 | 2 |
+| three causes | 6 of 6 (100.0%) | 0 | 0 |
 | decoys only | 8 of 8 (100.0%) | 0 | 0 |
 
-- Not exact: `s_thread_append` expected ['threads'], found [], reported as no-divergence
-- Not exact: `s_thread_pool` expected ['threads'], found [], reported as unexplained
-- Not exact: `t_threads_clock_hash` expected ['clock', 'hashseed', 'threads'], found ['clock', 'hashseed'], reported as explained
-- Not exact: `t_threads_rng_entropy` expected ['entropy', 'rng', 'threads'], found ['entropy', 'rng'], reported as explained
 
-Program runs per attribution, programs with causes: median 176, from 78 to 362
+Program runs per attribution, programs with causes: median 239, from 222 to 566
 
 ### RQ4: cost of tracing, as a multiple of the untraced time
 
 | Workload | Untraced | Controls only | Control flow | Control flow + values |
 | --- | --- | --- | --- | --- |
-| calls | 13 ms | 1.09x | 83.49x | 406.41x |
-| lines | 28 ms | 1.20x | 46.68x | 428.78x |
-| library | 571 ms | 2.48x | 2.84x | 3.01x |
-| startup | 39 ms | 2.18x | 1.81x | 2.37x |
+| calls | 9 ms | 0.96x | 35.00x | 349.33x |
+| lines | 15 ms | 1.00x | 16.08x | 477.20x |
+| library | 318 ms | 2.41x | 2.82x | 2.82x |
+| startup | 24 ms | 2.36x | 2.90x | 3.04x |
+
+### The same measurement with version 1.1.0, right after
+
+| Workload | Untraced | Controls only | Control flow | Control flow + values |
+| --- | --- | --- | --- | --- |
+| calls | 9 ms | 0.99x | 68.01x | 317.73x |
+| lines | 15 ms | 1.01x | 54.94x | 464.58x |
+| library | 321 ms | 2.48x | 3.01x | 2.89x |
+| startup | 23 ms | 2.14x | 2.20x | 2.44x |
 
 ### Does tracing change how often the output differs
 
 | Program | Untraced | Controls only | Control flow | Control flow + values |
 | --- | --- | --- | --- | --- |
-| s_clock_direct | 93% (84 to 97) | 80% (68 to 88) | 90% (80 to 95) | 85% (74 to 92) |
-| s_hash_loop | 97% (89 to 99) | 93% (84 to 97) | 95% (86 to 98) | 95% (86 to 98) |
-| s_identity_branch | 65% (52 to 76) | 62% (49 to 73) | 73% (61 to 83) | 78% (66 to 87) |
-| s_rng_module | 93% (84 to 97) | 95% (86 to 98) | 90% (80 to 95) | 92% (82 to 96) |
-| s_thread_append | 18% (11 to 30) | 22% (13 to 34) | 37% (26 to 49) | 55% (42 to 67) |
-| s_thread_lost_update | 88% (78 to 94) | 85% (74 to 92) | 88% (78 to 94) | 87% (76 to 93) |
-| s_thread_pool | 58% (46 to 70) | 50% (38 to 62) | 57% (44 to 68) | 45% (33 to 58) |
-| s_thread_queue | 80% (68 to 88) | 83% (72 to 91) | 70% (57 to 80) | 42% (30 to 54) |
+| s_clock_direct | 87% (76 to 93) | 80% (68 to 88) | 85% (74 to 92) | 88% (78 to 94) |
+| s_hash_loop | 93% (84 to 97) | 90% (80 to 95) | 93% (84 to 97) | 93% (84 to 97) |
+| s_identity_branch | 72% (59 to 81) | 67% (54 to 77) | 78% (66 to 87) | 70% (57 to 80) |
+| s_rng_module | 98% (91 to 100) | 93% (84 to 97) | 92% (82 to 96) | 85% (74 to 92) |
+| s_thread_append | 40% (29 to 53) | 28% (19 to 41) | 42% (30 to 54) | 27% (17 to 39) |
+| s_thread_lost_update | 48% (36 to 61) | 40% (29 to 53) | 68% (56 to 79) | 63% (51 to 74) |
+| s_thread_pool | 7% (3 to 16) | 17% (9 to 28) | 15% (8 to 26) | 17% (9 to 28) |
+| s_thread_queue | 45% (33 to 58) | 45% (33 to 58) | 7% (3 to 16) | 5% (2 to 14) |
 
 ## Benchmark on `win32`
 
@@ -85,12 +90,12 @@ Seeded source lines found: 94 of 94 (100.0%)
 
 | Programs / method | Differing pairs | Right line | Mean distance in lines |
 | --- | --- | --- | --- |
-| one cause / whydiverge (28) | 789 of 812 | 789 of 789 (100.0%) | 0.00 |
-| one cause / output diff (28) | 654 of 812 | 136 of 654 (20.8%) | 1.72 |
+| one cause / whydiverge (28) | 783 of 812 | 782 of 783 (99.9%) | 0.00 |
+| one cause / output diff (28) | 619 of 812 | 113 of 619 (18.3%) | 1.76 |
 | two causes / whydiverge (10) | 290 of 290 | 203 of 290 (70.0%) | 0.60 |
-| two causes / output diff (10) | 282 of 290 | 174 of 282 (61.7%) | 0.38 |
+| two causes / output diff (10) | 282 of 290 | 173 of 282 (61.3%) | 0.39 |
 | three causes / whydiverge (6) | 174 of 174 | 116 of 174 (66.7%) | 2.17 |
-| three causes / output diff (6) | 174 of 174 | 116 of 174 (66.7%) | 0.33 |
+| three causes / output diff (6) | 173 of 174 | 116 of 173 (67.1%) | 0.33 |
 
 Decoy-only programs, pairs whose behaviour differed: 0 of 232 (0.0%)
 
@@ -105,29 +110,78 @@ Decoy-only programs, pairs whose behaviour differed: 0 of 232 (0.0%)
 
 - Not exact: `s_identity_set` expected ['identity'], found [], reported as unexplained, marked in advance as not controllable here
 
-Program runs per attribution, programs with causes: median 176, from 154 to 321
+Program runs per attribution, programs with causes: median 238, from 216 to 395
 
 ### RQ4: cost of tracing, as a multiple of the untraced time
 
 | Workload | Untraced | Controls only | Control flow | Control flow + values |
 | --- | --- | --- | --- | --- |
-| calls | 18 ms | 0.91x | 55.54x | 311.91x |
-| lines | 18 ms | 1.02x | 77.51x | 574.94x |
-| library | 184 ms | 0.94x | 1.03x | 0.91x |
-| startup | 82 ms | 1.33x | 1.42x | 1.83x |
+| calls | 10 ms | 1.22x | 39.21x | 373.75x |
+| lines | 14 ms | 1.00x | 17.43x | 477.31x |
+| library | 130 ms | 1.01x | 1.08x | 1.20x |
+| startup | 58 ms | 1.55x | 1.64x | 1.99x |
+
+### The same measurement with version 1.1.0, right after
+
+| Workload | Untraced | Controls only | Control flow | Control flow + values |
+| --- | --- | --- | --- | --- |
+| calls | 11 ms | 0.97x | 56.48x | 259.40x |
+| lines | 14 ms | 0.98x | 55.10x | 479.92x |
+| library | 132 ms | 0.99x | 1.05x | 1.12x |
+| startup | 55 ms | 1.55x | 1.60x | 1.97x |
 
 ### Does tracing change how often the output differs
 
 | Program | Untraced | Controls only | Control flow | Control flow + values |
 | --- | --- | --- | --- | --- |
-| s_clock_direct | 68% (56 to 79) | 92% (82 to 96) | 88% (78 to 94) | 92% (82 to 96) |
-| s_hash_loop | 93% (84 to 97) | 95% (86 to 98) | 93% (84 to 97) | 97% (89 to 99) |
-| s_identity_branch | 63% (51 to 74) | 60% (47 to 71) | 68% (56 to 79) | 73% (61 to 83) |
-| s_rng_module | 92% (82 to 96) | 88% (78 to 94) | 97% (89 to 99) | 95% (86 to 98) |
-| s_thread_append | 95% (86 to 98) | 100% (94 to 100) | 88% (78 to 94) | 90% (80 to 95) |
-| s_thread_lost_update | 85% (74 to 92) | 80% (68 to 88) | 88% (78 to 94) | 80% (68 to 88) |
-| s_thread_pool | 92% (82 to 96) | 87% (76 to 93) | 85% (74 to 92) | 83% (72 to 91) |
-| s_thread_queue | 93% (84 to 97) | 100% (94 to 100) | 93% (84 to 97) | 82% (70 to 89) |
+| s_clock_direct | 83% (72 to 91) | 92% (82 to 96) | 83% (72 to 91) | 85% (74 to 92) |
+| s_hash_loop | 95% (86 to 98) | 95% (86 to 98) | 98% (91 to 100) | 95% (86 to 98) |
+| s_identity_branch | 57% (44 to 68) | 65% (52 to 76) | 75% (63 to 84) | 65% (52 to 76) |
+| s_rng_module | 88% (78 to 94) | 88% (78 to 94) | 87% (76 to 93) | 87% (76 to 93) |
+| s_thread_append | 97% (89 to 99) | 97% (89 to 99) | 95% (86 to 98) | 80% (68 to 88) |
+| s_thread_lost_update | 28% (19 to 41) | 17% (9 to 28) | 48% (36 to 61) | 52% (39 to 64) |
+| s_thread_pool | 80% (68 to 88) | 85% (74 to 92) | 83% (72 to 91) | 73% (61 to 83) |
+| s_thread_queue | 82% (70 to 89) | 90% (80 to 95) | 82% (70 to 89) | 80% (68 to 88) |
+
+## Reach
+
+### Reach on `linux`
+
+| Program | Expected | Version 1.1.0 | Version 1.2.0 |
+| --- | --- | --- | --- |
+| d_numpy_generator | clock, rng | wrong: clock, entropy, explained, 276 runs | right: clock, rng, explained, 244 runs |
+| d_rare_branch | entropy, rng | right: entropy, rng, explained, 313 runs | right: entropy, rng, explained, 365 runs |
+| s_child_order | no control | right: none, unexplained, 154 runs | right: none, unexplained, 216 runs |
+| s_child_pool | entropy | wrong: none, unexplained, 162 runs | right: entropy, explained, 337 runs |
+| s_child_random | rng | wrong: none, no-divergence, 78 runs | right: rng, explained, 239 runs |
+| s_ctypes_clock | clock | wrong: none, unexplained, 154 runs | right: clock, explained, 236 runs |
+| s_numpy_global | rng | wrong: entropy, explained, 174 runs | right: rng, explained, 236 runs |
+| s_rare_branch | rng | right: rng, explained, 421 runs | right: rng, explained, 388 runs |
+
+### Reach on `win32`
+
+| Program | Expected | Version 1.1.0 | Version 1.2.0 |
+| --- | --- | --- | --- |
+| d_numpy_generator | clock, rng | wrong: clock, entropy, explained, 276 runs | right: clock, rng, explained, 244 runs |
+| d_rare_branch | entropy, rng | right: entropy, rng, explained, 247 runs | right: entropy, rng, explained, 348 runs |
+| s_child_order | no control | right: none, unexplained, 160 runs | right: none, no-divergence, 140 runs |
+| s_child_pool | entropy | right: entropy, explained, 182 runs | right: entropy, explained, 302 runs |
+| s_child_random | rng | wrong: none, no-divergence, 78 runs | right: rng, explained, 236 runs |
+| s_ctypes_clock | clock | wrong: none, unexplained, 154 runs | right: clock, explained, 236 runs |
+| s_numpy_global | rng | wrong: entropy, explained, 174 runs | right: rng, explained, 236 runs |
+| s_rare_branch | rng | right: rng, explained, 307 runs | right: rng, explained, 458 runs |
+
+## Simulated searches with a rare cause
+
+| Rare cause shows in | exact | incomplete, says so | incomplete | no answer | wrong cause | Mean runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50% | 1000 of 1000 (100.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 245 |
+| 10% | 1000 of 1000 (100.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 417 |
+| 5% | 996 of 1000 (99.6%) | 4 of 1000 (0.4%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 0 of 1000 (0.0%) | 757 |
+| 3% | 935 of 1000 (93.5%) | 43 of 1000 (4.3%) | 21 of 1000 (2.1%) | 0 of 1000 (0.0%) | 1 of 1000 (0.1%) | 1075 |
+| 2% | 676 of 1000 (67.6%) | 218 of 1000 (21.8%) | 103 of 1000 (10.3%) | 0 of 1000 (0.0%) | 3 of 1000 (0.3%) | 1243 |
+| 1% | 175 of 1000 (17.5%) | 370 of 1000 (37.0%) | 448 of 1000 (44.8%) | 0 of 1000 (0.0%) | 7 of 1000 (0.7%) | 1066 |
+| 0.5% | 17 of 1000 (1.7%) | 162 of 1000 (16.2%) | 806 of 1000 (80.6%) | 0 of 1000 (0.0%) | 15 of 1000 (1.5%) | 634 |
 
 ## Real systems
 
@@ -143,13 +197,13 @@ Commit `e4f816a7dfba`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
-| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 356 |
+| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 356 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 6 | 1 | 0 | 304 |
-| output | 6 | 1 | 0 | 304 |
+| behaviour | 6 | 1 | 0 | 307 |
+| output | 6 | 1 | 0 | 307 |
 
 Not covered: ctypes, numpy._core._multiarray_umath, numpy.linalg._umath_linalg
 
@@ -159,19 +213,19 @@ Commit `3ccb3562cf41`.
 
 | Setting | Pairs whose output differs | Pairs whose behaviour differs |
 | --- | --- | --- |
-| untraced | 25 of 29 (86.2%), interval 69 to 95% | not measured |
-| traced | 25 of 29 (86.2%), interval 69 to 95% | 29 of 29 (100.0%), interval 88 to 100% |
+| untraced | 28 of 29 (96.6%), interval 83 to 99% | not measured |
+| traced | 27 of 29 (93.1%), interval 78 to 98% | 28 of 29 (96.6%), interval 83 to 99% |
 | all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 762 |
-| output | explained | clock (1 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 397 |
+| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 926 |
+| output | explained | clock (1 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 442 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 7 | 10 | 3 | 122 |
-| output | 6 | 11 | 3 | 122 |
+| behaviour | 4 | 13 | 3 | 122 |
+| output | 4 | 13 | 3 | 122 |
 
 Not covered: ctypes
 
@@ -187,12 +241,12 @@ Commit `110e07865241`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | entropy (1 of 2 call sites) | none | 0 of 57 | 284 |
-| output | explained | entropy (1 of 2 call sites) | none | 0 of 57 | 284 |
+| behaviour | explained | entropy (1 of 2 call sites), threads | none | 0 of 119 | 1923 |
+| output | explained | entropy (2 of 2 call sites) | none | 0 of 57 | 454 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 1 | 14 | 1 | 142 |
+| behaviour | 2 | 13 | 1 | 142 |
 | output | 1 | 14 | 1 | 142 |
 
 Not covered: nothing reported
@@ -209,35 +263,13 @@ Commit `34b47f6b95bf`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (1 of 1 call sites) | none | 0 of 57 | 192 |
-| output | explained | rng (1 of 1 call sites) | none | 0 of 57 | 192 |
+| behaviour | explained | rng (1 of 1 call sites) | none | 0 of 57 | 254 |
+| output | explained | rng (1 of 1 call sites) | none | 0 of 57 | 254 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 1 | 10 | 0 | 12 |
-| output | 1 | 10 | 0 | 12 |
-
-Not covered: nothing reported
-
-### networkx-tool-1.0.0 on `linux`
-
-Commit `49ca2290b80c`.
-
-| Setting | Pairs whose output differs | Pairs whose behaviour differs |
-| --- | --- | --- |
-| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
-| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
-| all controls | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
-
-| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
-| --- | --- | --- | --- | --- | --- |
-| behaviour | unexplained | none | `control@networkx/algorithms/community/louvain.py:288`; `control@networkx/algorithms/community/louvain.py:320`; `control@networkx/algorithms/mis.py:111` | 57 of 57 | 154 |
-| output | unexplained | none | `output@stdout line 1` | 57 of 57 | 154 |
-
-| Static findings, compared by | cause | not needed | no control | not executed |
-| --- | --- | --- | --- | --- |
-| behaviour | 0 | 13 | 0 | 738 |
-| output | 0 | 13 | 0 | 738 |
+| behaviour | 1 | 11 | 0 | 14 |
+| output | 1 | 10 | 0 | 15 |
 
 Not covered: nothing reported
 
@@ -253,8 +285,8 @@ Commit `49ca2290b80c`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
-| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 336 |
+| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 336 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
@@ -269,19 +301,19 @@ Commit `6962777a95c3`.
 
 | Setting | Pairs whose output differs | Pairs whose behaviour differs |
 | --- | --- | --- |
-| untraced | 28 of 29 (96.6%), interval 83 to 99% | not measured |
+| untraced | 27 of 29 (93.1%), interval 78 to 98% | not measured |
 | traced | 25 of 29 (86.2%), interval 69 to 95% | 29 of 29 (100.0%), interval 88 to 100% |
 | all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | clock (1 of 5 call sites), rng (1 of 2 call sites), hashseed, threads | none | 0 of 57 | 370 |
-| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 320 |
+| behaviour | explained | clock (1 of 5 call sites), rng (1 of 2 call sites), hashseed, threads | none | 0 of 57 | 433 |
+| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 375 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 4 | 22 | 3 | 112 |
-| output | 2 | 24 | 3 | 112 |
+| behaviour | 4 | 22 | 3 | 115 |
+| output | 2 | 24 | 3 | 115 |
 
 Not covered: ctypes
 
@@ -289,7 +321,7 @@ Not covered: ctypes
 
 | Program | Runs | Different results | Most common result |
 | --- | --- | --- | --- |
-| huey, order of finished tasks | 58 | 3 | 56 |
+| huey, order of finished tasks | 58 | 2 | 55 |
 | networkx, seed=1 | 58 | 58 | 1 |
 | networkx, seed=1, PYTHONHASHSEED=0 | 58 | 1 | 58 |
 
@@ -305,13 +337,13 @@ Commit `e4f816a7dfba`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
-| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 294 |
+| behaviour | explained | rng (7 of 7 call sites) | none | 0 of 57 | 356 |
+| output | explained | rng (7 of 7 call sites) | none | 0 of 57 | 356 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 6 | 1 | 0 | 304 |
-| output | 6 | 1 | 0 | 304 |
+| behaviour | 6 | 1 | 0 | 307 |
+| output | 6 | 1 | 0 | 307 |
 
 Not covered: ctypes, numpy._core._multiarray_umath, numpy.linalg._umath_linalg
 
@@ -321,19 +353,19 @@ Commit `3ccb3562cf41`.
 
 | Setting | Pairs whose output differs | Pairs whose behaviour differs |
 | --- | --- | --- |
-| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
-| traced | 27 of 29 (93.1%), interval 78 to 98% | 29 of 29 (100.0%), interval 88 to 100% |
+| untraced | 27 of 29 (93.1%), interval 78 to 98% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
 | all controls | 0 of 29 (0.0%), interval 0 to 12% | 0 of 29 (0.0%), interval 0 to 12% |
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 1132 |
-| output | explained | clock (2 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 372 |
+| behaviour | explained | clock (3 of 15 call sites), rng (1 of 1 call sites), hashseed, threads | none | 0 of 57 | 959 |
+| output | explained | clock (1 of 15 call sites), rng (1 of 1 call sites), threads | none | 0 of 57 | 642 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 7 | 9 | 4 | 122 |
-| output | 6 | 10 | 4 | 122 |
+| behaviour | 4 | 12 | 4 | 122 |
+| output | 3 | 13 | 4 | 122 |
 
 Not covered: ctypes
 
@@ -349,8 +381,8 @@ Commit `110e07865241`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 350 |
-| output | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 356 |
+| behaviour | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 372 |
+| output | explained | entropy (1 of 2 call sites), threads | none | 0 of 57 | 378 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
@@ -371,35 +403,13 @@ Commit `34b47f6b95bf`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (1 of 1 call sites) | none | 0 of 57 | 192 |
-| output | explained | rng (1 of 1 call sites) | none | 0 of 57 | 192 |
+| behaviour | explained | rng (1 of 1 call sites) | none | 0 of 57 | 254 |
+| output | explained | rng (1 of 1 call sites) | none | 0 of 57 | 254 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 1 | 11 | 0 | 11 |
-| output | 1 | 10 | 0 | 12 |
-
-Not covered: nothing reported
-
-### networkx-tool-1.0.0 on `win32`
-
-Commit `49ca2290b80c`.
-
-| Setting | Pairs whose output differs | Pairs whose behaviour differs |
-| --- | --- | --- |
-| untraced | 29 of 29 (100.0%), interval 88 to 100% | not measured |
-| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
-| all controls | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
-
-| Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
-| --- | --- | --- | --- | --- | --- |
-| behaviour | unexplained | none | `control@networkx/algorithms/community/louvain.py:288`; `control@networkx/algorithms/community/louvain.py:320`; `control@networkx/algorithms/mis.py:111` | 57 of 57 | 154 |
-| output | unexplained | none | `output@stdout line 1` | 57 of 57 | 154 |
-
-| Static findings, compared by | cause | not needed | no control | not executed |
-| --- | --- | --- | --- | --- |
-| behaviour | 0 | 9 | 4 | 738 |
-| output | 0 | 9 | 4 | 738 |
+| behaviour | 1 | 10 | 0 | 15 |
+| output | 1 | 11 | 0 | 14 |
 
 Not covered: nothing reported
 
@@ -415,8 +425,8 @@ Commit `49ca2290b80c`.
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
-| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 274 |
+| behaviour | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 336 |
+| output | explained | rng (3 of 3 call sites), hashseed | none | 0 of 57 | 339 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
@@ -431,19 +441,19 @@ Commit `6962777a95c3`.
 
 | Setting | Pairs whose output differs | Pairs whose behaviour differs |
 | --- | --- | --- |
-| untraced | 25 of 29 (86.2%), interval 69 to 95% | not measured |
-| traced | 25 of 29 (86.2%), interval 69 to 95% | 29 of 29 (100.0%), interval 88 to 100% |
-| all controls | 0 of 29 (0.0%), interval 0 to 12% | 10 of 29 (34.5%), interval 20 to 53% |
+| untraced | 27 of 29 (93.1%), interval 78 to 98% | not measured |
+| traced | 26 of 29 (89.7%), interval 74 to 96% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 3 of 29 (10.3%), interval 4 to 26% |
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | partial | clock (4 of 4 call sites), rng (2 of 2 call sites), hashseed, threads | `control@pysyncobj/node.py:51` | 10 of 57 | 615 |
-| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 313 |
+| behaviour | partial | clock (1 of 4 call sites), rng (1 of 2 call sites), hashseed, threads | `control@pysyncobj/node.py:51` | 13 of 57 | 1520 |
+| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 379 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 7 | 13 | 16 | 105 |
-| output | 2 | 18 | 16 | 105 |
+| behaviour | 4 | 16 | 16 | 108 |
+| output | 2 | 18 | 16 | 108 |
 
 Not covered: ctypes
 
@@ -453,19 +463,19 @@ Commit `6962777a95c3`.
 
 | Setting | Pairs whose output differs | Pairs whose behaviour differs |
 | --- | --- | --- |
-| untraced | 27 of 29 (93.1%), interval 78 to 98% | not measured |
-| traced | 25 of 29 (86.2%), interval 69 to 95% | 29 of 29 (100.0%), interval 88 to 100% |
-| all controls | 0 of 29 (0.0%), interval 0 to 12% | 17 of 29 (58.6%), interval 41 to 74% |
+| untraced | 26 of 29 (89.7%), interval 74 to 96% | not measured |
+| traced | 29 of 29 (100.0%), interval 88 to 100% | 29 of 29 (100.0%), interval 88 to 100% |
+| all controls | 0 of 29 (0.0%), interval 0 to 12% | 14 of 29 (48.3%), interval 31 to 66% |
 
 | Compared | Result | Needed controls | Residual, first at | Residual runs, all controls | Program runs |
 | --- | --- | --- | --- | --- | --- |
-| behaviour | partial | hashseed, threads | `control@pysyncobj/monotonic.py:98`; `control@pysyncobj/node.py:51` | 43 of 57 | 200 |
-| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 320 |
+| behaviour | partial | clock (1 of 4 call sites), rng (1 of 2 call sites), hashseed, threads | `control@pysyncobj/node.py:51` | 16 of 57 | 423 |
+| output | explained | rng (1 of 2 call sites), threads | none | 0 of 57 | 376 |
 
 | Static findings, compared by | cause | not needed | no control | not executed |
 | --- | --- | --- | --- | --- |
-| behaviour | 15 | 4 | 16 | 106 |
-| output | 2 | 17 | 16 | 106 |
+| behaviour | 3 | 16 | 16 | 109 |
+| output | 2 | 17 | 16 | 109 |
 
 Not covered: ctypes
 
@@ -473,7 +483,7 @@ Not covered: ctypes
 
 | Program | Runs | Different results | Most common result |
 | --- | --- | --- | --- |
-| huey, order of finished tasks | 58 | 9 | 38 |
+| huey, order of finished tasks | 58 | 11 | 32 |
 | networkx, seed=1 | 58 | 58 | 1 |
 | networkx, seed=1, PYTHONHASHSEED=0 | 58 | 1 | 58 |
 
