@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Version 1.1.0, published on GitHub and Zenodo |
+| **Status** | Version 1.2.0, published on GitHub and Zenodo |
 | **Owner** | Tanish Poddar |
 | **One-liner** | Finds where two runs of a Python program first differ, and tests by experiment which sources of non-determinism cause it |
 
@@ -142,9 +142,8 @@ The measured values are in [RESULTS.md](RESULTS.md).
 
 ## 11. Future Work
 
-- **Compare child processes** — they are controlled today, but not compared.
-- **Adapt the number of runs** — fewer for frequent causes, more for rare ones.
-- **NumPy generators** — a common source in machine learning code, today only reported by `scan`.
+- **Faster tracing** — a tracer in C or Rust, once there are builds for each platform.
+- **More extension modules** — whatever turns out to be the main cause in a real program.
 
 ---
 

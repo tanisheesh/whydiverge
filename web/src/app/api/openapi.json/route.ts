@@ -22,7 +22,7 @@ const OPENAPI_SPEC = {
   openapi: "3.1.0",
   info: {
     title: `${SITE_NAME} website API`,
-    version: "1.1.0",
+    version: "1.2.0",
     description:
       "The API of this website. whydiverge itself is a command line tool that runs on your machine and has no web API.",
     contact: { name: "Tanish Poddar", url: "https://tanisheesh.in", email: CONTACT_EMAIL },

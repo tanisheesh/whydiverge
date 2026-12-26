@@ -71,15 +71,16 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 
 | Option | Runs | What it rules out at 95% confidence | Verdict |
 |---|---|---|---|
-| **29 pairs (58 runs)** | 58 | A divergence rate of 9.8% or more | ✅ **Default** |
+| **29 pairs while searching, 60 pairs for the final check** | 120 | A divergence rate of 4.9% or more | ✅ **Default** since 1.2 |
+| 29 pairs for everything | 58 | 9.8% or more | ❌ Used until 1.1, missed rare races |
 | 10 pairs | 20 | 25.9% or more | ❌ Too weak as a final answer |
-| 299 pairs | 598 | 1% or more | ❌ Too slow as a default, use `--pairs 299` |
+| 299 pairs | 598 | 1% or more | ❌ Too slow as a default, use `--max-pairs 299` |
 
-**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. All runs are compared with the first one. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
+**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. If the confirmation fails after `k` runs, the search is repeated with about `3k` runs, because `3k` runs miss a difference that shows up once in `k` runs with a probability of about 5%. So only programs with rare divergences pay for more runs. All runs are compared with the first one. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
 
-**Tradeoff Accepted:** A cause that shows up in fewer than about one pair in ten can be missed, and the report says so.
+**Tradeoff Accepted:** A cause that shows up in fewer than about one pair in twenty can be missed, and the report says so.
 
-**Reversal Trigger:** Users need rarer causes. Then the number of runs has to adapt to the measured rate.
+**Reversal Trigger:** Users need rarer causes by default.
 
 ---
 
@@ -198,11 +199,50 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 
 ---
 
+## ADR-12 — Name child processes instead of controlling their order
+
+**Context:** Until version 1.1, a difference inside a child process was invisible unless it was printed.
+
+### Options Considered
+
+| Option | Finds the line in the child | Works with `subprocess`, `spawn` and `fork` | Verdict |
+|---|---|---|---|
+| **One trace per process, matched by who started it and where** | Yes | Yes | ✅ **Chosen** |
+| Match by process id or start time | No, both change in every run | Yes | ❌ Rejected |
+| Run one process at a time | Yes | No, processes that wait for each other through a pipe would stop | ❌ Rejected |
+
+**Decision & Reason:** The name follows the same idea as in ADR-02. Each process has its own sequence of controlled random numbers, derived from its name, so that children do not all draw the same ones.
+
+**Tradeoff Accepted:** Processes still race with each other. If the result depends on that, it is reported as a residual.
+
+**Reversal Trigger:** None planned.
+
+---
+
+## ADR-13 — Reach into NumPy and `ctypes`, and stop there
+
+**Context:** Controls patch Python functions. NumPy seeds itself in C, and `ctypes` calls the system library directly.
+
+### Options Considered
+
+| Option | Covers | Cost for programs that do not use it | Verdict |
+|---|---|---|---|
+| **Replace NumPy's shared generator and entropy source, and correct the results of known clock functions** | The usual ways to get random numbers in NumPy, eight clock functions | None, the patch is applied when the module is imported | ✅ **Chosen** |
+| Intercept system calls with `ptrace` or a preloaded library | Nearly everything on Linux | High, and nothing on Windows | ❌ Rejected |
+| A tracer in C or Rust | Faster loops | A build for each platform and Python version | ❌ Rejected for now |
+
+**Decision & Reason:** NumPy is only touched if the program imports it, and whydiverge still does not depend on it. A seeded generator is left alone.
+
+**Tradeoff Accepted:** The controlled NumPy sequence is repeatable, but it is not the sequence of any particular seed. Other extension modules stay uncovered and are listed.
+
+**Reversal Trigger:** A real program where an uncovered extension module is the main cause.
+
+---
+
 ## What I'd improve next
 
-- **Child processes** — they get the same controls, but their traces are not compared.
+- **Speed** — the tracer is written in Python, and tight loops stay many times slower.
 - **Kernel-chosen numbers** — socket handles and ports are not controlled. On Windows, the order of a set of handles can change from run to run, which probably causes the residual found in PySyncObj.
-- **Rare divergences** — the number of runs should follow from the measured rate.
 
 ---
 
@@ -211,7 +251,7 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 | Feature | Why Deferred | Trigger to Build |
 |---|---|---|
 | Simulated network and fault injection | Other tools do this, see [PRIOR_ART.md](research/PRIOR_ART.md) | None, out of scope |
-| Clock reads in C code | Python-level patches cannot see them. They are listed as "not covered" | A target where this is the main cause |
+| Clock reads in C code, apart from `ctypes` | Python-level patches cannot see them. They are listed as "not covered" | A target where this is the main cause |
 | Automatic fixes | The tool should first be right about causes | Requests from users |
 
 ---

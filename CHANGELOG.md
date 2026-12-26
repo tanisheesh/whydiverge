@@ -6,6 +6,26 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+## [1.2.0] — 2026-12-27
+
+### ✨ Added
+- The `rng` control covers NumPy: its shared generator and generators made without a seed
+- The `clock` control covers eight clock functions of the system library that are called through `ctypes`
+- Child processes are traced and compared, and a cause inside a child is reported with its line
+- `--max-pairs`: the final result is checked with 60 pairs of runs, and the search uses more runs when a difference is rare
+- Eight programs in `benchmark/reach/` for the new features
+
+### ♻️ Changed
+- Recording the control flow is faster, see `docs/RESULTS.md`
+- Trace files have a new format. Recordings made with older versions can still be read
+
+### 🐛 Fixed
+- A forked child process wrote into the trace file of its parent
+- A source that only a child process read was reported as "not read in any run"
+- On Python 3.12, recording values kept deleted objects alive until the function returned
+
+---
+
 ## [1.1.0] — 2026-12-25
 
 ### ✨ Added
@@ -29,6 +49,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+[1.2.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.0.0
 

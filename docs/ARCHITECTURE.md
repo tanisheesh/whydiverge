@@ -44,14 +44,15 @@ src/whydiverge/
   lab.py            repeats a setup until there is a verdict, keeps a journal
   ddmin.py          delta debugging
   stats.py          how much a number of matching runs is worth
-  attribute.py      which runs to make, in which order
+  attribute.py      baseline, all controls, evidence for each cause
+  search.py         minimal set of controls and call sites, number of runs
   attribution.py    the result
   findings.py       labels static findings with the result
   report/           terminal and HTML output
   _runtime/         loaded into the program under test
     sitecustomize.py
-    whydiverge_rt/  tracer, writer, streams, virtual clock, scheduler, controls
-benchmark/          seeded programs, experiments, summary tables
+    whydiverge_rt/  tracers, writer, streams, processes, virtual clock, scheduler, controls
+benchmark/          seeded programs, reach programs, experiments, summary tables
 experiments/        real systems and other tools
 results/            saved results, one folder per platform
 web/                website: landing page, health endpoint, search files
@@ -84,19 +85,19 @@ sequenceDiagram
   L-->>A: divergence rate
   A->>L: all controls, 29 pairs
   L-->>A: match, or places that still differ
-  loop delta debugging, 8 pairs per step
-    A->>L: subset of the controls
+  loop until the result holds, with more pairs each time
+    A->>L: delta debugging over the controls, 8 pairs per step
     L-->>A: match / diverge / hang / broken
+    A->>L: minimal set without each control, 29 pairs
+    A->>L: same search over the call sites of each control
+    A->>L: the result, 60 pairs of fresh runs
   end
-  A->>L: minimal set without each control, 29 pairs
-  A->>L: minimal set, 58 fresh runs
-  A->>L: same search over the call sites of each control
   A->>L: one detailed pair for each cause
 ```
 
-1. **Baseline:** If 10 pairs agree, 29 more are tried. If they agree too, the result is "no divergence".
+1. **Baseline:** If 10 pairs agree, 60 more are tried. If they agree too, the result is "no divergence".
 2. **All controls:** Controls whose sources were never read are left out. If runs still differ, those places become the residual, and the search goes on for the rest.
-3. **Search:** `ddmin` with few runs. If the confirmation fails, the search is repeated with twice as many.
+3. **Search:** `ddmin` with few runs, and a final check with 60 pairs. If a difference shows up only after `k` runs of that check, the search is repeated with about `3k` runs, which miss such a difference in about 5% of the cases. If it is there with every control on, it joins the residual.
 4. **Evidence:** For each cause, all other controls stay on, so that the first difference belongs to that cause.
 
 ---
@@ -106,18 +107,19 @@ sequenceDiagram
 | File | Format | Content |
 |---|---|---|
 | `config.txt` | `key<TAB>value` lines | What the runtime should trace and control |
-| `trace-<n>.jsonl.gz` | gzip, one JSON object per line | Code objects, streams, events, source reads, checksums. One file per process |
+| `trace-<n>.jsonl.gz` | gzip, one JSON object per line | Name of the process, code objects, streams, events, source reads, checksums. One file per process |
 | `journal.jsonl` | JSON lines | One verdict per question, for resuming |
 | `attribution.json` | JSON | The result and the labelled findings |
 
-An event is one integer: `stream << 44 | code << 23 | kind << 20 | line`. Kinds are line, call, return, yield, resume and unwind. In detailed runs, an event can carry the variables that the last line changed.
+An event is one integer: `stream << 44 | code << 23 | kind << 20 | line`. Kinds are line, call, return, yield, resume and unwind. While a program has one stream, a step inside the same function is written as the bare line number. In detailed runs, an event can carry the variables that the last line changed.
 
 ---
 
 ## 5. Streams and Comparison
 
 - **Stream:** a thread or an asyncio task. Its name is built from the parent stream, the line that created it and a counter.
-- **Control flow:** two runs agree if every stream has the same events. The order between streams is not compared.
+- **Process:** named like a stream, after the parent, the line that started it and a counter, for example `main/process@main.py:3#0`. The name is passed on in an environment variable or by `fork`.
+- **Control flow:** two runs agree if every stream of every process has the same events. The order between streams, and between processes, is not compared.
 - **Output:** compared byte by byte, except for memory addresses in the default `repr`.
 - **Detail limit:** after 2,000,000 events, only a checksum for every 4096 events is kept. Later differences are still found, but without a line.
 
@@ -127,12 +129,12 @@ An event is one integer: `stream << 44 | code << 23 | kind << 20 | line`. Kinds 
 
 | Control | Patched | Not reached |
 |---|---|---|
-| `clock` | `time`, `datetime.now`, `date.today` | Clock reads in C code and `ctypes` |
-| `rng` | Shared generator of `random`, also as `random._inst`, and unseeded `Random()` | NumPy, extension modules |
+| `clock` | `time`, `datetime.now`, `date.today`, and the clock functions of the system library when `ctypes` calls them | Clock reads in C code and `cffi`, and `ctypes` functions made from a prototype |
+| `rng` | Shared generator of `random`, also as `random._inst`, unseeded `Random()`, the shared generator of NumPy, and unseeded NumPy generators | Other extension modules |
 | `entropy` | `os.urandom`, `os.getrandom`, `uuid.uuid1` | Extension modules, `ssl` |
 | `hashseed` | `PYTHONHASHSEED` | Nothing known |
 | `dirorder` | `os.listdir`, `os.scandir`, and what is built on them | Listings by child processes |
-| `threads` | Locks, `join`, `sleep`, queues, `select`, blocking sockets | Threads started by C code |
+| `threads` | Locks, `join`, `sleep`, queues, `select`, blocking sockets | Threads started by C code, and which process runs first |
 | `identity` | `id()`, and address randomisation on Linux | Sets of objects on Windows |
 
 `secrets`, `uuid4` and `glob` need no patch of their own, because they call the functions above.

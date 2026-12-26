@@ -99,7 +99,8 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 | Option | Default | Meaning |
 |---|---|---|
 | `-o FOLDER` | `.whydiverge/attribution` | Results and the journal. Run the same command again to continue after an interruption |
-| `--pairs N` | 29 | Pairs of runs that confirm a result |
+| `--pairs N` | 29 | Pairs of runs for the check of all controls, and with one control taken away |
+| `--max-pairs N` | 60 | Pairs of runs behind the final result, and the most that any step may use |
 | `--search-pairs N` | 8 | Pairs of runs for each step of the search |
 | `--baseline-pairs N` | 10 | Pairs of runs that measure the rate without controls |
 | `--controls LIST` | `all` | Controls to consider |
@@ -122,8 +123,8 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 
 | Control | What it does | Limited to single call sites |
 |---|---|---|
-| `clock` | `time` and `datetime` move by fixed steps | Yes |
-| `rng` | Unseeded `random` generators get a fixed seed | Yes |
+| `clock` | `time`, `datetime` and system clocks read through `ctypes` move by fixed steps | Yes |
+| `rng` | Unseeded generators of `random` and NumPy get a fixed seed | Yes |
 | `entropy` | `os.urandom`, `secrets` and `uuid` return repeatable bytes | Yes |
 | `hashseed` | Sets `PYTHONHASHSEED=0` | No |
 | `dirorder` | Directory listings are sorted | Yes |
@@ -136,10 +137,10 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 
 | Headline | Meaning |
 |---|---|
-| `no divergence in 29 pairs of runs (rules out ...)` | The runs agreed. A rarer divergence is still possible, and the line says how rare |
+| `no divergence in 60 pairs of runs (rules out ...)` | The runs agreed. A rarer divergence is still possible, and the line says how rare |
 | `controlling clock, hashseed is enough` | These controls make the runs agree, and without any one of them they differ |
 | `... a residual divergence remains` | Some causes were removed. The report lists where the runs still differ |
-| `... too rare to attribute with 29 pairs of runs` | A few runs differed, but the same number of runs without controls also agreed. Try again with a higher `--pairs` |
+| `... too rare to attribute with 60 pairs of runs` | A few runs differed, but the runs without controls also agreed when they were repeated. Try again with a higher `--max-pairs` |
 | `the divergence could not be attributed` | No control changed anything. The cause is outside of what the tool controls |
 
 Each finding of `scan` gets one of these results: `cause`, `not needed`, `not executed`, or `no control` for sources the tool cannot control, such as the network.
@@ -158,14 +159,15 @@ Each finding of `scan` gets one of these results: `cause`, `not needed`, `not ex
 
 ## 7. Limits
 
-- Code in extension modules and calls through `ctypes` cannot be controlled. Modules of this kind are listed as "not covered".
+- Code in extension modules cannot be controlled. Modules of this kind are listed as "not covered". Two cases are handled: NumPy's random numbers, and clock functions of the system library that are called through `ctypes`.
 - Network timing, process ids, port numbers and socket handles come from the operating system and are not controlled.
 - On Windows, the order of a set of plain objects cannot be controlled, because address randomisation cannot be switched off for a single process.
 - With the `threads` control, a loop that waits by spinning, without any blocking call, never ends. It is reported as a hang.
 - Tracing is slow for tight loops, about 50 to 80 times. Trace less code, for example by running from a smaller folder, or use a smaller input.
 - Tracing can make a race more or less frequent. A rare race can be missed.
-- Child processes get the same controls, but their traces are not compared.
+- Child processes are controlled and compared as well, but no control decides which process runs first. Children that do not run Python, or start it with `-I`, `-E` or `-S`, are not traced.
 - `python -I`, `-E` and `-S` ignore `PYTHONPATH`, so they cannot be traced.
+- On Python 3.12, `record` with values refreshes a dict that a function got from `locals()`, as every debugger does there.
 - An unused source can be the first different value in `diff`. Use `attribute` to sort it out.
 
 ---
