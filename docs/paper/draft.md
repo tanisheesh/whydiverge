@@ -1,22 +1,18 @@
 # Which source of non-determinism made these two runs differ?
 
-Tanish Poddar, [ORCID 0009-0008-3809-4192](https://orcid.org/0009-0008-3809-4192), December 2026
-
-**Not peer reviewed.** The numbers in the tables come from the files in `results/`. `python -m benchmark.reproduce --systems` measures them again. Because the subject is random behaviour, a new measurement gives similar and not identical numbers. Code, benchmark and results: <https://github.com/tanisheesh/whydiverge>, GPL-3.0, archived at <https://doi.org/10.5281/zenodo.25622638>.
+**Tanish Poddar** · Preprint. Every number comes from the files in `results/`, and `python -m benchmark.reproduce --systems` measures them again.
 
 ---
 
-## Abstract
-
-Two runs of the same program can differ for many reasons: the clock, random numbers, hash seeds, thread scheduling and others. Static analysis lists the candidates, and trace comparison shows where runs part. Neither shows which source is responsible. We present whydiverge, a tool that answers this question for Python programs by experiment. It holds sources fixed, runs the program again, and uses delta debugging to find a minimal set of controls that makes the runs agree. Every result comes with the divergence rate that the runs rule out. The parts of this method are known. The combination and its evaluation on ordinary Python programs are what we contribute.
-
-On 52 small programs with known causes, attribution raises the precision of a static scan from 70% to 99% on Windows and 100% on Linux, while recall falls from 100% to 97% and 93%. On these programs it never names a control that is not a cause. It misses races that hardly ever occur on the machine at hand, which happened in four programs on Linux. We also run it on six real projects: PySyncObj, Kademlia, DEAP, NetworkX, Dramatiq and Huey. With all controls on, no output differed in 29 pairs of runs. For NetworkX this needed a bug fix in the tool, which had missed its random numbers. In PySyncObj on Windows, differences in the control flow remain. In NetworkX, the tool shows that a random seed is not enough, because one algorithm also depends on string hashing. An attribution takes a few hundred program runs, in one case over a thousand. Tight loops run about 50 to 80 times slower under tracing, and tracing changes how often some races occur.
+**Abstract.** Two runs of the same program can differ because of the clock, random numbers, hash seeds, thread scheduling and other sources. A static scan lists candidates, and a trace shows where runs part, but neither shows which source is responsible. We present whydiverge, a tool that tests this for Python programs by experiment. It holds sources fixed, runs the program again, and uses delta debugging to find a minimal set of controls that makes the runs agree. Each result states the divergence rate that it rules out. The parts of the method are known, and we contribute their combination and its evaluation. On 52 small programs with known causes, the tool finds exactly the right set for 51 on Windows and all 52 on Linux, and raises the precision of a static scan from 70% to 99%. Earlier versions did worse, and the tool was corrected on the same programs. On six real projects, no output differed in 29 pairs of runs with all controls on. In PySyncObj on Windows, the control flow still differs. In NetworkX, a fixed seed is not enough, because one algorithm also depends on string hashing. Rare causes are the main limit: in simulated searches, a cause that shows in 5% of the runs is almost always found, one that shows in 1% usually is not. An answer takes hundreds of program runs, and tight loops run 16 to 39 times slower.
 
 ---
 
-## 1. Problem
+## 1. Introduction
 
 Two runs of the same Python program with the same input can differ. The sources are well known: the clock, random generators, operating system entropy, string hashing, directory order, thread scheduling, and object addresses. This breaks regression tests, replays, caches and the comparison of experiments.
+
+Take a program that calls `maximal_independent_set(graph, seed=1)` from NetworkX. The seed is fixed, and still the result changes from run to run. The random numbers are the same each time, but they pick from a list that was made from a set of strings, and the order of that set depends on a hash seed that Python draws at every start. Neither the call nor the documentation of the seed points there. We return to this case in Section 5.3.
 
 A developer who faces such a program has two questions: *where* do the runs begin to differ, and *which* source is responsible? A static scan answers neither. It lists every read of the clock, although most of them feed log lines or timers that change nothing. A log diff shows the first different line of output, which can be far away from the source.
 
@@ -28,6 +24,13 @@ We ask:
 - **RQ2:** How often does the first difference in a trace point at the right line, compared with a plain diff of the output?
 - **RQ3:** How small is the set of controls that is needed, and what divergence remains?
 - **RQ4:** What does this cost in slowdown and in program runs?
+
+**Contributions.** The parts of the method are known from earlier work, see Section 2. We contribute their combination for ordinary Python programs and its evaluation:
+
+- A search over seven controls and their call sites that treats runs as samples: every answer comes with the divergence rate that it rules out, the number of runs follows how rare a difference is, and causes that nothing controls are reported as a residual (Section 3).
+- A measurement of what this adds to a static scan and to trace comparison, on 52 programs with known causes and on six real projects, with expectations written down in advance for four of them (Sections 5.1 to 5.3).
+- A measurement of where it fails: rare races, which we also simulate, wrong answers of earlier versions, and the effect of tracing on how often races occur (Sections 5.3 and 5.5).
+- The tool, the programs, the workloads and all results, including discarded ones (see Code and data).
 
 ## 2. Related work
 
@@ -53,7 +56,7 @@ We did not find a tool that combines interventions on in-process sources of ordi
 
 The tool loads a small runtime into the program through `sitecustomize`. It records the control flow of the code in the project with `sys.monitoring` and logs each read of a source with the line that asked for it. In detailed runs it also records the local variables that each line changed.
 
-Events are kept per *logical stream*, that is per thread or asyncio task. A stream is named after its parent, the line that created it and a counter. The order of events between two streams is not compared, so a different but harmless interleaving is not a divergence.
+Events are kept per *logical stream*, that is per thread or asyncio task. A stream is named after its parent, the line that created it and a counter. Child processes that run Python are traced as well and named in the same way. The order of events between two streams or two processes is not compared, so a different but harmless interleaving is not a divergence.
 
 ### 3.2 When do two runs match?
 
@@ -61,10 +64,12 @@ Two runs match if they have the same exit status, the same output, and the same 
 
 ### 3.3 Controls
 
+**Table 1.** The seven controls and what each one does while it is on.
+
 | Control | Effect |
 |---|---|
-| `clock` | Reads of `time` and `datetime` advance by fixed steps, and by the full length of each sleep. Sleeps stay real |
-| `rng` | Unseeded generators of `random` get a fixed seed |
+| `clock` | Reads of `time` and `datetime`, and of system clocks through `ctypes`, advance by fixed steps, and by the full length of each sleep. Sleeps stay real |
+| `rng` | Unseeded generators of `random` and NumPy get a fixed seed |
 | `entropy` | `os.urandom` and what is built on it returns repeatable bytes |
 | `hashseed` | `PYTHONHASHSEED=0` |
 | `dirorder` | Directory listings are sorted |
@@ -80,13 +85,13 @@ A set of controls gets one of four outcomes: `match`, `diverge`, `hang`, or `bro
 1. **Baseline.** Run the program without controls and estimate how often two runs differ.
 2. **All controls.** Run with everything controlled. If runs still differ, the places are the *residual*, and the search goes on for the part that can be controlled.
 3. **Minimal set.** Reduce the set with `ddmin` [10], using 8 pairs per test. Then remove each remaining control once more, now with 29 pairs.
-4. **Confirmation.** Check the final set with fresh runs that were not used in the search.
-5. **Call sites.** Repeat the search over the call sites of each needed control, where a control can be limited to call sites.
+4. **Call sites.** Repeat the search over the call sites of each needed control, where a control can be limited to call sites.
+5. **Confirmation.** Check the final set and call sites with 60 pairs of fresh runs. If a difference shows up only after $k$ runs, it is too rare for the search so far. The search is then repeated with about $3k$ runs per test, at most 120. If it occurs once in $k$ runs on average, $3k$ runs miss it with a probability of about $e^{-3}$, or 5%. A rare difference that is also there with every control on joins the residual. For a rare cause, the final check uses up to 180 pairs. A set can also hold only by luck. A cause that does not show within three comparisons is therefore tested on its own as well, with every other control on. If the runs then agree, the set is checked with 180 more pairs, and the control is dropped if they fail.
 6. **Evidence.** For each cause, make two detailed runs in which only that cause is free, and report the first difference.
 
 ### 3.5 How much is a match worth?
 
-If two runs differ with probability $p$, then $n$ independent pairs all agree with probability $(1-p)^n$. With $n = 29$, a rate of 9.8% or more is ruled out at 95% confidence. We use the same number of runs, 58, but compare 57 of them with the first one instead of forming 29 separate pairs. If the possible behaviours have probabilities $q_1, q_2, \dots$, then a pair matches with probability $1 - p = \sum_i q_i^2$. All 58 runs are equal with probability $\sum_i q_i^{58}$, and 29 separate pairs all match with probability $\left(\sum_i q_i^2\right)^{29}$. The first is never larger than the second, since $\sum_i x_i^{29} \le \left(\sum_i x_i\right)^{29}$ for non-negative $x_i = q_i^2$. The statement therefore holds for our scheme as well. It holds for agreement only. If some runs differ, their number depends on which behaviour the first run happened to show, so we give rates of divergence from separate pairs.
+If two runs differ with probability $p$, then $n$ independent pairs all agree with probability $(1-p)^n$. With $n = 60$, a rate of 4.9% or more is ruled out at 95% confidence. We use the same number of runs, 120, but compare 119 of them with the first one instead of forming 60 separate pairs. If the possible behaviours have probabilities $q_1, q_2, \dots$, then a pair matches with probability $1 - p = \sum_i q_i^2$. All 120 runs are equal with probability $\sum_i q_i^{120}$, and 60 separate pairs all match with probability $\left(\sum_i q_i^2\right)^{60}$. The first is never larger than the second, since $\sum_i x_i^{60} \le \left(\sum_i x_i\right)^{60}$ for non-negative $x_i = q_i^2$. The statement therefore holds for our scheme as well. It holds for agreement only. If some runs differ, their number depends on which behaviour the first run happened to show, so we give rates of divergence from separate pairs.
 
 The tool never says that a program is deterministic. It says how many runs agreed and which rate this rules out.
 
@@ -100,7 +105,13 @@ The tool never says that a program is deterministic. It says how many runs agree
 
 After version 1.0.0 of the tool we added four projects: DEAP [14], where a genetic algorithm solves OneMax, NetworkX [15], with two randomised algorithms on a graph with string nodes, Dramatiq [16], a task queue with four worker threads and retries after a random delay, and Huey [17], a task queue with three worker threads. The rules for choosing them, the workloads and the causes we expected from reading the code were committed before the tool was run on any of them, see [BENCHMARK_SPEC.md](../BENCHMARK_SPEC.md). A project was to stay in the results whatever the outcome.
 
-**Machines.** One laptop, with Windows 11 and Python 3.14, and with Ubuntu under WSL 2 and Python 3.12. Versions and hardware are stored with every result.
+**New sources.** Version 1.2 of the tool, which is used for all results here unless stated otherwise, added controls for NumPy and for clocks read through `ctypes`, traces of child processes, and a number of runs that follows the measured rate. Eight more programs test these additions, one or two for each. They were written together with the code, so they are kept apart from the 52 programs. We ran them with version 1.1.0 as well. The answers we expected from both versions were committed before the measurement.
+
+**Simulated searches.** To see how often the search errs when a cause is rare, we replaced the program by random draws with known probabilities and ran the unchanged search 1000 times per setting.
+
+**Repeated measurements.** All experiments were run with versions 1.0.0 or 1.1.0 first, and again with 1.2.0. During the second round, the first run on Linux named a wrong cause for one program. We corrected the search and ran every attribution again on both platforms, see Section 5.3. The earlier results are kept in `results/before-1.2/` and `results/development-1.2/`.
+
+**Machine and settings.** One laptop, with Windows 11 and Python 3.14, and with Ubuntu under WSL 2 and Python 3.12. Versions and hardware are stored with every result. The tool ran with its default settings, which were fixed before the measurements: 10 pairs for the baseline, 8 pairs in the search, 29 pairs with all controls, and 60 pairs for the final check. Intervals are 95% Wilson intervals for shares. The attributions with version 1.2.0 took about 38,000 program runs, and all of its measurements about three hours, with both platforms partly at the same time.
 
 ## 5. Results
 
@@ -108,29 +119,33 @@ The full tables, with intervals and all exceptions, are in [RESULTS.md](../RESUL
 
 ### 5.1 RQ1: which static findings are causes?
 
-On the benchmark, the scan reports all 94 seeded lines. 68 of them are causes. Pooled over all 52 programs:
+On the benchmark, the scan reports all 94 seeded lines. 68 of them are causes. Table 2 pools all 52 programs.
+
+**Table 2.** Precision and recall for lines that cause a divergence, on the 52 programs.
 
 | Reporter | Precision, Windows | Recall, Windows | Precision, Linux | Recall, Linux |
 |---|---|---|---|---|
 | Scan, all findings | 70.1% | 100% | 70.1% | 100% |
 | Scan, high confidence only | 76.1% | 98.5% | 76.1% | 98.5% |
-| Scan + attribution | 98.5% | 97.1% | 100% | 92.6% |
+| Scan + attribution | 98.5% | 97.1% | 98.5% | 98.5% |
 
-The counts are small. With 95% intervals, precision after attribution is 92 to 100% on Windows (66 of 67 lines) and 94 to 100% on Linux (63 of 63), and recall is 90 to 99% (66 of 68) and 84 to 97% (63 of 68). These intervals treat lines as independent, which lines of one program are not.
+The counts are small. With 95% intervals, precision after attribution is 92 to 100% on both platforms (66 of 67 lines on Windows, 67 of 68 on Linux), and recall is 90 to 99% (66 of 68) and 92 to 100% (67 of 68). These intervals treat lines as independent, which lines of one program are not.
 
-The precision of the scan depends on how many decoys we put into the benchmark, so 70% says little by itself. Real systems are more telling. In Kademlia on Linux, the scan reports 23 lines. 12 of them did not run, 10 ran and were not needed, and one is the cause. In PySyncObj on Linux, 141 lines are reported. 112 did not run, 22 were not needed, 3 cannot be controlled, and 4 are causes of the changed control flow. Two of these four also explain the output. On Windows, where the control flow is explained only in part (see 5.3), 15 lines are labelled as causes. We do not read these labels as precise. In the four projects that were added later, 86 to 98% of the reported lines did not run at all, because a workload uses a small part of a library.
+Three lines are judged wrongly. In `s_clock_deadline`, on both platforms, two lines read the clock to compute and to check a deadline, and controlling either one is enough, so only one is reported. In `s_thread_pool`, also on both platforms, a harmless line that belongs to the thread category is reported, because thread scheduling can only be controlled for the whole process. `s_identity_set` depends on object addresses, which cannot be fixed on Windows. This was marked in the benchmark in advance.
 
-On Windows, attribution makes three mistakes on single lines. In `s_clock_deadline`, on both platforms, two lines read the clock to compute and to check a deadline, and controlling either one is enough, so only one is reported. In `s_thread_pool`, a harmless line that also belongs to the thread category is reported, because thread scheduling can only be controlled for the whole process. `s_identity_set` depends on object addresses, which cannot be fixed on Windows. This was marked in the benchmark in advance. On Linux, the other four missed lines start threads, see 5.3.
+The precision of the scan depends on how many decoys we put into the benchmark, so 70% says little by itself. Real systems are more telling. In Kademlia on Linux, the scan reports 26 lines. 14 of them did not run, 11 ran and were not needed, and one is the cause. In PySyncObj on Linux, compared by behaviour, 144 lines are reported. 115 did not run, 22 were not needed, 3 cannot be controlled, and 4 are causes. Compared by output, 2 are. In the four projects that were added later, 86 to 98% of the reported lines did not run at all, because a workload uses a small part of a library.
 
 ### 5.2 RQ2: does the first difference point at the right line?
 
+**Table 3.** Pairs of runs whose first difference is on a right line, among the pairs that differ.
+
 | Programs | whydiverge, Windows | Output diff, Windows | whydiverge, Linux | Output diff, Linux |
 |---|---|---|---|---|
-| One cause (28) | 789 of 789 (100%) | 136 of 654 (20.8%) | 767 of 767 (100%) | 94 of 604 (15.6%) |
-| Two causes (10) | 203 of 290 (70.0%) | 174 of 282 (61.7%) | 205 of 290 (70.7%) | 174 of 281 (61.9%) |
-| Three causes (6) | 116 of 174 (66.7%) | 116 of 174 (66.7%) | 116 of 174 (66.7%) | 117 of 174 (67.2%) |
+| One cause (28) | 782 of 783 (99.9%) | 113 of 619 (18.3%) | 752 of 752 (100%) | 83 of 577 (14.4%) |
+| Two causes (10) | 203 of 290 (70.0%) | 173 of 282 (61.3%) | 204 of 290 (70.3%) | 174 of 283 (61.5%) |
+| Three causes (6) | 116 of 174 (66.7%) | 116 of 173 (67.1%) | 116 of 174 (66.7%) | 117 of 174 (67.2%) |
 
-With a single cause, whenever two runs differ, the first difference is on a right line. For `s_thread_pool` this holds only because its marker was corrected after we had seen the output of the tool (see 6). In programs with several causes the first difference is often wrong, and with three causes a trace comparison is **no better than a plain diff of the output**. All wrong answers come from the same five programs on both platforms: `d_clock_hash`, `d_identity_hash`, `d_rng_hash`, `t_identity_entropy_dir` and `t_threads_clock_hash`. In each of them, the first different value belongs to a decoy that runs before the first cause, such as a timer or an unused random number. Trace comparison cannot tell it from a cause, which is what the interventions are for.
+With a single cause, the first difference was on a right line in all but one of the pairs that differ. The exception is one pair of `s_thread_pool` on Windows, two lines away. For this program the result also depends on a marker that was corrected after we had seen the output of the tool (see Section 6). In programs with several causes the first difference is often wrong, and with three causes a trace comparison is **no better than a plain diff of the output**. All other wrong answers come from the same five programs on both platforms: `d_clock_hash`, `d_identity_hash`, `d_rng_hash`, `t_identity_entropy_dir` and `t_threads_clock_hash`. In each of them, the first different value belongs to a decoy that runs before the first cause, such as a timer or an unused random number. Trace comparison cannot tell it from a cause, which is what the interventions are for.
 
 In these small programs, the output diff is rarely far off: on average it is less than two lines away from a right line. In larger programs the distance between a cause and the output can be expected to grow, but we did not measure this.
 
@@ -138,43 +153,80 @@ On the 8 programs that contain only decoys, no pair differed in behaviour (232 p
 
 ### 5.3 RQ3: how small is the control set, and what remains?
 
+**Table 4.** Programs whose reported control set is exactly the seeded one.
+
 | Programs | Exact set, Windows | Exact set, Linux |
 |---|---|---|
-| One cause (28) | 27 | 26 |
+| One cause (28) | 27 | 28 |
 | Two causes (10) | 10 | 10 |
-| Three causes (6) | 6 | 4 |
+| Three causes (6) | 6 | 6 |
 | Decoys only (8) | 8 | 8 |
 
-No control was ever reported that is not a seeded cause. All errors are missing controls. On Windows it is `s_identity_set`, described above.
+The only miss is `s_identity_set` on Windows, described above. No control was reported that is not a seeded cause.
 
-**On Linux, thread scheduling was missed in four programs, because the race hardly ever happened there.** In `s_thread_append`, the runs without controls agreed in all 10 baseline pairs and in all 29 further pairs. A few minutes earlier, during the experiment for RQ2, 14 of 29 pairs of the same program had differed. That experiment records values as well, which slows the program down, and the load of the machine was different. We cannot separate the two effects here (see also 5.5). In `t_threads_clock_hash` and `t_threads_rng_entropy`, the other two causes were found, and the race was too rare to be noticed next to them. In `s_thread_pool`, the runs agreed until the 55th, which is below the rate that 29 pairs can detect reliably. For this program the report was also misleading: it said "unexplained" and that no control changes the result, although the runs with all controls agreed. We changed the tool, which now says that such a divergence is too rare to attribute, and did not repeat the experiment. For the other three programs the report is correct as far as it goes, since it states a limit of 9.8%. Still, a user who reads "no divergence" for a program with a race may draw the wrong conclusion. The result of an attribution is valid for the conditions under which it was run.
+**These numbers are from the last of three measurements, and the earlier ones were worse.** Version 1.0.0 missed thread scheduling in four programs on Linux, because the race hardly ever happened there. In `s_thread_append`, for example, none of the first 39 pairs differed, while 14 of 29 pairs had differed a few minutes earlier in the experiment for RQ2. Version 1.2 uses more runs when a difference is rare. Its first run on Linux found all four races, but for `t_threads_clock_hash` it named a **wrong cause**, `identity` instead of `threads`, and called the result explained. The race showed in about one of 60 runs, and the search had tested a set without `threads` that passed 120 runs by luck. We added the check in step 5 of Section 3.4 and repeated all attributions. Two things follow. The search was adjusted on this benchmark, so the table says little about other programs. And races on this machine happened more often during the last measurement than during the first, so not all of the gain comes from the tool.
 
-**Real systems.** Without controls, the output of nearly every pair of runs differs:
+**Rare causes.** Table 5 shows how often the search errs in simulation, where the truth is known and a search can be repeated 1000 times. Two causes show in most runs, a third one with the given probability.
+
+**Table 5.** Answers of 1000 simulated searches per row, in percent.
+
+| Rare cause shows in | Exact | Incomplete, says so | Incomplete | No answer | Wrong cause | Mean runs |
+|---|---|---|---|---|---|---|
+| 50% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 245 |
+| 10% | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 417 |
+| 5% | 99.6% | 0.4% | 0.0% | 0.0% | 0.0% | 757 |
+| 3% | 93.5% | 4.3% | 2.1% | 0.0% | 0.1% | 1075 |
+| 2% | 67.6% | 21.8% | 10.3% | 0.0% | 0.3% | 1243 |
+| 1% | 17.5% | 37.0% | 44.8% | 0.0% | 0.7% | 1066 |
+| 0.5% | 1.7% | 16.2% | 80.6% | 0.0% | 1.5% | 634 |
+
+A cause that shows in 5% of the runs or more is found in at least 99% of the searches. Below 3% this drops quickly. At 1%, 45% of the searches return an incomplete set without a warning beyond the rate that the runs rule out, and 0.7% name a wrong cause. The simulation assumes that every run is independent and that a control does not change how often another cause shows. Real programs violate both, see Huey below.
+
+**New sources.** Table 6 shows the eight programs for the additions of version 1.2.
+
+**Table 6.** Answers of two versions of the tool on the programs for the new sources.
+
+| Program | Right answer | Windows, 1.1.0 | Windows, 1.2.0 | Linux, 1.1.0 | Linux, 1.2.0 |
+|---|---|---|---|---|---|
+| `s_numpy_global` | rng | wrong | right | wrong | right |
+| `d_numpy_generator` | clock, rng | wrong | right | wrong | right |
+| `s_ctypes_clock` | clock | wrong | right | wrong | right |
+| `s_child_random` | rng | wrong | right | wrong | right |
+| `s_child_pool` | entropy | right | right | wrong | right |
+| `s_child_order` | no control | right | right | right | right |
+| `s_rare_branch` | rng | right | right | right | right |
+| `d_rare_branch` | entropy, rng | right | right | right | right |
+
+Version 1.2.0 is right on all eight, and the old version on four of them on Windows and three on Linux. This shows that the additions work, not how often they are needed. We had expected the old version to miss `rng` in `d_rare_branch`, but it found both causes on both platforms. We had also expected it to be right on `s_child_pool`, which it was on Windows only. For `s_child_order`, "right" means that no control is blamed: which of two child processes prints first is not controlled. On Linux, the tool reports this place as unexplained. On Windows, the order never changed in the 140 runs of the last measurement, so it reports no divergence.
+
+**Real systems.** Without controls, the output of nearly every pair of runs differs. With all controls, no output differed.
+
+**Table 7.** Pairs of runs that differ, without the tool and with all controls on.
 
 | System | Platform | Untraced, output differs | All controls, output differs | All controls, behaviour differs |
 |---|---|---|---|---|
-| PySyncObj | Linux | 28 of 29 | 0 of 29 | 0 of 29 |
-| PySyncObj | Windows | 27 of 29 | 0 of 29 | 17 of 29 |
+| PySyncObj | Linux | 27 of 29 | 0 of 29 | 0 of 29 |
+| PySyncObj | Windows | 26 of 29 | 0 of 29 | 14 of 29 |
 | Kademlia | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
 | Kademlia | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
 | DEAP | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
 | DEAP | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
 | NetworkX | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
 | NetworkX | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
-| Dramatiq | Linux | 25 of 29 | 0 of 29 | 0 of 29 |
-| Dramatiq | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
+| Dramatiq | Linux | 28 of 29 | 0 of 29 | 0 of 29 |
+| Dramatiq | Windows | 27 of 29 | 0 of 29 | 0 of 29 |
 | Huey | Linux | 29 of 29 | 0 of 29 | 0 of 29 |
 | Huey | Windows | 29 of 29 | 0 of 29 | 0 of 29 |
 
-The rows for NetworkX were measured with a corrected version of the tool. Version 1.0.0 failed on it, see below.
-
 *PySyncObj, output.* On both platforms, two controls are needed: `rng` and `threads`. Of the two lines that draw random numbers, only `syncobj.py:1111` matters. It draws the election timeout of Raft, which decides who becomes leader. The program prints the leader.
 
-*PySyncObj, control flow.* On Linux, four controls are needed (`clock`, `rng`, `hashseed`, `threads`), and nothing remains: 57 runs with all controls took the same path as the first one. One of the five lines that read the clock is needed. On Windows, the control flow is explained only in part. `hashseed` and `threads` are needed, but 17 of 29 pairs still differ with all controls on. The tool names two places. One is the module `monotonic.py`, which reads the clock through `ctypes`. When we replace this module by `time.monotonic`, this place disappears. Fewer pairs then differ, 10 instead of 17 of 29, but the 95% intervals overlap (20 to 53% and 41 to 74%), so the size of the effect is uncertain. The other place stays. It is `node.py:51`, which reads the identifier of a node. After this line the runs part in the loop in `transport.py` that looks up which node a connection belongs to. Reading the code suggests why: on Windows, PySyncObj polls sockets with `select` and iterates over a `set` of socket handles. These numbers come from the kernel, so the order in which connections are handled can change from run to run. We did not test this explanation by experiment.
+*PySyncObj, control flow.* On both platforms, the same four controls are needed: `clock`, `rng`, `hashseed` and `threads`. On Linux, nothing remains: 57 runs with all controls took the same path as the first one. On Windows, 14 of 29 pairs still differ with all controls on. Version 1.0.0 had named two places. One was the module `monotonic.py`, which reads the clock through `ctypes`. Version 1.2 controls this read, names its line as a cause, and the place is no longer part of the residual. The number of pairs that differ hardly changed, from 17 to 14 of 29, with 95% intervals of 41 to 74% and 31 to 66%. The other place stays. It is `node.py:51`, which reads the identifier of a node. After this line the runs part in the loop in `transport.py` that looks up which node a connection belongs to. Reading the code suggests why: on Windows, PySyncObj polls sockets with `select` and iterates over a `set` of socket handles. These numbers come from the kernel, so the order in which connections are handled can change from run to run. We did not test this explanation by experiment.
 
 *Kademlia.* On both platforms, one line explains everything, `network.py:41`, where each node draws its random identifier. That the network and the event loop are real does not matter for this workload.
 
-**Expected and found.** For the four projects that were added later, we had written down which causes we expected:
+**Expected and found.** For the four projects that were added later, we had written down which causes we expected before the tool was run on any of them.
+
+**Table 8.** Expected causes, and those that version 1.2.0 found.
 
 | Project | Compared by | Expected | Found, Windows | Found, Linux |
 |---|---|---|---|---|
@@ -185,15 +237,15 @@ The rows for NetworkX were measured with a corrected version of the tool. Versio
 | Dramatiq | output | `rng`, `entropy`, `threads` | `clock`, `rng`, `threads` | `clock`, `rng`, `threads` |
 | Dramatiq | behaviour | `rng`, `threads` | `clock`, `rng`, `hashseed`, `threads` | `clock`, `rng`, `hashseed`, `threads` |
 | Huey | output | `entropy`, `threads` | `entropy`, `threads` | `entropy` |
-| Huey | behaviour | `clock`, `threads` | `entropy`, `threads` | `entropy` |
+| Huey | behaviour | `clock`, `threads` | `entropy`, `threads` | `entropy`, `threads` |
 
 The expectation was right in 9 of 16 cases. It is not a ground truth, so we looked at each difference.
 
-*NetworkX: the tool was wrong first.* Version 1.0.0 could not explain it. All 29 pairs still differed with all controls on, and the report said that no random numbers were read. NetworkX draws from `random._inst`, the hidden generator behind the functions of `random`, and the tool only watched those functions. We corrected the tool, which became version 1.1.0, and measured NetworkX again. The other projects were measured before the correction. The first results are kept in `results/`. After the correction, the tool finds that fixed random numbers are not enough: `maximal_independent_set` draws from a list that it makes from a set of nodes, and the order of a set of strings changes with the hash seed. We checked this without the tool. With `seed=1`, the function returned 58 different sets in 58 runs, on both platforms. With `PYTHONHASHSEED=0` as well, all 58 were equal.
+*NetworkX: the tool was wrong first.* Version 1.0.0 could not explain it. All 29 pairs still differed with all controls on, and the report said that no random numbers were read. NetworkX draws from `random._inst`, the hidden generator behind the functions of `random`, and the tool only watched those functions. We corrected the tool, which became version 1.1.0. The first results are kept in `results/`. After the correction, the tool finds that fixed random numbers are not enough: `maximal_independent_set` draws from a list that it makes from a set of nodes, and the order of a set of strings changes with the hash seed. We checked this without the tool. With `seed=1`, the function returned 58 different sets in 58 runs, on both platforms. With `PYTHONHASHSEED=0` as well, all 58 were equal.
 
-*Dramatiq: the expectation was wrong.* The error log shows the name and the arguments of a job and not its random id, so `entropy` does not matter. A retry is due at a time that is computed from the clock (`common.py:77`), which we had overlooked. The control flow also depends on the hash seed, because the names of the queues are kept in a set. The tool is less reliable about single lines here. On Linux it names `common.py:77` for the output. On Windows it names two other clock reads in `stub.py`, which only compute timeouts. We cannot explain why controlling these two was enough in 58 runs.
+*Dramatiq: the expectation was wrong.* The error log shows the name and the arguments of a job and not its random id, so `entropy` does not matter. A retry is due at a time that is computed from the clock (`common.py:77`), which we had overlooked. The tool names this line on both platforms. Version 1.0.0 had named two other lines on Windows, which only compute timeouts. The control flow also depends on the hash seed, because the names of the queues are kept in a set.
 
-*Huey: the tool missed a cause on Linux.* The expectation overlooked that a comparison by behaviour includes the output, where the error log shows random task ids. For the threads the expectation was right. In 58 runs without the tool, the tasks finished in 9 different orders on Windows. On Linux there were 3, but 56 of the 58 runs had the same one. This race is too rare for the default settings, as in the four benchmark programs above.
+*Huey: a rare race.* The expectation overlooked that a comparison by behaviour includes the output, where the error log shows random task ids. For the threads the expectation was right. In 58 runs without the tool, the tasks finished in 11 different orders on Windows. On Linux there were 2, and 55 of the 58 runs had the same one. Version 1.0.0 missed this race on Linux. Version 1.2.0 finds it when it compares the behaviour, after 1923 runs, and still misses it when it compares only the output. That report is correct in what it states, since 120 runs agreed, but it does not mention `threads`. The race also showed a second flaw of the search. At first, 1.2.0 found the right set and then dropped `threads` again, because the runs also agreed when everything else was controlled. Together, the other controls seem to change the timing enough to hide the race. We corrected the check in step 5 so that it tests the set again before it drops a control. Replaying all saved searches showed that no other result depends on this change.
 
 *DEAP.* All seven lines that draw random numbers are needed. The static scan had missed one of them, `init.py:23`, which calls the generator through a function that the user registers.
 
@@ -201,65 +253,78 @@ The expectation was right in 9 of 16 cases. It is not a ground truth, so we look
 
 ### 5.4 RQ4: what does it cost?
 
-An attribution of a benchmark program with causes takes a median of 176 program runs (154 to 321 on Windows, 78 to 362 on Linux). The real systems took 192 to 1132 runs. Runs can be made in parallel if the program does not use fixed ports or files.
+An attribution of a benchmark program with causes takes a median of 238 program runs on Windows (216 to 395) and 239 on Linux (222 to 566). About half of them are the final check. The real systems took 254 to 1923 runs. Runs can be made in parallel if the program does not use fixed ports or files.
 
-Slowdown on Windows, median of 7 runs:
-
-| Workload | Untraced | Controls only | Control flow | Control flow and values |
-|---|---|---|---|---|
-| startup | 82 ms | 1.33x | 1.4x | 1.8x |
-| calls | 18 ms | 0.91x | 55.5x | 311.9x |
-| lines | 18 ms | 1.02x | 77.5x | 574.9x |
-| library | 184 ms | 0.94x | 1.0x | 0.9x |
-
-Slowdown on Linux:
+**Table 9.** Slowdown on Windows, as a multiple of the untraced time, median of 7 runs.
 
 | Workload | Untraced | Controls only | Control flow | Control flow and values |
 |---|---|---|---|---|
-| startup | 39 ms | 2.18x | 1.8x | 2.4x |
-| calls | 13 ms | 1.09x | 83.5x | 406.4x |
-| lines | 28 ms | 1.20x | 46.7x | 428.8x |
-| library | 571 ms | 2.48x | 2.8x | 3.0x |
+| startup | 58 ms | 1.55x | 1.6x | 2.0x |
+| calls | 10 ms | 1.22x | 39.2x | 373.8x |
+| lines | 14 ms | 1.00x | 17.4x | 477.3x |
+| library | 130 ms | 1.01x | 1.1x | 1.2x |
 
-`calls` and `lines` are the worst case: tight loops and recursion where all code is in scope. A program that spends its time in such code is slowed down by a factor of about 50 to 80, and by several hundred if values are recorded. Attribution uses the cheaper mode without values and records values only for the final evidence. `library` spends its time in the standard library, which is not traced.
+**Table 10.** Slowdown on Linux.
 
-The factor of 2.5 for `library` on Linux exists even without tracing. The `json` module of Python 3.12 calls `id()` for every container when it writes indented text, and the runtime logs each of these calls. We checked this by hand with `check_circular=False`, which avoids the calls: the slowdown was gone. On Windows, with Python 3.14, it does not occur. Each read of a source has a price, which matters for programs that read one very often.
+| Workload | Untraced | Controls only | Control flow | Control flow and values |
+|---|---|---|---|---|
+| startup | 24 ms | 2.36x | 2.9x | 3.0x |
+| calls | 9 ms | 0.96x | 35.0x | 349.3x |
+| lines | 15 ms | 1.00x | 16.1x | 477.2x |
+| library | 318 ms | 2.41x | 2.8x | 2.8x |
 
-Starting a run takes 27 to 68 ms longer.
+`calls` and `lines` are the worst case: tight loops and recursion where all code is in scope. A program that spends its time in such code is slowed down by a factor of 16 to 39, and by 350 to 480 if values are recorded. Attribution uses the cheaper mode without values and records values only for the final evidence. `library` spends its time in the standard library, which is not traced.
+
+Version 1.2 was meant to be faster, so we measured version 1.1.0 right after it, on the same machine.
+
+**Table 11.** Slowdown when only the control flow is recorded, with two versions of the tool.
+
+| Workload | Windows, 1.1.0 | Windows, 1.2.0 | Linux, 1.1.0 | Linux, 1.2.0 |
+|---|---|---|---|---|
+| startup | 1.6x | 1.6x | 2.2x | 2.9x |
+| calls | 56.5x | 39.2x | 68.0x | 35.0x |
+| lines | 55.1x | 17.4x | 54.9x | 16.1x |
+| library | 1.1x | 1.1x | 3.0x | 2.8x |
+
+Loops are about three times faster to trace than before, and calls 1.4 to 1.9 times. Recording values did not get faster, and for `calls` it became slower (259.4x to 373.8x on Windows). Starting a program on Linux also takes longer than with the old version.
+
+The factor of 2.4 for `library` on Linux exists even without tracing. The `json` module of Python 3.12 calls `id()` for every container when it writes indented text, and the runtime logs each of these calls. We checked this by hand with `check_circular=False`, which avoids the calls: the slowdown was gone. On Windows, with Python 3.14, it does not occur. Each read of a source has a price, which matters for programs that read one very often.
 
 ### 5.5 Does tracing change what is measured?
 
-Share of 60 pairs whose *output* differs, on Windows:
+**Table 12.** Share of 60 pairs whose *output* differs, on Windows.
 
 | Program | Untraced | Controls only | Control flow | Control flow and values |
 |---|---|---|---|---|
-| `s_clock_direct` | 68% | 92% | 88% | 92% |
-| `s_hash_loop` | 93% | 95% | 93% | 97% |
-| `s_identity_branch` | 63% | 60% | 68% | 73% |
-| `s_rng_module` | 92% | 88% | 97% | 95% |
-| `s_thread_append` | 95% | 100% | 88% | 90% |
-| `s_thread_lost_update` | 85% | 80% | 88% | 80% |
-| `s_thread_pool` | 92% | 87% | 85% | 83% |
-| `s_thread_queue` | 93% | 100% | 93% | 82% |
+| `s_clock_direct` | 83% | 92% | 83% | 85% |
+| `s_hash_loop` | 95% | 95% | 98% | 95% |
+| `s_identity_branch` | 57% | 65% | 75% | 65% |
+| `s_rng_module` | 88% | 88% | 87% | 87% |
+| `s_thread_append` | 97% | 97% | 95% | 80% |
+| `s_thread_lost_update` | 28% | 17% | 48% | 52% |
+| `s_thread_pool` | 80% | 85% | 83% | 73% |
+| `s_thread_queue` | 82% | 90% | 82% | 80% |
 
 On Linux:
 
+**Table 13.** The same on Linux.
+
 | Program | Untraced | Controls only | Control flow | Control flow and values |
 |---|---|---|---|---|
-| `s_clock_direct` | 93% | 80% | 90% | 85% |
-| `s_hash_loop` | 97% | 93% | 95% | 95% |
-| `s_identity_branch` | 65% | 62% | 73% | 78% |
-| `s_rng_module` | 93% | 95% | 90% | 92% |
-| `s_thread_append` | 18% | 22% | 37% | 55% |
-| `s_thread_lost_update` | 88% | 85% | 88% | 87% |
-| `s_thread_pool` | 58% | 50% | 57% | 45% |
-| `s_thread_queue` | 80% | 83% | 70% | 42% |
+| `s_clock_direct` | 87% | 80% | 85% | 88% |
+| `s_hash_loop` | 93% | 90% | 93% | 93% |
+| `s_identity_branch` | 72% | 67% | 78% | 70% |
+| `s_rng_module` | 98% | 93% | 92% | 85% |
+| `s_thread_append` | 40% | 28% | 42% | 27% |
+| `s_thread_lost_update` | 48% | 40% | 68% | 63% |
+| `s_thread_pool` | 7% | 17% | 15% | 17% |
+| `s_thread_queue` | 45% | 45% | 7% | 5% |
 
-Yes, for races, and in both directions. On Linux, recording values raised the rate of `s_thread_append` from 18% to 55% and lowered that of `s_thread_queue` from 80% to 42%. In both cases the 95% intervals do not overlap. With control flow only, which is the mode used in the search, the intervals overlap for all four thread programs. This does not show that there is no effect: `s_thread_append` went from 18% to 37%.
+Yes, for races. The clearest case is `s_thread_queue` on Linux. Its output differed in 45% of the untraced pairs, and in 7% with control flow recorded, which is the mode of the search. The 95% intervals are 33 to 58% and 3 to 16%. The search therefore needed 566 runs for this program, the most of all 52. On Windows, recording values lowered the rate of `s_thread_append` from 97% to 80%, again with intervals that do not overlap. In the other direction, the rate of `s_thread_lost_update` rose on both platforms when the control flow was recorded, but there the intervals overlap. With 24 comparisons with untraced runs on each platform, a few large differences are also expected by chance.
 
-Programs without threads change less. The largest difference is `s_clock_direct` on Windows, 68% untraced and 88 to 92% with the runtime loaded. The program computes the time modulo 7, so its rate should not depend on the timing at all, and on Linux the untraced rate was 93%. We have no explanation. With 24 comparisons with untraced runs on each platform, a few large differences are also expected by chance.
+The rates also differ between days. In the measurement with version 1.0.0, the untraced rate of `s_thread_pool` on Linux was 58%, now it is 7%. For `s_thread_lost_update` on Windows it was 85%, now it is 28%. The programs and the machine are the same, so the load of the machine or its power settings may play a role. We did not look into this.
 
-A race can therefore look more or less frequent under the tool than in reality. The rate that a report rules out is therefore a rate *under tracing*. For the real systems we also compare the output of untraced runs.
+A race can therefore look more or less frequent under the tool than in reality. The rate that a report rules out is a rate *under tracing, at that time*. For the real systems we also compare the output of untraced runs.
 
 ## 6. Threats to validity
 
@@ -269,45 +334,64 @@ A race can therefore look more or less frequent under the tool than in reality. 
 
 **The programs are small.** Each has at most three causes and a few lines between cause and effect. In a large program, the search needs more steps and each run takes longer.
 
-**Tracing changes timing.** It can change how often a race shows up. Section 5.5 measures this for eight programs. For rates that tracing lowers, the tool may miss a cause.
+**Tracing changes timing.** It can change how often a race shows up. Section 5.5 measures this for eight programs, and in one of them the race became six times rarer. For rates that tracing lowers, the tool may miss a cause.
 
-**Rare causes.** The default settings can miss a cause that makes fewer than about one pair in ten differ. The report states this limit.
+**Rare causes.** The default settings can miss a cause that makes fewer than about one run in twenty differ, and in rare cases they name a wrong one (Table 5). The report states the rate that was ruled out.
+
+**The tool was changed during the evaluation.** Wrong answers for one benchmark program and for two real projects led to changes of the search or of the controls, after which the affected measurements were repeated. We list each of these changes, but the final numbers are those of a tool that was tuned on the same programs.
 
 **Independence of runs.** The statistics assume independent runs. Load, temperature and file system caches make neighbouring runs similar. We do not correct for this.
 
 **The control of threads is an intervention on the program.** Serialised threads take one particular schedule, which may be rare in reality. The conclusion "the runs agree if threads are serialised" is valid, "this schedule is what normally happens" is not.
 
-**Uncovered sources.** Clock reads in C code, kernel-chosen handles and ports, and the network are not controlled. The tool lists the ones it can recognise.
+**Uncovered sources.** Clock reads inside C extensions, kernel-chosen handles and ports, the order of processes, and the network are not controlled. The tool lists the ones it can recognise.
 
-**One machine.** All results come from one computer. Rates of races depend strongly on the hardware and its load. Other programs were running on the machine during parts of the experiments.
+**One machine.** All results come from one computer. Rates of races depend strongly on the hardware and its load. Other programs were running on the machine during parts of the experiments, and most measurements on Windows and Linux ran at the same time. In one case this spoiled a result: both platforms used the same network ports for PySyncObj. We noticed because runs without any control began to hang, discarded both measurements and repeated them one after the other.
 
 ## 7. Conclusion
 
-Fixing sources and running again answers a question that neither a static scan nor a trace comparison can answer, which is whether a source matters. The price is many program runs, and an answer that is statistical. The method is limited by what can be controlled from within Python. On a real system, the most useful output may well be the residual, because it names what is still uncontrolled.
+Fixing sources and running again answers a question that neither a static scan nor a trace comparison can answer, which is whether a source matters. For our four questions:
+
+- **RQ1:** Most reported lines are not causes. In the real projects, most did not even run. Testing them by experiment removes nearly all harmless ones.
+- **RQ2:** With one cause, the first difference in a trace is a reliable pointer. With three, it is no better than a diff of the output.
+- **RQ3:** One to four controls were enough for every benchmark program and project, apart from object addresses on Windows and the order of connections in PySyncObj on Windows.
+- **RQ4:** The price is hundreds of program runs and a slowdown that matters for tight loops.
+
+The answers are statistical. A cause that shows in fewer than about one run in twenty can be missed, and two versions of our own search gave a wrong answer when a race was rare. On a real system, the most useful output may well be the residual, because it names what is still uncontrolled.
+
+## Broader impact
+
+The tool runs a program many times and changes what it sees of the clock, of random numbers and of entropy. Two misuses are possible. A program that sends mail, moves money or deletes data would do so in every run, and the documentation warns about this. With the `entropy` control on, keys and tokens are predictable, so a controlled run must never create real secrets. Recordings can contain values from the program, they stay on the machine, and they should be checked before they are shared.
 
 ## Use of AI
 
-The software, the experiments and this paper were made with the help of an AI coding assistant (Claude Code). The author is responsible for the content.
+An AI coding assistant (Claude Code) wrote most of the software, ran the experiments and drafted this paper under the direction of the author. The author is responsible for the content.
+
+## Code and data
+
+Code, benchmark programs, workloads and all results: <https://github.com/tanisheesh/whydiverge>, archived at <https://doi.org/10.5281/zenodo.25622638>. The code is under GPL-3.0, this text under CC BY 4.0. The six projects are fetched at fixed commits under their own open-source licences and are not redistributed.
+
+`python -m benchmark.reproduce --systems` repeats every measurement. `python -m benchmark.reproduce --summary-only` builds the tables from the files in `results/`. A test in the repository compares the tables of this paper with them. Because the subject is random behaviour, a new measurement gives similar and not identical numbers.
 
 ## References
 
-1. Reproducible Builds project. *reprotest* 0.7.33, option `--auto-build`. <https://salsa.debian.org/reproducible-builds/reprotest>
-2. Fariha, Nath, Meliou. *Causality-Guided Adaptive Interventional Debugging.* SIGMOD 2020. <https://arxiv.org/abs/2003.09539>
-3. Choi, Zeller. *Isolating Failure-Inducing Thread Schedules.* ISSTA 2002. <https://doi.org/10.1145/566172.566211>
-4. Ziftci, Cavalcanti. *De-Flake Your Tests: Automatically Locating Root Causes of Flaky Tests in Code at Google.* ICSME 2020. <https://doi.org/10.1109/ICSME46990.2020.00083>
-5. Lam, Godefroid, Nath, Santhiar, Thummalapenta. *Root Causing Flaky Tests in a Large-Scale Industrial Setting.* ISSTA 2019. <https://doi.org/10.1145/3293882.3330570>
-6. Gruber, Fraser. *Debugging Flaky Tests using Spectrum-based Fault Localization.* 2023. <https://arxiv.org/abs/2305.04735>
-7. *NonDex.* <https://github.com/TestingResearchIllinois/NonDex>
-8. *simloom* 0.5.0. <https://github.com/mandipadk/simloom>
-9. *simloop* 0.2.2. <https://github.com/dhruvl/simloop>
-10. Zeller, Hildebrandt. *Simplifying and Isolating Failure-Inducing Input.* IEEE Transactions on Software Engineering, 2002. <https://doi.org/10.1109/32.988498>
-11. *PySyncObj.* <https://github.com/bakwc/PySyncObj>
-12. *Kademlia.* <https://github.com/bmuller/kademlia>
-13. Lourenço, Freire, Shasha. *BugDoc: Algorithms to Debug Computational Processes.* SIGMOD 2020. <https://doi.org/10.1145/3318464.3389763>
-14. *DEAP.* <https://github.com/DEAP/deap>
-15. *NetworkX.* <https://github.com/networkx/networkx>
-16. *Dramatiq.* <https://github.com/Bogdanp/dramatiq>
-17. *Huey.* <https://github.com/coleifer/huey>
+1. Reproducible Builds project. *reprotest*, version 0.7.33, option `--auto-build`. Software. <https://salsa.debian.org/reproducible-builds/reprotest>
+2. A. Fariha, S. Nath, A. Meliou. *Causality-Guided Adaptive Interventional Debugging.* SIGMOD, 2020. <https://arxiv.org/abs/2003.09539>
+3. J.-D. Choi, A. Zeller. *Isolating Failure-Inducing Thread Schedules.* ISSTA, 2002. <https://doi.org/10.1145/566172.566211>
+4. C. Ziftci, D. Cavalcanti. *De-Flake Your Tests: Automatically Locating Root Causes of Flaky Tests in Code At Google.* ICSME, 2020. <https://doi.org/10.1109/ICSME46990.2020.00083>
+5. W. Lam, P. Godefroid, S. Nath, A. Santhiar, S. Thummalapenta. *Root Causing Flaky Tests in a Large-Scale Industrial Setting.* ISSTA, 2019. <https://doi.org/10.1145/3293882.3330570>
+6. M. Gruber, G. Fraser. *Debugging Flaky Tests using Spectrum-based Fault Localization.* arXiv, 2023. <https://arxiv.org/abs/2305.04735>
+7. A. Gyori, B. Lambeth, A. Shi, O. Legunsen, D. Marinov. *NonDex: A Tool for Detecting and Debugging Wrong Assumptions on Java API Specifications.* FSE, 2016. <https://doi.org/10.1145/2950290.2983932>. We read the README of the tool and not the paper.
+8. M. Adhikari. *simloom*, version 0.5.0. Software, 2026. <https://github.com/mandipadk/simloom>
+9. D. K. Singh. *simloop*, version 0.2.2. Software, 2026. <https://github.com/dhruvl/simloop>
+10. A. Zeller, R. Hildebrandt. *Simplifying and Isolating Failure-Inducing Input.* IEEE Transactions on Software Engineering 28, 2002. <https://doi.org/10.1109/32.988498>
+11. F. Ozinov and contributors. *PySyncObj*, version 0.3.17. Software, 2026. <https://github.com/bakwc/PySyncObj>
+12. B. Muller and contributors. *Kademlia*, version 2.2.3. Software, 2025. <https://github.com/bmuller/kademlia>
+13. R. Lourenço, J. Freire, D. Shasha. *BugDoc: Algorithms to Debug Computational Processes.* SIGMOD, 2020. <https://doi.org/10.1145/3318464.3389763>
+14. F.-A. Fortin, F.-M. De Rainville, M.-A. Gardner, M. Parizeau, C. Gagné. *DEAP: Evolutionary Algorithms Made Easy.* Journal of Machine Learning Research 13, 2012. We used version 1.4.1. <https://github.com/DEAP/deap>
+15. A. A. Hagberg, D. A. Schult, P. J. Swart. *Exploring Network Structure, Dynamics, and Function using NetworkX.* Python in Science Conference, 2008. We used version 3.7. <https://doi.org/10.25080/TCWV9851>
+16. B. Popa and contributors. *Dramatiq*, version 2.2.1. Software, 2026. <https://github.com/Bogdanp/dramatiq>
+17. C. Leifer and contributors. *Huey*, version 3.5.5. Software, 2026. <https://github.com/coleifer/huey>
 
 ---
 

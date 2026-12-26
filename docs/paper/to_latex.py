@@ -12,7 +12,13 @@ import pypandoc  # type: ignore[import-not-found]  # only needed to convert the 
 HERE = Path(__file__).parent
 BLOB = "https://github.com/tanisheesh/whydiverge/blob/main/docs/"
 CELL = r">{\raggedright\arraybackslash}p{%s\linewidth}"
-COLUMNS = {2: "l" + CELL % 0.8, 3: "lll", 5: CELL % 0.23 + CELL % 0.16 * 4}
+COLUMNS = {
+    2: "l" + CELL % 0.8,
+    3: "lll",
+    4: CELL % 0.22 * 4,
+    5: CELL % 0.23 + CELL % 0.16 * 4,
+    6: CELL % 0.2 + CELL % 0.13 * 5,
+}
 PREAMBLE = r"""\documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -33,6 +39,10 @@ AUTHOR = (
     "\\author{Tanish Poddar\\\\ \\small Independent researcher\\\\ "
     "\\small \\href{mailto:hi@tanisheesh.in}{hi@tanisheesh.in}, "
     "ORCID \\href{https://orcid.org/0009-0008-3809-4192}{0009-0008-3809-4192}}"
+)
+NOTE = (
+    "\\noindent Preprint. Code and data: \\url{https://github.com/tanisheesh/whydiverge}, "
+    "archived at \\url{https://doi.org/10.5281/zenodo.25622638}.\n"
 )
 
 
@@ -66,11 +76,10 @@ def build(source: str) -> str:
     """The whole LaTeX document."""
     body = source.split("\n---\n\n<div", 1)[0]
     body = re.sub(r"\]\(\.\./([^)]+)\)", rf"]({BLOB}\1)", body)
-    head, rest = body.split("## Abstract\n", 1)
+    head, rest = body.split("**Abstract.**", 1)
     abstract, rest = rest.split("\n---\n", 1)
     text, references = rest.split("## References\n", 1)
     title = head.splitlines()[0].removeprefix("# ")
-    note = next(line for line in head.splitlines() if line.startswith("**Not peer"))
 
     text = re.sub(r"(?<=[\w)`]) \[(\d+)\](?!\()", r"`~\\cite{r\1}`{=latex}", text)
     text = re.sub(r"(?<=of )\[(\d+)\](?!\()", r"`\\cite{r\1}`{=latex}", text)
@@ -84,7 +93,7 @@ def build(source: str) -> str:
             "\\date{December 2026}",
             "\\begin{document}\n\\maketitle",
             f"\\begin{{abstract}}\n{convert(abstract)}\\end{{abstract}}\n",
-            f"\\noindent {convert(note)}",
+            NOTE,
             convert(text),
             f"\\begin{{thebibliography}}{{99}}\n{entries}\n\\end{{thebibliography}}",
             "\\end{document}\n",
