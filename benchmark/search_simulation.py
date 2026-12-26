@@ -67,7 +67,7 @@ class SimulatedLab:
 def search_once(causes: dict[str, float], seed: str) -> tuple[str, int]:
     """One search. Returns how good the answer is, and the number of runs."""
     lab = SimulatedLab(causes, random.Random(seed))
-    search = Search(cast("Lab", lab), Settings(), frozenset(), lambda _: None)
+    search = Search(cast(Lab, lab), Settings(), frozenset(), lambda _: None)
     found = search.minimise(controls.NAMES)
     if found is None:
         return "no answer", lab.runs

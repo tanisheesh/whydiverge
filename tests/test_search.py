@@ -43,7 +43,7 @@ def test_a_cause_that_is_too_rare_hardly_ever_leads_to_a_wrong_one() -> None:
 def test_a_rare_difference_that_nothing_controls_becomes_a_residual() -> None:
     for seed in range(50):
         lab = SimulatedLab({**FREQUENT, "wild": 0.04}, random.Random(seed))
-        search = Search(cast("Lab", lab), Settings(), frozenset(), lambda _: None)
+        search = Search(cast(Lab, lab), Settings(), frozenset(), lambda _: None)
         found = search.minimise(controls.NAMES)
         assert found is not None
         assert set(found.controls) == set(FREQUENT)
