@@ -1,0 +1,75 @@
+{
+ "whydiverge": "1.2.0",
+ "python": "3.14.11",
+ "rows": [
+  {
+   "rate": 0.5,
+   "searches": 1000,
+   "answers": {
+    "exact": 1000
+   },
+   "mean_runs": 245
+  },
+  {
+   "rate": 0.1,
+   "searches": 1000,
+   "answers": {
+    "exact": 1000
+   },
+   "mean_runs": 417
+  },
+  {
+   "rate": 0.05,
+   "searches": 1000,
+   "answers": {
+    "exact": 993,
+    "incomplete, says so": 7
+   },
+   "mean_runs": 759
+  },
+  {
+   "rate": 0.03,
+   "searches": 1000,
+   "answers": {
+    "exact": 925,
+    "incomplete": 21,
+    "incomplete, says so": 53,
+    "wrong cause": 1
+   },
+   "mean_runs": 1081
+  },
+  {
+   "rate": 0.02,
+   "searches": 1000,
+   "answers": {
+    "exact": 640,
+    "incomplete, says so": 252,
+    "incomplete": 104,
+    "wrong cause": 4
+   },
+   "mean_runs": 1271
+  },
+  {
+   "rate": 0.01,
+   "searches": 1000,
+   "answers": {
+    "incomplete, says so": 396,
+    "incomplete": 454,
+    "exact": 140,
+    "wrong cause": 10
+   },
+   "mean_runs": 1076
+  },
+  {
+   "rate": 0.005,
+   "searches": 1000,
+   "answers": {
+    "incomplete": 815,
+    "incomplete, says so": 173,
+    "exact": 6,
+    "wrong cause": 6
+   },
+   "mean_runs": 641
+  }
+ ]
+}

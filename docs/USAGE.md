@@ -100,7 +100,7 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 |---|---|---|
 | `-o FOLDER` | `.whydiverge/attribution` | Results and the journal. Run the same command again to continue after an interruption |
 | `--pairs N` | 29 | Pairs of runs for the check of all controls, and with one control taken away |
-| `--max-pairs N` | 60 | Pairs of runs behind the final result, and the most that any step may use |
+| `--max-pairs N` | 60 | Pairs of runs behind the final result, and the most for a step of the search. Checks of a rare cause may use up to three times as many |
 | `--search-pairs N` | 8 | Pairs of runs for each step of the search |
 | `--baseline-pairs N` | 10 | Pairs of runs that measure the rate without controls |
 | `--controls LIST` | `all` | Controls to consider |

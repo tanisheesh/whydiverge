@@ -14,8 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from benchmark import experiments, overhead, reach_experiment
+from benchmark import experiments, overhead, reach_experiment, search_simulation
 from benchmark.reach_experiment import render_reach
+from benchmark.search_simulation import render_simulation
 from benchmark.summary import render, summarise
 from benchmark.systems_summary import render_systems
 from benchmark.workspace import ROOT
@@ -38,6 +39,9 @@ def rebuild_document() -> Path:
     ]
     reach = [folder for folder in sorted((ROOT / "results" / "reach").glob("*")) if folder.is_dir()]
     parts.append("\n".join(["## Reach", "", *(line for f in reach for line in render_reach(f))]))
+    simulation = search_simulation.RESULTS
+    if simulation.is_file():
+        parts.append("\n".join(render_simulation(simulation)))
     parts.append(render_systems(ROOT / "results"))
     path = ROOT / "docs" / "RESULTS.md"
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

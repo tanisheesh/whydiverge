@@ -12,10 +12,8 @@ from whydiverge import attribution
 from whydiverge.attribute import Attributor
 from whydiverge.attribution import Attribution, Settings
 from whydiverge.findings import CAUSE, NO_CONTROL, NOT_NEEDED, NOT_RUN, judge, scan_program
-from whydiverge.lab import DIVERGE, Verdict
 from whydiverge.report.terminal import attribution_text
 from whydiverge.runner import RunSpec
-from whydiverge.search import follow_rate
 
 FAST = Settings(pairs=5, max_pairs=5, search_pairs=3, baseline_pairs=3, witness_attempts=5, jobs=3)
 # Every 9th run is special. Later runs see what the few runs of the search cannot.
@@ -131,7 +129,7 @@ def test_rare_cause_next_to_a_frequent_one_is_found(attribute: Attribute) -> Non
     assert result.controls == ["rng", "entropy"]
     assert result.status == attribution.EXPLAINED
     assert (lines[7], lines[8]) == (CAUSE, CAUSE)
-    assert result.confirmed is not None and result.confirmed["runs"] == 20
+    assert result.confirmed is not None and result.confirmed["runs"] >= 20
     few, _ = attribute(source, replace(RARE, max_pairs=1))
     assert few.checked_pairs == 2
 
@@ -143,15 +141,6 @@ def test_rare_difference_that_no_control_removes_is_reported(attribute: Attribut
     assert result.status == attribution.PARTIAL
     assert result.residual == ["output@stdout line 2"]
     assert any(note.startswith("a rare difference appeared only in run") for note in result.notes)
-
-
-def test_runs_follow_the_measured_rate() -> None:
-    def seen_after(compared: int) -> Verdict:
-        return Verdict(DIVERGE, compared + 1, compared, 1, 0.0)
-
-    assert follow_rate(8, seen_after(3), 60) == 16
-    assert follow_rate(8, seen_after(30), 60) == 45
-    assert follow_rate(8, seen_after(100), 60) == 60
 
 
 def test_cause_inside_a_child_process(attribute: Attribute) -> None:

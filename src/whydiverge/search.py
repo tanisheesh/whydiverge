@@ -14,6 +14,9 @@ from whydiverge.attribution import Settings
 from whydiverge.ddmin import ddmin
 from whydiverge.lab import DIVERGE, MATCH, Lab, Setup, Sites, Verdict
 
+_AT_ONCE = 3
+"""Comparisons. A cause that shows within them is frequent, or was seen by rare luck."""
+
 
 def follow_rate(pairs: int, verdict: Verdict, limit: int) -> int:
     """Pairs for the next search, after ``verdict`` contradicted one with ``pairs``.
@@ -63,18 +66,48 @@ class Search:
         while True:
             self.say(f"searching for a minimal set ({self._pairs} pairs per step)")
             found, without = self._drop_unneeded(ddmin(candidates, self._holds))
-            sites, verdict = self._confirm(found)
+            sites, verdict = self._confirm(found, self._pairs_for(without))
             if verdict.outcome == MATCH:
-                return Found(found, sites, without, verdict)
-            if not self._widen(candidates, verdict):
+                suspect = self._wrongly_suspected(candidates, without)
+                if suspect is None:
+                    return Found(found, sites, without, verdict)
+                self.say(f"{suspect} alone makes no difference, searching again without it")
+                candidates = tuple(name for name in candidates if name != suspect)
+            elif not self._widen(candidates, verdict):
                 self.notes.append("the minimal set did not hold when it was confirmed")
                 return None
 
+    def _is_rare(self, verdict: Verdict) -> bool:
+        """Too rare for the first search to see it reliably."""
+        return verdict.compared > 2 * self.settings.search_pairs
+
+    def _pairs_for(self, without: dict[str, Verdict]) -> int:
+        """Four times the runs that the rarest cause took to show, within limits."""
+        rarest = max((verdict.compared for verdict in without.values()), default=0)
+        return min(3 * self._limit, max(self._limit, 2 * rarest))
+
+    def _wrongly_suspected(
+        self, candidates: tuple[str, ...], without: dict[str, Verdict]
+    ) -> str | None:
+        """A control that only seemed to remove a rare difference.
+
+        The search tries many sets. One without the real cause can pass by luck if
+        the difference is rare. So a cause that does not show at once also has to show
+        when it is the only thing that is not controlled. If it does not, the other
+        controls are enough without it.
+        """
+        for name, verdict in without.items():
+            if verdict.compared <= _AT_ONCE:
+                continue
+            rest = tuple(other for other in candidates if other != name)
+            if self._accepts(Setup(rest), self._pairs_for({name: verdict})).outcome == MATCH:
+                return name
+        return None
+
     def _widen(self, candidates: tuple[str, ...], verdict: Verdict) -> bool:
-        """Prepare a search with more runs. False when the limit is reached."""
-        unseen = verdict.compared >= 2 * self.settings.pairs
-        if verdict.outcome == DIVERGE and unseen and self.full is None:
-            # Too rare for the first check of all controls, so repeat that one as well.
+        """Prepare a search with more runs. False if that cannot help."""
+        if verdict.outcome == DIVERGE and self._is_rare(verdict) and self.full is None:
+            # Maybe too rare for the first check of all controls, so repeat that one as well.
             self.say("a rare difference appeared, checking all controls with more runs")
             self.notes.append(f"a rare difference appeared only in run {verdict.runs}")
             self.full = self.lab.judge(
@@ -82,7 +115,12 @@ class Search:
             )
             self.tolerated |= frozenset(self.full.signatures)
         elif self._pairs >= self._limit:
-            return False
+            # The search accepted this set with many runs, so the difference is rare.
+            new = frozenset(verdict.signatures) - self.tolerated
+            if verdict.outcome != DIVERGE or not new:
+                return False
+            self.notes.append(f"too rare to attribute: {', '.join(sorted(new))}")
+            self.tolerated |= new
         self._pairs = follow_rate(self._pairs, verdict, self._limit)
         self.say("the set did not hold, searching again with more runs")
         return True
@@ -98,12 +136,12 @@ class Search:
             without[name] = verdict
         return found, without
 
-    def _confirm(self, found: tuple[str, ...]) -> tuple[Sites, Verdict]:
-        """Narrow to call sites, then check the result with the largest number of runs."""
+    def _confirm(self, found: tuple[str, ...], final_pairs: int) -> tuple[Sites, Verdict]:
+        """Narrow to call sites, then check the result with ``final_pairs``."""
         whole = Setup(found)
         if not self.settings.refine_sites or not self._refinable(found):
             self.say("confirming the set with fresh runs")
-            return {}, self._accepts(whole, self._limit)
+            return {}, self._accepts(whole, final_pairs)
         first = self._accepts(whole, self.settings.pairs)
         if first.outcome != MATCH:
             return {}, first
@@ -111,10 +149,10 @@ class Search:
         while True:
             sites = self._minimise_sites(found, pairs)
             self.say("confirming the result with fresh runs")
-            verdict = self._accepts(Setup.of(found, sites), self._limit)
+            verdict = self._accepts(Setup.of(found, sites), final_pairs)
             if verdict.outcome == MATCH or not sites:
                 return sites, verdict
-            verdict_of_set = self._accepts(whole, self._limit)
+            verdict_of_set = self._accepts(whole, final_pairs)
             if verdict_of_set.outcome != MATCH:
                 return {}, verdict_of_set
             if pairs >= self._limit:

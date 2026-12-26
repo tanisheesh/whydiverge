@@ -76,7 +76,7 @@ Numbers here come from [RESULTS.md](RESULTS.md) unless another source is named.
 | 10 pairs | 20 | 25.9% or more | ❌ Too weak as a final answer |
 | 299 pairs | 598 | 1% or more | ❌ Too slow as a default, use `--max-pairs 299` |
 
-**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. If the confirmation fails after `k` runs, the search is repeated with about `3k` runs, because `3k` runs miss a difference that shows up once in `k` runs with a probability of about 5%. So only programs with rare divergences pay for more runs. All runs are compared with the first one. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
+**Decision & Reason:** The search uses 8 pairs per step and every result is confirmed with fresh runs at full strength. If the confirmation fails after `k` runs, the search is repeated with about `3k` runs, because `3k` runs miss a difference that shows up once in `k` runs with a probability of about 5%. So only programs with rare divergences pay for more runs. A cause that does not show at once also has to show when it is the only thing that is not controlled. Without this check, the search sometimes blamed the wrong control for a rare race, because it tries many sets and one can pass by luck. All runs are compared with the first one. That is at least as strong as separate pairs, see `ruled_out_rate` in `src/whydiverge/stats.py`; a property test checks the inequality.
 
 **Tradeoff Accepted:** A cause that shows up in fewer than about one pair in twenty can be missed, and the report says so.
 

@@ -97,7 +97,7 @@ sequenceDiagram
 
 1. **Baseline:** If 10 pairs agree, 60 more are tried. If they agree too, the result is "no divergence".
 2. **All controls:** Controls whose sources were never read are left out. If runs still differ, those places become the residual, and the search goes on for the rest.
-3. **Search:** `ddmin` with few runs, and a final check with 60 pairs. If a difference shows up only after `k` runs of that check, the search is repeated with about `3k` runs, which miss such a difference in about 5% of the cases. If it is there with every control on, it joins the residual.
+3. **Search:** `ddmin` with few runs, and a final check with 60 pairs. If a difference shows up only after `k` runs of that check, the search is repeated with about `3k` runs, which miss such a difference in about 5% of the cases. If it is there with every control on, or stays too rare for the largest number of runs, it joins the residual. A cause that did not show at once is tested once more on its own: with only this control off, the runs have to differ.
 4. **Evidence:** For each cause, all other controls stay on, so that the first difference belongs to that cause.
 
 ---
