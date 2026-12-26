@@ -19,7 +19,10 @@ const HTML = `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>API Docs | ${SITE_NAME}</title>
-    <meta name="description" content="Reference for the small API of the ${SITE_NAME} website: one endpoint that reports whether the site is up. The tool itself has no web API." />
+    <meta name="description" content="Reference for the small API of the ${SITE_NAME} website: one endpoint that reports whether the site is up. The command line tool runs locally and has no web API." />
+    <meta property="og:title" content="API Docs | ${SITE_NAME}" />
+    <meta property="og:url" content="${SITE_URL}/api-docs" />
+    <meta property="og:image" content="${SITE_URL}/opengraph-image" />
     <link rel="canonical" href="${SITE_URL}/api-docs" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
