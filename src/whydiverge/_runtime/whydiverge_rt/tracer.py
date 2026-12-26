@@ -1,4 +1,11 @@
-"""Records function, line and return events with ``sys.monitoring``."""
+"""Records function, line and return events with ``sys.monitoring``.
+
+The handlers are closures over local names and not methods. They run on every
+line of the program, so each attribute lookup they save counts.
+
+While the program has only one stream, a line in the same function as the event
+before it is written as its bare line number. See ``writer.py``.
+"""
 
 from __future__ import annotations
 
@@ -7,29 +14,28 @@ import sys
 from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.streams import Streams
-from whydiverge_rt.values import changed_locals, names_by_line, summarise
-from whydiverge_rt.writer import CHUNK, CODE_SHIFT, KIND_SHIFT, STREAM_SHIFT, Writer
+from whydiverge_rt.writer import CHUNK, CODE_SHIFT, EVENT_MASK, KIND_SHIFT, STREAM_SHIFT, Writer
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import CodeType
     from typing import Any
 
+    Handler = Callable[..., Any]
+
 LINE, START, RETURN, YIELD, RESUME, UNWIND = range(6)
 _TOOL_NAME = "whydiverge"
 
 
 class Tracer:
-    """One instance per process. ``values`` adds changed local variables."""
+    """One instance per process. Records the control flow only."""
 
-    def __init__(self, scope: Scope, streams: Streams, writer: Writer, *, values: bool) -> None:
+    def __init__(self, scope: Scope, streams: Streams, writer: Writer) -> None:
         self._scope = scope
         self._streams = streams
         self._writer = writer
-        self._values = values
         self._known: dict[int, int] = {}
-        self._keep: list[CodeType] = []
-        self._names: dict[int, dict[int, frozenset[str]]] = {}
+        self._keep: list[CodeType | None] = [None]  # numbers start at 1
         self._lock = originals.allocate_lock()
 
     def _register(self, code: CodeType) -> int:
@@ -41,132 +47,129 @@ class Tracer:
                 return known
             name = self._scope.name(code.co_filename)
             if name is None:
-                bits = -1
-            else:
-                index = len(self._keep)
-                self._writer.add_code(index, name, code.co_qualname, code.co_firstlineno)
-                bits = index << CODE_SHIFT
-            if bits >= 0:
-                # Holding the code object keeps its id from being reused.
-                self._keep.append(code)
-                self._known[key] = bits
-            return bits
+                return -1
+            index = len(self._keep)
+            self._writer.add_code(index, name, code.co_qualname, code.co_firstlineno)
+            # Holding the code object keeps its id from being reused.
+            self._keep.append(code)
+            self._known[key] = index << CODE_SHIFT
+            return index << CODE_SHIFT
 
-    def _emit(self, stream: int, event: int, payload: dict[str, Any] | None = None) -> None:
-        buffer = self._writer.buffer
-        packed = (stream << STREAM_SHIFT) | event
-        buffer.append(packed if payload is None else [packed, payload])
-        if len(buffer) >= CHUNK:
-            self._writer.maybe_flush()
+    def _handlers(self) -> dict[str, Handler]:  # noqa: PLR0915 - closures that share their state
+        """Handlers by event name. A stack entry is ``(code, base bits)``."""
+        latest: CodeType | None = None  # code of the last event, None when it has to be repeated
+        disable = sys.monitoring.DISABLE
+        known, register, real_id = self._known, self._register, originals.real_id
+        local, current = self._streams.local, self._streams.current
+        buffer, flush = self._writer.buffer, self._writer.maybe_flush
+        append, getframe, flush_all = buffer.append, originals.getframe, self._writer.flush_all
 
-    def _used(self, code: CodeType, entry: list[Any]) -> frozenset[str] | None:
-        """Variables of the line that just ran. None, meaning all, for the arguments."""
-        if entry[3]:
-            entry[3] = False
+        def enter(code: CodeType, kind: int, line: int) -> Any:
+            nonlocal latest
+            bits = known.get(real_id(code))
+            if bits is None:
+                bits = register(code)
+                if bits < 0:
+                    return disable
+            base = (current() << STREAM_SHIFT) | bits
+            local.stack.append((code, base))
+            append(base | kind | line)
+            latest = code
+            if len(buffer) >= CHUNK:
+                latest = None
+                flush()
             return None
-        key = originals.real_id(code)
-        names = self._names.get(key)
-        if names is None:
-            names = self._names[key] = names_by_line(code)
-        return names.get(entry[2], frozenset())
 
-    def _delta(self, entry: list[Any], line: int) -> dict[str, Any] | None:
-        """Changed locals of the traced frame, blamed on the line that just ran."""
-        frame = originals.getframe(2)
-        changes = changed_locals(frame, entry[1], self._used(frame.f_code, entry))
-        blamed, entry[2] = entry[2], line
-        return {"l": blamed, "d": changes} if changes else None
+        def start(code: CodeType, _offset: int) -> Any:
+            return enter(code, START << KIND_SHIFT, code.co_firstlineno)
 
-    def _enter(self, kind: int, code: CodeType) -> Any:
-        bits = self._known.get(originals.real_id(code))
-        if bits is None:
-            bits = self._register(code)
-        if bits < 0:
-            return False
-        line = originals.getframe(2).f_lineno if kind == RESUME else code.co_firstlineno
-        stream = self._streams.current()
-        self._streams.local.stack.append([stream, {}, line, kind == START])
-        self._emit(stream, bits | (kind << KIND_SHIFT) | (line or 0))
-        return True
+        def resume(code: CodeType, _offset: int) -> Any:
+            return enter(code, RESUME << KIND_SHIFT, getframe(1).f_lineno or 0)
 
-    def on_start(self, code: CodeType, _offset: int) -> Any:
-        return None if self._enter(START, code) else sys.monitoring.DISABLE
+        def throw(code: CodeType, _offset: int, _error: BaseException) -> None:
+            enter(code, RESUME << KIND_SHIFT, getframe(1).f_lineno or 0)
 
-    def on_resume(self, code: CodeType, _offset: int) -> Any:
-        return None if self._enter(RESUME, code) else sys.monitoring.DISABLE
+        def line(code: CodeType, number: int) -> Any:
+            """For programs with several threads or tasks."""
+            stack = local.stack
+            if stack:
+                running, base = stack[-1]
+                if running is code:
+                    append(base | number)
+                    if len(buffer) >= CHUNK:
+                        flush()
+                    return None
+            # Either foreign code, or a frame that was entered before tracing began.
+            return disable if register(code) < 0 else None
 
-    def on_throw(self, code: CodeType, _offset: int, _error: BaseException) -> Any:
-        self._enter(RESUME, code)
+        def line_of_only_stream(code: CodeType, number: int) -> Any:
+            nonlocal latest
+            if code is latest:
+                append(number)
+                if len(buffer) >= CHUNK:
+                    latest = None
+                    flush_all()
+                return None
+            result = line(code, number)
+            stack = local.stack
+            latest = code if buffer and stack and stack[-1][0] is code else None
+            return result
 
-    def on_line(self, code: CodeType, line: int) -> Any:
-        bits = self._known.get(originals.real_id(code))
-        if bits is None:
-            return sys.monitoring.DISABLE if self._register(code) < 0 else None
-        stack = self._streams.local.stack
-        if not stack:
-            return None
-        entry = stack[-1]
-        payload = self._delta(entry, line) if self._values else None
-        self._emit(entry[0], bits | line, payload)
-        return None
+        def several_streams() -> None:
+            flush_all()
+            sys.monitoring.register_callback(self._tool, sys.monitoring.events.LINE, line)
 
-    def _leave(self, kind: int, code: CodeType, value: Any, *, returned: bool) -> Any:
-        bits = self._known.get(originals.real_id(code))
-        stack = self._streams.local.stack
-        if bits is None or not stack:
-            return False
-        entry = stack.pop()
-        payload = None
-        if self._values:
-            changes = changed_locals(originals.getframe(2), entry[1], self._used(code, entry))
-            if returned:
-                changes["return"] = summarise(value)
-            payload = {"l": entry[2], "d": changes} if changes else None
-        self._emit(entry[0], bits | (kind << KIND_SHIFT) | code.co_firstlineno, payload)
-        return True
+        self._streams.when_several = several_streams
 
-    def on_return(self, code: CodeType, _offset: int, value: Any) -> Any:
-        if self._leave(RETURN, code, value, returned=True):
-            return None
-        return self._disable_if_foreign(code)
+        def leave(kind: int) -> Handler:
+            shifted = kind << KIND_SHIFT
 
-    def on_yield(self, code: CodeType, _offset: int, value: Any) -> Any:
-        if self._leave(YIELD, code, value, returned=True):
-            return None
-        return self._disable_if_foreign(code)
+            def handler(code: CodeType, _offset: int, _value: Any) -> Any:
+                nonlocal latest
+                latest = None
+                stack = local.stack
+                if stack and stack[-1][0] is code:
+                    append(stack.pop()[1] | shifted | code.co_firstlineno)
+                    return None
+                foreign = kind != UNWIND and register(code) < 0
+                return disable if foreign else None  # unwind events cannot be disabled
 
-    def on_unwind(self, code: CodeType, _offset: int, _error: BaseException) -> Any:
-        self._leave(UNWIND, code, None, returned=False)
+            return handler
 
-    def _disable_if_foreign(self, code: CodeType) -> Any:
-        return sys.monitoring.DISABLE if self._register(code) < 0 else None
+        return {
+            "PY_START": start,
+            "PY_RESUME": resume,
+            "PY_THROW": throw,
+            "LINE": line_of_only_stream,
+            "PY_RETURN": leave(RETURN),
+            "PY_YIELD": leave(YIELD),
+            "PY_UNWIND": leave(UNWIND),
+        }
 
     def install(self) -> None:
         """Start receiving events. Fails if every tool id is taken."""
         monitoring = sys.monitoring
-        events = monitoring.events
         for tool in (4, 3, 5, 2):
             if monitoring.get_tool(tool) is None:
                 break
         else:
             raise RuntimeError("no free sys.monitoring tool id")
         monitoring.use_tool_id(tool, _TOOL_NAME)
-        handlers: dict[int, Callable[..., Any]] = {
-            events.PY_START: self.on_start,
-            events.PY_RESUME: self.on_resume,
-            events.PY_THROW: self.on_throw,
-            events.LINE: self.on_line,
-            events.PY_RETURN: self.on_return,
-            events.PY_YIELD: self.on_yield,
-            events.PY_UNWIND: self.on_unwind,
-        }
+        self._tool = tool
         mask = 0
-        for event, handler in handlers.items():
+        for name, handler in self._handlers().items():
+            event = getattr(monitoring.events, name)
             monitoring.register_callback(tool, event, handler)
             mask |= event
         monitoring.set_events(tool, mask)
-        self._tool = tool
 
     def stop(self) -> None:
         """Stop receiving events."""
         sys.monitoring.set_events(self._tool, 0)
+
+    def after_fork(self) -> None:
+        """Move the frames that this process inherited to its own main stream."""
+        self._lock = originals.allocate_lock()
+        stack = self._streams.local.stack
+        stack[:] = [(code, base & EVENT_MASK, *rest) for code, base, *rest in stack]
+        self._streams.when_several()

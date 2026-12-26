@@ -16,7 +16,7 @@ from whydiverge import __version__
 from whydiverge.compare import Comparison, Divergence, compare
 from whydiverge.runner import RunResult, RunSpec, execute
 from whydiverge.scan.project import python_files
-from whydiverge.trace import CodeTable
+from whydiverge.trace import MAIN, CodeTable
 
 Sites = dict[str, tuple[str, ...]]
 MATCH, DIVERGE, HANG, BROKEN = "match", "diverge", "hang", "broken"
@@ -131,10 +131,10 @@ class Lab:
         result = execute(spec, scratch, self._table)
         with self._lock:
             self.runs += 1
-            if result.trace is not None:
-                for control, _, site in result.trace.counts:
+            for trace_of_process in result.traces:
+                for control, _, site in trace_of_process.counts:
                     self.observed_sites.setdefault(control, set()).add(site)
-                self.uncovered.update(result.trace.uncovered)
+                self.uncovered.update(trace_of_process.uncovered)
         return result
 
     def run_many(self, setup: Setup, count: int) -> list[RunResult]:
@@ -146,9 +146,9 @@ class Lab:
 
     def note_executed(self, result: RunResult) -> None:
         """Remember which lines ran. Slow for long traces, so call it once or twice."""
-        if result.trace is not None:
-            for stream in result.trace.streams.values():
-                self.executed.update(result.trace.place(event) for event in set(stream.events))
+        for trace in result.traces:
+            for stream in trace.streams.values():
+                self.executed.update(trace.place(event) for event in set(stream.events))
 
     def judge(
         self,
@@ -289,11 +289,12 @@ class Lab:
 
 
 def _differing_streams(a: RunResult, b: RunResult) -> list[str]:
-    if a.trace is None or b.trace is None:
-        return []
     names = []
-    for name, left in a.trace.streams.items():
-        right = b.trace.streams.get(name)
-        if right is None or left.events != right.events or left.payloads != right.payloads:
-            names.append(name)
+    others = {trace.process: trace.streams for trace in b.traces}
+    for trace in a.traces:
+        prefix = "" if trace.process == MAIN else f"[{trace.process}] "
+        for name, left in trace.streams.items():
+            right = others.get(trace.process, {}).get(name)
+            if right is None or left.events != right.events or left.payloads != right.payloads:
+                names.append(prefix + name)
     return names

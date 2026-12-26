@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whydiverge"
-version = "1.1.0"
+version = "1.2.0"
 description = "Run a Python program twice, find where the runs first differ, and test which sources of non-determinism caused it."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -34,6 +34,7 @@ Repository = "https://github.com/tanisheesh/whydiverge"
 dev = [
     "hypothesis",
     "mypy",
+    "numpy>=2.5.5",
     "pytest",
     "pytest-xdist>=3.9.0",
     "ruff",
@@ -54,6 +55,7 @@ ignore = ["ANN401", "PLR2004", "PLR0913", "S101", "S311"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "T20", "PLC0415", "ANN"]
 "benchmark/programs/*" = ["ALL"]
+"benchmark/reach/*" = ["ALL"]
 "benchmark/*.py" = ["T20", "S603"]
 "examples/*" = ["T20", "INP"]
 "experiments/*" = ["T20", "S603", "S607", "PLC0415", "INP"]
@@ -64,7 +66,7 @@ python_version = "3.12"
 explicit_package_bases = true
 namespace_packages = true
 mypy_path = ["src", "src/whydiverge/_runtime"]
-exclude = ["^targets/", "^benchmark/programs/", "^experiments/", "^\\.", "^build/"]
+exclude = ["^targets/", "^benchmark/programs/", "^benchmark/reach/", "^experiments/", "^\\.", "^build/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

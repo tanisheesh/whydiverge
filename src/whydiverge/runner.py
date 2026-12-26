@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from whydiverge.trace import CodeTable, Trace, TraceError, load
+from whydiverge.trace import CodeTable, Trace, TraceError, load_all
 
 RUNTIME_DIR = Path(__file__).parent / "_runtime"
 DEADLOCK_EXIT = 97
@@ -62,7 +62,13 @@ class RunResult:
     stderr: bytes
     seconds: float
     trace: Trace | None = None
-    notes: list[str] = field(default_factory=list)
+    children: dict[str, Trace] = field(default_factory=dict)
+    """Traces of child processes that ran Python, by logical name."""
+
+    @property
+    def traces(self) -> list[Trace]:
+        """Of all processes, the first one in front."""
+        return [self.trace, *self.children.values()] if self.trace is not None else []
 
     @property
     def hung(self) -> bool:
@@ -170,13 +176,14 @@ def execute(spec: RunSpec, run_dir: Path, table: CodeTable | None = None) -> Run
             _kill_tree(process)
             raise
     seconds = time.perf_counter() - started
-    trace_path = run_dir / "trace-0.jsonl.gz"
-    trace = None
+    trace: Trace | None = None
+    children: dict[str, Trace] = {}
     if traced:
         try:
-            trace = load(trace_path, table or CodeTable())
+            trace, children = load_all(run_dir, table or CodeTable())
         except TraceError as error:
             if exit_code is not None:
                 detail = err_path.read_bytes()[-2000:].decode("utf-8", "replace").strip()
                 raise TraceError(f"{error}\n\nThe command printed:\n{detail}") from error
-    return RunResult(exit_code, out_path.read_bytes(), err_path.read_bytes(), seconds, trace)
+    output = out_path.read_bytes(), err_path.read_bytes()
+    return RunResult(exit_code, *output, seconds, trace, children)

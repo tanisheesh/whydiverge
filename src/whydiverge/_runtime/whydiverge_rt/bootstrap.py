@@ -11,6 +11,8 @@ from whydiverge_rt import (
     TYPE_CHECKING,
     blocking,
     control_clock,
+    control_ctypes,
+    control_numpy,
     control_os,
     control_random,
     control_threads,
@@ -18,6 +20,7 @@ from whydiverge_rt import (
 )
 from whydiverge_rt.config import Config, load
 from whydiverge_rt.imports import PostImport
+from whydiverge_rt.processes import Processes, claim
 from whydiverge_rt.scheduler import Scheduler
 from whydiverge_rt.scope import Scope
 from whydiverge_rt.sources import Sources
@@ -30,23 +33,11 @@ if TYPE_CHECKING:
     from typing import Any
 
 
-def _claim_process(run_dir: str) -> int:
-    """Number the processes of a run in start order. The first is the main one."""
-    index = 0
-    while True:
-        try:
-            handle = os.open(os.path.join(run_dir, f"process-{index}"), os.O_CREAT | os.O_EXCL)
-        except FileExistsError:
-            index += 1
-        else:
-            os.close(handle)
-            return index
-
-
 def _uncovered_modules(scope: Scope) -> list[str]:
     """Extension modules that did not come with Python, and ``ctypes``.
 
-    Patches cannot see inside them.
+    Patches cannot see inside them, apart from the well-known clocks of ``ctypes``
+    and the parts of ``numpy.random`` that are covered.
     """
     found = set()
     for name, module in list(sys.modules.items()):
@@ -63,28 +54,38 @@ def _uncovered_modules(scope: Scope) -> list[str]:
 class Session:
     """Everything that belongs to one traced process."""
 
-    def __init__(self, config: Config, index: int) -> None:
-        self._index = index
+    def __init__(self, config: Config) -> None:
+        self._config = config
         self._threads_started = 0
         scope = self._scope = Scope(config.roots, config.include)
-        header = {
-            "version": 1,
-            "python": sys.version.split()[0],
-            "platform": sys.platform,
-            "trace": config.trace,
-            "controls": sorted(config.controls),
-            "process": index,
-        }
-        path = os.path.join(config.run_dir, f"trace-{index}.jsonl.gz")
+        path, header = self._next_log()
         self._writer = Writer(path, header, config.max_events)
         self._streams = Streams(scope, self._writer)
         self._sources = Sources(config, scope, self._streams, self._writer)
+        self._processes = Processes(
+            config.run_dir, int(header["process"]), self._streams, self._writer
+        )
         self._tracer: Tracer | None = None
         self._install_controls(config)
-        # Child processes get the controls, but only the first process is compared.
-        if config.trace != "off" and index == 0:
-            values = config.trace == "values"
-            self._tracer = Tracer(scope, self._streams, self._writer, values=values)
+        if config.trace == "values":
+            from whydiverge_rt.tracer_values import ValueTracer  # noqa: PLC0415 - rarely needed
+
+            self._tracer = ValueTracer(scope, self._streams, self._writer)
+        elif config.trace == "control":
+            self._tracer = Tracer(scope, self._streams, self._writer)
+
+    def _next_log(self) -> tuple[str, dict[str, Any]]:
+        """The first process of a run is the main one and gets number 0."""
+        index = claim(self._config.run_dir, "process")
+        header = {
+            "version": 2,
+            "python": sys.version.split()[0],
+            "platform": sys.platform,
+            "trace": self._config.trace,
+            "controls": sorted(self._config.controls),
+            "process": index,
+        }
+        return os.path.join(self._config.run_dir, f"trace-{index}.jsonl.gz"), header
 
     def _install_controls(self, config: Config) -> None:
         serialise = "threads" in config.controls
@@ -103,15 +104,32 @@ class Session:
             control_clock.patch_sleep(clock)
         if serialise or "clock" in config.controls:
             blocking.install(clock, scheduler, hooks)
-        pool = control_random.EntropyPool(self._streams, self._index)
+        control_ctypes.CtypesClock(self._sources, clock).install(hooks)
+        pool = control_random.EntropyPool(self._streams)
         control_random.install_entropy(self._sources, pool, hooks)
-        control_random.install_rng(self._sources, hooks)
+        shared = control_random.RandomControl(self._sources)
+        shared.install(hooks)
+        numpy = control_numpy.NumpyControl(self._sources)
+        numpy.install(hooks)
         control_os.install_dirorder(self._sources, perturb=config.perturb)
         control_os.install_identity(self._sources)
         hooks.when_imported("asyncio.base_events", self._streams.patch_asyncio)
+        self._processes.install(hooks, self._after_fork)
+        for listener in (pool.reseed, shared.reseed, numpy.reseed):
+            self._processes.on_rename(listener)
 
     def _count_thread(self) -> None:
         self._threads_started += 1
+
+    def _after_fork(self, name: str) -> None:
+        """A forked process is a new one: it gets a log, a name and a main stream."""
+        self._writer.after_fork(*self._next_log())
+        self._streams.reset()
+        self._sources.reset()
+        self._threads_started = 0
+        if self._tracer is not None:
+            self._tracer.after_fork()
+        self._processes.rename(name)
 
     def begin(self) -> None:
         """Start tracing and arrange for the log to be closed."""
@@ -150,6 +168,4 @@ class Session:
 
 def start(config_path: str) -> None:
     """Entry point, called from ``sitecustomize``."""
-    config = load(config_path)
-    session = Session(config, _claim_process(config.run_dir))
-    session.begin()
+    Session(load(config_path)).begin()

@@ -38,9 +38,10 @@ def run(tmp_path: Path, project: Callable[..., Path]) -> Runner:
         nonlocal count
         count += 1
         folder = tmp_path / "project" if source is None else project(main=source)
+        sites = dict(options.pop("sites", {}))  # type: ignore[call-overload]
         settings = {"trace": "values", "timeout": 30.0, **options}
         spec = RunSpec((sys.executable, "main.py"), folder, **settings)  # type: ignore[arg-type]
-        return execute(spec.with_controls(controls), tmp_path / f"run{count}", table)
+        return execute(spec.with_controls(controls, sites), tmp_path / f"run{count}", table)
 
     return start
 

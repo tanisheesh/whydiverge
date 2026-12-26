@@ -10,6 +10,7 @@ from whydiverge_rt import TYPE_CHECKING, originals
 from whydiverge_rt.imports import BuiltinLike, PostImport, replace_everywhere
 from whydiverge_rt.sources import Sources
 from whydiverge_rt.streams import Streams
+from whydiverge_rt.values import summarise
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,10 +22,15 @@ _STATE_METHODS = {"seed", "getstate", "setstate"}
 class EntropyPool:
     """Repeatable bytes, one sequence per thread, different in each process."""
 
-    def __init__(self, streams: Streams, process_index: int) -> None:
+    def __init__(self, streams: Streams) -> None:
         self._streams = streams
-        self._process_index = process_index
+        self._process = "0"
         self._generators: dict[int, _random.Random] = {}
+
+    def reseed(self, process: str) -> None:
+        """Give this process its own sequences."""
+        self._process = process
+        self._generators.clear()
 
     def take(self, count: int) -> bytes:
         """Return ``count`` bytes."""
@@ -32,7 +38,7 @@ class EntropyPool:
         generator = self._generators.get(base)
         if generator is None:
             name = self._streams.names[base] if base >= 0 else "?"
-            seed = int.from_bytes(f"{self._process_index}:{name}".encode())
+            seed = int.from_bytes(f"{self._process}:{name}".encode())
             generator = self._generators[base] = _random.Random(seed)
         return generator.getrandbits(count * 8).to_bytes(count) if count else b""
 
@@ -60,70 +66,107 @@ def install_entropy(sources: Sources, pool: EntropyPool, hooks: PostImport) -> N
     hooks.when_imported("uuid", patch_uuid)
 
 
-def install_rng(sources: Sources, hooks: PostImport) -> None:
-    """Patch the ``random`` module."""
-    hooks.when_imported("random", lambda module: _patch_random(sources, module))
+class Draws:
+    """The two states behind the functions of a module that share one generator."""
 
+    def __init__(
+        self,
+        sources: Sources,
+        prefix: str,
+        natural: Any,
+        controlled: Any,
+        show: Callable[[Any], str] = summarise,
+    ) -> None:
+        self.natural = natural
+        self.controlled = controlled
+        self.seeded = False
+        """Explicitly seeded by the program: repeatable, so not a source."""
+        self._sources = sources
+        self._prefix = prefix
+        self._show = show
 
-def _patch_random(sources: Sources, module: Any) -> None:
-    natural = module._inst
-    original_seed = module.Random.seed
-    controlled = module.Random(0)
-    created: dict[str, int] = {}
-    seeded = False
+    def current(self) -> Any:
+        """The state that a program should see."""
+        return self.controlled if self._sources.active("rng") else self.natural
 
-    def seed(self: Any, a: Any = None, version: int = 2) -> None:
-        """Observe generators that would seed themselves from the system."""
-        if a is not None or self is natural or self is controlled:
-            original_seed(self, a, version)
-            return
+    def function(self, name: str) -> BuiltinLike:
+        """Stand-in for the module function ``name``."""
 
-        def repeatable() -> None:
-            site, via = sources.site()
-            key = site or via
-            created[key] = created.get(key, 0) + 1
-            original_seed(self, f"whydiverge:{key}:{created[key]}", 2)
+        def real(*args: Any, **kwargs: Any) -> Any:
+            return getattr(self.natural, name)(*args, **kwargs)
 
-        def show(_: Any) -> str:
-            return f"state {zlib.crc32(repr(self.getstate()).encode()):08x}"
+        def fake(*args: Any, **kwargs: Any) -> Any:
+            return getattr(self.controlled, name)(*args, **kwargs)
 
-        sources.wrap("rng", "random.Random()", lambda: original_seed(self), repeatable, show)()
-
-    module.Random.seed = seed
-
-    def reseed(a: Any = None, version: int = 2) -> None:
-        nonlocal seeded
-        seeded = a is not None
-        original_seed(natural, a, version)
-        original_seed(controlled, 0 if a is None else a, version)
-
-    def getstate() -> Any:
-        return (controlled if sources.active("rng") else natural).getstate()
-
-    def setstate(state: Any) -> None:
-        nonlocal seeded
-        seeded = True
-        natural.setstate(state)
-        controlled.setstate(state)
-
-    module.seed, module.getstate, module.setstate = reseed, getstate, setstate
-
-    def observe(name: str) -> Callable[..., Any]:
-        real, fake = getattr(natural, name), getattr(controlled, name)
-        observed = sources.wrap("rng", f"random.{name}", real, fake)
+        observed = self._sources.wrap("rng", f"{self._prefix}.{name}", real, fake, self._show)
 
         def draw(*args: Any, **kwargs: Any) -> Any:
-            if not seeded:
+            if not self.seeded:
                 return observed(*args, **kwargs)
-            # Explicitly seeded by the program: repeatable, so not a source.
-            return (fake if sources.active("rng") else real)(*args, **kwargs)
+            return getattr(self.current(), name)(*args, **kwargs)
 
-        return draw
+        return BuiltinLike(name, draw)
 
-    for name, value in list(vars(module).items()):
-        if getattr(value, "__self__", None) is natural and name not in _STATE_METHODS:
-            setattr(module, name, BuiltinLike(name, observe(name)))
-    module._inst = _shared_generator(module)
+
+class RandomControl:
+    """Patches the ``random`` module."""
+
+    def __init__(self, sources: Sources) -> None:
+        self._sources = sources
+        self._draws: Draws | None = None
+
+    def install(self, hooks: PostImport) -> None:
+        """Wait for the import."""
+        hooks.when_imported("random", self._patch)
+
+    def reseed(self, process: str) -> None:
+        """Python reseeds the shared generator of a forked process, so do the same."""
+        if self._draws is not None:
+            self._draws.seeded = False
+            self._draws.controlled.seed(f"whydiverge:{process}")
+
+    def _patch(self, module: Any) -> None:
+        sources, natural = self._sources, module._inst
+        original_seed = module.Random.seed
+        controlled = module.Random(0)
+        draws = self._draws = Draws(sources, "random", natural, controlled)
+        created: dict[str, int] = {}
+
+        def seed(self: Any, a: Any = None, version: int = 2) -> None:
+            """Observe generators that would seed themselves from the system."""
+            if a is not None or self is natural or self is controlled:
+                original_seed(self, a, version)
+                return
+
+            def repeatable() -> None:
+                site, via = sources.site()
+                key = site or via
+                created[key] = created.get(key, 0) + 1
+                original_seed(self, f"whydiverge:{key}:{created[key]}", 2)
+
+            def show(_: Any) -> str:
+                return f"state {zlib.crc32(repr(self.getstate()).encode()):08x}"
+
+            sources.wrap("rng", "random.Random()", lambda: original_seed(self), repeatable, show)()
+
+        module.Random.seed = seed
+
+        def reseed(a: Any = None, version: int = 2) -> None:
+            draws.seeded = a is not None
+            original_seed(natural, a, version)
+            original_seed(controlled, 0 if a is None else a, version)
+
+        def setstate(state: Any) -> None:
+            draws.seeded = True
+            natural.setstate(state)
+            controlled.setstate(state)
+
+        module.seed, module.setstate = reseed, setstate
+        module.getstate = lambda: draws.current().getstate()
+        for name, value in list(vars(module).items()):
+            if getattr(value, "__self__", None) is natural and name not in _STATE_METHODS:
+                setattr(module, name, draws.function(name))
+        module._inst = _shared_generator(module)
 
 
 def _shared_generator(module: Any) -> Any:

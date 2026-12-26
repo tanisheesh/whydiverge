@@ -24,6 +24,10 @@ class Sources:
         self._scope = scope
         self._streams = streams
         self._writer = writer
+        self.reset()
+
+    def reset(self) -> None:
+        """Forget all reads, for a forked process."""
         self._logged = 0
         self.counts: dict[tuple[str, str, str], int] = {}
 

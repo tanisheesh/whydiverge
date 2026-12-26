@@ -6,6 +6,7 @@ anything else is reduced to its type name.
 
 from __future__ import annotations
 
+import sys
 import zlib
 
 from whydiverge_rt import TYPE_CHECKING
@@ -17,6 +18,10 @@ if TYPE_CHECKING:
 _SCALARS = (int, float, complex, bool, type(None), bytes, str)
 _MAX_TEXT = 80
 _MAX_ITEMS = 16
+_PLAIN = 10**18
+_OWN_REFERENCES = 4
+_COPIES_LOCALS = sys.version_info < (3, 13)
+_FUNCTION = 1  # CO_OPTIMIZED: local variables do not live in a dict of the program
 
 
 def _clip(text: str) -> str:
@@ -61,11 +66,13 @@ def _summary(value: Any, depth: int) -> str:
 
 def summarise(value: Any) -> str:
     """Describe a value in at most about 110 characters."""
+    if type(value) is int and -_PLAIN < value < _PLAIN:
+        return str(value)
     return _clip(_summary(value, 0))
 
 
-def names_by_line(code: CodeType) -> dict[int, frozenset[str]]:
-    """Variables that each line reads or writes."""
+def names_by_line(code: CodeType) -> dict[int, tuple[str, ...]]:
+    """Variables that each line reads or writes, in a fixed order."""
     import dis  # noqa: PLC0415 - only needed when values are recorded
 
     found: dict[int, set[str]] = {}
@@ -76,11 +83,11 @@ def names_by_line(code: CodeType) -> dict[int, frozenset[str]]:
         value = instruction.argval
         names = value if isinstance(value, tuple) else (value,)
         found.setdefault(line, set()).update(name for name in names if isinstance(name, str))
-    return {line: frozenset(names) for line, names in found.items()}
+    return {line: tuple(sorted(names)) for line, names in found.items()}
 
 
 def changed_locals(
-    frame: FrameType, seen: dict[str, tuple[Any, str]], names: frozenset[str] | None = None
+    frame: FrameType, seen: dict[str, tuple[Any, str]], names: tuple[str, ...] | None = None
 ) -> dict[str, str]:
     """Return locals whose summary changed since the last call, updating ``seen``.
 
@@ -88,9 +95,11 @@ def changed_locals(
     another thread fills would be blamed on whatever line happened to run.
     """
     changes: dict[str, str] = {}
-    for name, value in dict(frame.f_locals).items():
-        if name.startswith("__") or (names is not None and name not in names):
+    variables = frame.f_locals
+    for name in list(variables) if names is None else names:
+        if name not in variables or name.startswith("__"):
             continue
+        value = variables[name]
         previous = seen.get(name)
         if previous is not None and previous[0] is value and type(value) in _SCALARS:
             continue
@@ -98,4 +107,18 @@ def changed_locals(
         if previous is None or previous[1] != text:
             changes[name] = text
         seen[name] = (value if type(value) in _SCALARS else None, text)
+    if _COPIES_LOCALS:
+        value = None
+        _forget(frame, variables)
     return changes
+
+
+def _forget(frame: FrameType, variables: Any) -> None:
+    """Empty the copy that Python 3.12 keeps, or ``del x`` would not free the object.
+
+    Three references are the frame, the caller and this function's argument, plus the
+    one that ``getrefcount`` makes. More of them mean that the program called
+    ``locals()`` and holds the same dict.
+    """
+    if frame.f_code.co_flags & _FUNCTION and sys.getrefcount(variables) <= _OWN_REFERENCES:
+        variables.clear()

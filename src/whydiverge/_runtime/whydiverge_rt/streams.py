@@ -16,6 +16,7 @@ from whydiverge_rt.scope import Scope
 from whydiverge_rt.writer import Writer
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import Any
 
 MAIN = "main"
@@ -26,9 +27,10 @@ class ThreadState(_thread._local):
 
     base: int = -1
     offset: float = 0.0
+    stack: list[Any] = []  # noqa: RUF012 - seen only by handlers that run during __init__
 
     def __init__(self) -> None:
-        self.stack: list[list[Any]] = []
+        self.stack = []
 
 
 class Streams:
@@ -38,6 +40,13 @@ class Streams:
         self.local = ThreadState()
         self._scope = scope
         self._writer = writer
+        self._uses_asyncio = "_asyncio" in sys.modules
+        self.when_several: Callable[[], None] = lambda: None
+        """Called when the program stops having only one stream."""
+        self.reset()
+
+    def reset(self) -> None:
+        """Start with this thread as the only one, also in a forked process."""
         self._lock = originals.allocate_lock()
         self._ordinals: dict[tuple[int, str], int] = {}
         self._tasks: weakref.WeakKeyDictionary[Any, int] = weakref.WeakKeyDictionary()
@@ -50,17 +59,25 @@ class Streams:
         self.names.append(name)
         self._writer.add_stream(index, name)
         self.open.add(index)
+        if index == 1:
+            self.when_several()
         return index
 
     def child(self, kind: str, known_site: str = "") -> int:
         """Create a stream whose parent is the current one."""
+        name = self.next_name(kind, known_site)
+        with self._lock:
+            return self._add(name)
+
+    def next_name(self, kind: str, known_site: str = "") -> str:
+        """Name for something that the current stream is about to start."""
         parent = self.current()
         site, via = (known_site, "") if known_site else self._scope.call_site(3)
         with self._lock:
             key = (parent, f"{kind}@{site or via or '?'}")
             ordinal = self._ordinals.get(key, 0)
             self._ordinals[key] = ordinal + 1
-            return self._add(f"{self.names[parent]}/{key[1]}#{ordinal}")
+            return f"{self.names[parent]}/{key[1]}#{ordinal}"
 
     def current(self) -> int:
         """Return the stream that is running on this thread."""
@@ -70,6 +87,8 @@ class Streams:
                 ordinal = self._ordinals.get((-1, "foreign"), 0)
                 self._ordinals[(-1, "foreign")] = ordinal + 1
                 local.base = self._add(f"foreign-thread#{ordinal}")
+        if not self._uses_asyncio:
+            return local.base
         asyncio_core = sys.modules.get("_asyncio")
         if asyncio_core is None:
             return local.base
@@ -99,6 +118,7 @@ class Streams:
 
     def patch_asyncio(self, module: Any) -> None:
         """Name tasks when the event loop creates them."""
+        self._uses_asyncio = True
         original = module.BaseEventLoop.create_task
         streams = self
 

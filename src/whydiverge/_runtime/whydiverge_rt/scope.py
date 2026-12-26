@@ -70,6 +70,7 @@ class Scope:
                 return f"{name}:{frame.f_lineno}", via
             if not via and _HERE not in frame.f_code.co_filename:
                 module = frame.f_globals.get("__name__", "?")
-                via = f"{module}.{frame.f_code.co_name}"
+                if module != "random":  # who asked is more useful than the generator itself
+                    via = f"{module}.{frame.f_code.co_name}"
             frame = frame.f_back
         return "", via

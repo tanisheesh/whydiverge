@@ -1,10 +1,11 @@
 """Finds the first point where two runs differ."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from operator import itemgetter
 from typing import Any
 
 from whydiverge.runner import RunResult, normalise
-from whydiverge.trace import KIND_SHIFT, LOW_MASK, SourceRead, Stream, Trace
+from whydiverge.trace import KIND_SHIFT, LOW_MASK, MAIN, SourceRead, Stream, Trace
 
 ORACLES = ("behaviour", "output")
 # Reads made by these modules on their own behalf. They differ in every run,
@@ -13,6 +14,7 @@ _PLUMBING = (
     "asyncio.",
     "concurrent.",
     "importlib.",
+    "multiprocessing.",
     "queue.",
     "selectors.",
     "socket.",
@@ -38,6 +40,10 @@ class Divergence:
     def to_dict(self) -> dict[str, Any]:
         """Plain data for JSON."""
         return asdict(self)
+
+
+Ranked = tuple[int, Divergence]
+LAST = 10**15
 
 
 @dataclass(frozen=True)
@@ -87,15 +93,19 @@ def _decision(trace: Trace, stream: Stream, index: int) -> int | None:
     return stream.events[0] if index else None
 
 
-def _control(a: Trace, b: Trace) -> tuple[Divergence | None, dict[str, int]]:
+def _control(a: Trace, b: Trace) -> tuple[Ranked | None, dict[str, int]]:
+    """The first split in the observed order, and where each stream splits."""
     limits: dict[str, int] = {}
-    best: tuple[int, Divergence] | None = None
+    best: Ranked | None = None
     for name in dict.fromkeys([*a.streams, *b.streams]):
         left, right = a.streams.get(name), b.streams.get(name)
         if left is None or right is None:
             present = left or right
             if present is None or not present.events:
                 continue
+            missing_from = a if left is None else b
+            if missing_from.process != MAIN and not missing_from.finished:
+                continue  # that process was killed, and its last events are lost
             index = 0
             left, right = left or Stream(name), right or Stream(name)
         else:
@@ -107,10 +117,10 @@ def _control(a: Trace, b: Trace) -> tuple[Divergence | None, dict[str, int]]:
             index = split
         limits[name] = index
         found = _describe_split(a, b, left, right, index)
-        rank = min((s.order[index] for s in (left, right) if index < len(s.order)), default=10**15)
+        rank = min((s.order[index] for s in (left, right) if index < len(s.order)), default=LAST)
         if best is None or rank < best[0]:
             best = (rank, found)
-    return (best[1] if best else None), limits
+    return best, limits
 
 
 def _checkpoint_split(a: Stream, b: Stream) -> int | None:
@@ -196,20 +206,52 @@ def _changed(mine: dict[str, Any] | None, other: dict[str, Any] | None) -> str:
     return ", ".join(f"{name} = {text}" for name, text in differing.items()) or "(unchanged)"
 
 
-def _value(a: Trace, b: Trace, limits: dict[str, int]) -> Divergence | None:
-    best: tuple[int, Divergence] | None = None
+def _value(a: Trace, b: Trace, limits: dict[str, int]) -> Ranked | None:
+    best: Ranked | None = None
     for name, left in a.streams.items():
         right = b.streams.get(name)
         if right is None:
             continue
-        found = _first_value(a, left, right, limits.get(name, 10**15))
+        found = _first_value(a, left, right, limits.get(name, LAST))
         if found is None:
             continue
         index = found[0]
         rank = left.order[index - 1] if 0 < index <= len(left.order) else 0
         if best is None or rank < best[0]:
             best = (rank, found[2])
-    return best[1] if best else None
+    return best
+
+
+def _processes(a: RunResult, b: RunResult) -> tuple[Divergence | None, Divergence | None]:
+    """First value and control difference over all processes that both runs traced.
+
+    The order of events in different processes is unknown. A difference in a child
+    counts from the moment when it was started, so it comes before everything that
+    its parent did later.
+    """
+    if a.trace is None or b.trace is None:
+        return None, None
+    values: list[Ranked] = []
+    controls: list[Ranked] = []
+    pairs = [(MAIN, a.trace, b.trace)]
+    pairs += [
+        (name, a.children[name], b.children[name]) for name in a.children if name in b.children
+    ]
+    for name, left, right in pairs:
+        split, limits = _control(left, right)
+        started = a.trace.started.get(name.split(" > ", 1)[0], LAST)
+        for found, into in ((_value(left, right, limits), values), (split, controls)):
+            if found is None:
+                continue
+            rank, divergence = found
+            if name != MAIN:
+                stream = f"[{name}] {divergence.stream}"
+                rank, divergence = started, replace(divergence, stream=stream)
+            into.append((rank, divergence))
+    value, control = (min(found, key=itemgetter(0), default=None) for found in (values, controls))
+    if value and control and value[0] > control[0]:
+        value = None  # it only follows from the split
+    return value[1] if value else None, control[1] if control else None
 
 
 def _output(a: RunResult, b: RunResult) -> Divergence | None:
@@ -231,10 +273,7 @@ def _output(a: RunResult, b: RunResult) -> Divergence | None:
 
 def compare(a: RunResult, b: RunResult) -> Comparison:
     """Compare two runs of the same command."""
-    value = control = None
-    if a.trace is not None and b.trace is not None:
-        control, limits = _control(a.trace, b.trace)
-        value = _value(a.trace, b.trace, limits)
+    value, control = _processes(a, b)
     ended = None
     if a.exit_code != b.exit_code:
         texts = ["timed out" if run.exit_code is None else str(run.exit_code) for run in (a, b)]

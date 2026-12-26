@@ -1,5 +1,6 @@
 """Checks a static report against an attribution."""
 
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ CAUSE = "cause"
 NOT_NEEDED = "not needed"
 NOT_RUN = "not executed"
 NO_CONTROL = "no control"
+_CREATED_AT = re.compile(r"@(.+?)#\d+")
 
 
 @dataclass(frozen=True)
@@ -56,9 +58,7 @@ def _evidence_places(cause: Cause) -> set[tuple[str, int]]:
 
 def _thread_places(cause: Cause) -> set[tuple[str, int]]:
     """Creation lines, which are part of the names of the streams that differed."""
-    names = [part for stream in cause.streams for part in stream.split("/")]
-    sites = [name.split("@", 1)[1].rsplit("#", 1)[0] for name in names if "@" in name]
-    return _places(sites)
+    return _places([site for stream in cause.streams for site in _CREATED_AT.findall(stream)])
 
 
 def judge(findings: list[Finding], result: Attribution) -> list[JudgedFinding]:
