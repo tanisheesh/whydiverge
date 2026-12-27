@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PAPER, PAPER_BIBTEX } from "@/data/paper";
@@ -21,9 +21,8 @@ describe("the paper page", () => {
   });
 
   it("links to a PDF that exists", () => {
-    const file = root(`web/public${PAPER.pdf}`);
-    expect(existsSync(file)).toBe(true);
-    expect(statSync(file).size).toBeGreaterThan(50_000);
-    expect(readFileSync(file).subarray(0, 5).toString()).toBe("%PDF-");
+    const pdf = readFileSync(root(`web/public${PAPER.pdf}`));
+    expect(pdf.length).toBeGreaterThan(50_000);
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   });
 });
