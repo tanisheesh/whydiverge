@@ -58,6 +58,21 @@ controlling clock, hashseed is enough: no divergence in 60 pairs of runs
 
 ---
 
+## Posts about this project
+
+Find the blog post and the other posts about whydiverge here:
+
+<p align="center">
+  <a href="https://dev.to/tanisheesh/i-set-seed1-the-function-gave-58-different-answers-in-58-runs-105k"><img src="https://img.shields.io/badge/DEV-0A0A0A?style=flat-square&logo=devdotto&logoColor=white" alt="DEV"></a>
+  <a href="https://www.linkedin.com/feed/update/urn:li:share:7542820221154349056"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square" alt="LinkedIn"></a>
+  <a href="https://www.threads.com/@tanisheesh/post/DhcJ6KVCIPC"><img src="https://img.shields.io/badge/Threads-000000?style=flat-square&logo=threads&logoColor=white" alt="Threads"></a>
+  <a href="https://bsky.app/profile/tanisheesh.bsky.social/post/3n5mukgdd3z2h"><img src="https://img.shields.io/badge/Bluesky-0285FF?style=flat-square&logo=bluesky&logoColor=white" alt="Bluesky"></a>
+  <a href="https://mastodon.social/@tanisheesh/117856564416449414"><img src="https://img.shields.io/badge/Mastodon-6364FF?style=flat-square&logo=mastodon&logoColor=white" alt="Mastodon"></a>
+  <a href="https://www.reddit.com/user/tanisheesh/comments/1yuk7je"><img src="https://img.shields.io/badge/Reddit-FF4500?style=flat-square&logo=reddit&logoColor=white" alt="Reddit"></a>
+</p>
+
+---
+
 ## What you get
 
 - **`scan`** — a list of lines that may cause a divergence, also behind aliases and wrapper modules. Runs nothing.

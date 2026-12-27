@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProjectPosts } from "@/components/features/project-posts";
 import { ResultsTable } from "@/components/features/results-table";
 import { RunDemo } from "@/components/features/run-demo";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -150,6 +151,8 @@ export default function HomePage() {
           lists every option.
         </p>
       </Section>
+
+      <ProjectPosts />
     </main>
   );
 }
