@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://whydiverge.tanisheesh.in">Live demo</a> ·
+  <a href="https://whydiverge.tanisheesh.in"><strong>Live Demo</strong></a> ·
+  <a href="https://whydiverge.tanisheesh.in/api-docs">API Docs</a> ·
   <a href="docs/USAGE.md">Usage</a> ·
   <a href="docs/RESULTS.md">Results</a> ·
   <a href="https://whydiverge.tanisheesh.in/paper">Paper</a> ·
