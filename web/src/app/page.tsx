@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DemoVideo } from "@/components/features/demo-video";
 import { ProjectPosts } from "@/components/features/project-posts";
 import { ResultsTable } from "@/components/features/results-table";
 import { RunDemo } from "@/components/features/run-demo";
@@ -152,6 +153,7 @@ export default function HomePage() {
         </p>
       </Section>
 
+      <DemoVideo />
       <ProjectPosts />
     </main>
   );

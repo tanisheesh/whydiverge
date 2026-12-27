@@ -1,3 +1,4 @@
+import { VIDEO } from "@/data/video";
 import { DESCRIPTION, DOI, REPO_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const AUTHOR_ID = "https://tanisheesh.in/#person";
@@ -37,6 +38,16 @@ export const homeJsonLd = {
       programmingLanguage: "Python",
       license: LICENSE,
       author: { "@id": AUTHOR_ID },
+    },
+    {
+      "@type": "VideoObject",
+      name: VIDEO.title,
+      description: VIDEO.description,
+      uploadDate: `${VIDEO.uploaded}T00:00:00+05:30`,
+      duration: VIDEO.duration,
+      contentUrl: `${SITE_URL}${VIDEO.src}`,
+      thumbnailUrl: `${SITE_URL}${VIDEO.poster}`,
+      publisher: { "@id": AUTHOR_ID },
     },
     {
       "@type": "Person",

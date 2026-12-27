@@ -78,6 +78,7 @@ test("the preview image and the structured data are valid", async ({ page, reque
     "WebSite",
     "SoftwareApplication",
     "SoftwareSourceCode",
+    "VideoObject",
     "Person",
   ]);
 });

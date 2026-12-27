@@ -1,3 +1,4 @@
+import { VIDEO } from "@/data/video";
 import { CONTACT_EMAIL, DESCRIPTION, REPO_URL, SITE_NAME, SITE_URL, docUrl } from "@/lib/site";
 
 // Keep the pages in step with sitemap.ts.
@@ -11,6 +12,7 @@ whydiverge is a command line tool for Python 3.12 and newer. It is installed fro
 
 - [Home](${SITE_URL}/): what the tool does, recorded example runs, measured results and limits
 - [Paper](${SITE_URL}/paper): the preprint, with abstract, PDF and citation
+- [Demo video](${SITE_URL}${VIDEO.src}): ${VIDEO.description}
 - [API Docs](${SITE_URL}/api-docs): the health endpoint of this website
 - [Privacy Policy](${SITE_URL}/privacy): what the website processes
 - [Terms of Use](${SITE_URL}/terms): terms and licence

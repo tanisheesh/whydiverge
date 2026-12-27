@@ -87,3 +87,14 @@ test("the API reference loads", async ({ page }) => {
   });
   expect(errors).toEqual([]);
 });
+
+test("the demo video loads only when it is played", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(new URL(request.url()).pathname));
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.locator("#video").scrollIntoViewIfNeeded();
+  await expect(page.locator("video")).toHaveAttribute("poster", "/whydiverge-demo.jpg");
+  expect(requested).not.toContain("/whydiverge-demo.mp4");
+  const response = await page.request.get("/whydiverge-demo.mp4");
+  expect(response.headers()["content-type"]).toBe("video/mp4");
+});

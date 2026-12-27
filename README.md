@@ -58,6 +58,16 @@ controlling clock, hashseed is enough: no divergence in 60 pairs of runs
 
 ---
 
+## Demo
+
+<p align="center">
+  <a href="https://whydiverge.tanisheesh.in/#video"><img src="web/public/whydiverge-demo.jpg" width="680" alt="A frame of the demo video: two runs of the same program print different lines. Click to watch it on the website."></a>
+</p>
+
+<p align="center"><a href="https://whydiverge.tanisheesh.in/#video">Watch the 23-second video</a></p>
+
+---
+
 ## Posts about this project
 
 Find the blog post and the other posts about whydiverge here:
