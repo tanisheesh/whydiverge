@@ -8,6 +8,7 @@ export const POSTS = [
     site: "LinkedIn",
     href: "https://www.linkedin.com/feed/update/urn:li:share:7542820221154349056",
   },
+  { site: "X", href: "https://x.com/tanisheeshh/status/2137057633580523881" },
   { site: "Threads", href: "https://www.threads.com/@tanisheesh/post/DhcJ6KVCIPC" },
   { site: "Bluesky", href: "https://bsky.app/profile/tanisheesh.bsky.social/post/3n5mukgdd3z2h" },
   { site: "Mastodon", href: "https://mastodon.social/@tanisheesh/117856564416449414" },
