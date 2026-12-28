@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   { path: "/", status: 200 },
   { path: "/paper", status: 200 },
+  { path: "/video", status: 200 },
   { path: "/privacy", status: 200 },
   { path: "/terms", status: 200 },
   { path: "/no-such-page", status: 404 },
@@ -91,8 +92,12 @@ test("the API reference loads", async ({ page }) => {
 test("the demo video loads only when it is played", async ({ page }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-  await page.goto("/", { waitUntil: "networkidle" });
-  await page.locator("#video").scrollIntoViewIfNeeded();
+  await page.goto("/");
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.getByRole("link", { name: "Watch the 23-second video" }).click();
+  await page.waitForURL("**/video");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("video")).toBeInViewport();
   await expect(page.locator("video")).toHaveAttribute("poster", "/whydiverge-demo.jpg");
   expect(requested).not.toContain("/whydiverge-demo.mp4");
   const response = await page.request.get("/whydiverge-demo.mp4");

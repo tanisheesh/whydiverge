@@ -33,7 +33,7 @@ test("crawlers find the sitemap, and every page in it works", async ({ request }
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
-  expect(pages.length).toBe(5);
+  expect(pages.length).toBe(6);
   expect(sitemap).toContain(`<video:content_loc>${SITE}/whydiverge-demo.mp4</video:content_loc>`);
   for (const page of pages) {
     const { pathname } = new URL(page);
@@ -60,7 +60,7 @@ test("crawlers can read the API docs, with and without scripts", async ({ reques
 
 test("only pages that exist may be indexed", async ({ page }) => {
   const robots = page.locator('meta[name="robots"]');
-  for (const path of ["/", "/paper", "/privacy", "/terms"]) {
+  for (const path of ["/", "/paper", "/video", "/privacy", "/terms"]) {
     await page.goto(path);
     await expect(robots).toHaveAttribute("content", /^index, follow.*max-image-preview:large/);
   }
@@ -70,7 +70,7 @@ test("only pages that exist may be indexed", async ({ page }) => {
 
 test("each page has its own title, description and address", async ({ page }) => {
   const seen = new Set<string>();
-  for (const path of ["/", "/paper", "/privacy", "/terms"]) {
+  for (const path of ["/", "/paper", "/video", "/privacy", "/terms"]) {
     await page.goto(path);
     const title = await page.title();
     expect(title.length).toBeLessThan(60);
@@ -81,7 +81,7 @@ test("each page has its own title, description and address", async ({ page }) =>
     expect(description?.length).toBeGreaterThanOrEqual(150);
     expect(description?.length).toBeLessThanOrEqual(160);
   }
-  expect(seen.size).toBe(4);
+  expect(seen.size).toBe(5);
 });
 
 test("the preview image and the structured data are valid", async ({ page, request }) => {
@@ -102,9 +102,16 @@ test("the preview image and the structured data are valid", async ({ page, reque
     "WebSite",
     "SoftwareApplication",
     "SoftwareSourceCode",
-    "VideoObject",
     "Person",
   ]);
+
+  await page.goto("/video");
+  const video = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(video ?? "")).toMatchObject({
+    "@type": "VideoObject",
+    contentUrl: `${SITE}/whydiverge-demo.mp4`,
+    thumbnailUrl: `${SITE}/whydiverge-demo.jpg`,
+  });
 });
 
 test("the paper page gives Google Scholar what it reads", async ({ page, request }) => {

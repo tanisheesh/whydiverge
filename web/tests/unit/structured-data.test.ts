@@ -3,9 +3,17 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { DOI } from "@/lib/site";
-import { homeJsonLd } from "@/lib/structured-data";
+import { homeJsonLd, videoJsonLd } from "@/lib/structured-data";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), "..", path), "utf8");
+
+describe("the video", () => {
+  it("is described only on its own page", () => {
+    expect(JSON.stringify(homeJsonLd)).not.toContain("VideoObject");
+    expect(videoJsonLd.url).toBe("https://whydiverge.tanisheesh.in/video");
+    expect(videoJsonLd.contentUrl).toBe("https://whydiverge.tanisheesh.in/whydiverge-demo.mp4");
+  });
+});
 
 describe("the DOI", () => {
   it("is the same on the page, in the citation file and in the README", () => {

@@ -70,10 +70,10 @@ You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). More in the 
 ## Demo
 
 <p align="center">
-  <a href="https://whydiverge.tanisheesh.in/#video"><img src="web/public/whydiverge-demo.jpg" width="680" alt="A frame of the demo video: two runs of the same program print different lines. Click to watch it on the website."></a>
+  <a href="https://whydiverge.tanisheesh.in/video"><img src="web/public/whydiverge-demo.jpg" width="680" alt="A frame of the demo video: two runs of the same program print different lines. Click to watch it on the website."></a>
 </p>
 
-<p align="center"><a href="https://whydiverge.tanisheesh.in/#video">Watch the 23-second video</a></p>
+<p align="center"><a href="https://whydiverge.tanisheesh.in/video">Watch the 23-second video</a></p>
 
 ---
 

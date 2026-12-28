@@ -16,6 +16,6 @@ describe("the demo video", () => {
     const readme = readFileSync(resolve(process.cwd(), "../README.md"), "utf8");
     const demo = readme.split("## Demo")[1]?.split("\n## ")[0] ?? "";
     expect(demo).toContain(`src="web/public${VIDEO.poster}"`);
-    expect(demo).toContain('href="https://whydiverge.tanisheesh.in/#video"');
+    expect(demo).toContain('href="https://whydiverge.tanisheesh.in/video"');
   });
 });

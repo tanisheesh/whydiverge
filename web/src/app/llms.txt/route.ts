@@ -12,7 +12,7 @@ whydiverge is a command line tool for Python 3.12 and newer. It is installed wit
 
 - [Home](${SITE_URL}/): what the tool does, recorded example runs, measured results and limits
 - [Paper](${SITE_URL}/paper): the preprint, with abstract, PDF and citation
-- [Demo video](${SITE_URL}${VIDEO.src}): ${VIDEO.description}
+- [Demo video](${SITE_URL}${VIDEO.page}): ${VIDEO.description}
 - [API Docs](${SITE_URL}/api-docs): the health endpoint of this website
 - [Privacy Policy](${SITE_URL}/privacy): what the website processes
 - [Terms of Use](${SITE_URL}/terms): terms and licence
