@@ -12,10 +12,11 @@ describe("the demo video", () => {
     expect(readFileSync(publicFile(VIDEO.poster)).subarray(0, 2).toString("hex")).toBe("ffd8");
   });
 
-  it("is linked in the readme with its poster", () => {
+  it("plays in the readme, which also links to its page", () => {
     const readme = readFileSync(resolve(process.cwd(), "../README.md"), "utf8");
     const demo = readme.split("## Demo")[1]?.split("\n## ")[0] ?? "";
-    expect(demo).toContain(`src="web/public${VIDEO.poster}"`);
+    // GitHub shows a player only for an uploaded file whose address is alone on its line.
+    expect(demo).toMatch(/^https:\/\/github\.com\/user-attachments\/assets\/[0-9a-f-]{36}$/m);
     expect(demo).toContain('href="https://whydiverge.tanisheesh.in/video"');
   });
 });

@@ -69,11 +69,9 @@ You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). More in the 
 
 ## Demo
 
-<p align="center">
-  <a href="https://whydiverge.tanisheesh.in/video"><img src="web/public/whydiverge-demo.jpg" width="680" alt="A frame of the demo video: two runs of the same program print different lines. Click to watch it on the website."></a>
-</p>
+https://github.com/user-attachments/assets/d9ad44a7-7a6e-4f9a-a1e4-0b20881f5754
 
-<p align="center"><a href="https://whydiverge.tanisheesh.in/video">Watch the 23-second video</a></p>
+<p align="center"><a href="https://whydiverge.tanisheesh.in/video">Watch it on the website</a>, with a description of what it shows.</p>
 
 ---
 
