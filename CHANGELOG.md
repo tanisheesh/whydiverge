@@ -6,6 +6,18 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
+## [Unreleased]
+
+### ✨ Added
+- The usage guide shows how to run a flaky `pytest` or `unittest` test, a package, and a program that reads input
+
+### 🐛 Fixed
+- A program that imports pandas crashed under the tool, because C code cannot be built on the class that stood in for `datetime`
+- A program that was ended by a crash, such as a segmentation fault, stopped the tool with "is not a whydiverge trace"
+- With `python -c`, code that libraries generate, for example `dataclasses`, was treated as part of the program
+
+---
+
 ## [1.3] — 2026-12-28
 
 ### ♻️ Changed
@@ -61,6 +73,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
+[Unreleased]: https://github.com/tanisheesh/whydiverge/compare/v1.3...HEAD
 [1.3]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.3
 [1.2.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0

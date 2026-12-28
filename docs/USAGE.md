@@ -108,6 +108,21 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 | `--jobs N` | 1 | Runs at the same time. Keep 1 if the program uses a fixed port or file |
 | `--no-sites` | off | Stop at the controls, do not narrow down to call sites |
 
+### Tests and other kinds of programs
+
+| Program | Command after `--` |
+|---|---|
+| One flaky `pytest` test | `python -m pytest -qq path/to/test_file.py::test_name` |
+| One flaky `unittest` test | `python -m unittest -q package.module.TestCase.test_name` |
+| A package | `python -m package` |
+| A program that reads input, on Linux | `sh -c "python ask.py < answers.txt"` |
+| A program that reads input, on Windows | `cmd /c "python ask.py < answers.txt"` |
+
+- Name one test and not the whole suite. The program runs some hundred times.
+- With `-qq`, pytest does not print how long the tests took. Otherwise that line differs between runs, and `clock` is reported as a cause in "(library code)". `unittest` always prints it.
+- Leave out `-n` of `pytest-xdist`. Which worker gets which test is not controlled.
+- The program gets no input: `input()` raises `EOFError`, unless a file is passed as shown.
+
 ### Options of both `record` and `attribute`
 
 | Option | Default | Meaning |
@@ -161,7 +176,7 @@ Each finding of `scan` gets one of these results: `cause`, `not needed`, `not ex
 
 ## 7. Limits
 
-- Code in extension modules cannot be controlled. Modules of this kind are listed as "not covered". Two cases are handled: NumPy's random numbers, and clock functions of the system library that are called through `ctypes`.
+- Code in extension modules cannot be controlled. Modules of this kind are listed as "not covered". Libraries with random numbers of their own, such as PyTorch, are among them: set their seed in the program and see if the runs still differ. Two cases are handled: NumPy's random numbers, and clock functions of the system library that are called through `ctypes`.
 - Network timing, process ids, port numbers and socket handles come from the operating system and are not controlled.
 - On Windows, the order of a set of plain objects cannot be controlled, because address randomisation cannot be switched off for a single process.
 - With the `threads` control, a loop that waits by spinning, without any blocking call, never ends. It is reported as a hang.
@@ -170,6 +185,7 @@ Each finding of `scan` gets one of these results: `cause`, `not needed`, `not ex
 - Child processes are controlled and compared as well, but no control decides which process runs first. Children that do not run Python, or start it with `-I`, `-E` or `-S`, are not traced.
 - `python -I`, `-E` and `-S` ignore `PYTHONPATH`, so they cannot be traced.
 - On Python 3.12, `record` with values refreshes a dict that a function got from `locals()`, as every debugger does there.
+- If a crash or a kill ends the program at once, the end of its trace is lost. Its output, its exit status and the call sites of its sources are still compared.
 - An unused source can be the first different value in `diff`. Use `attribute` to sort it out.
 
 ---
