@@ -28,10 +28,13 @@ test("crawlers find the sitemap, and every page in it works", async ({ request }
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   expect(robots).not.toMatch(/^Disallow:\s*\/\s*$/m);
+  for (const bot of ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"])
+    expect(robots).toContain(`User-Agent: ${bot}`);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
   expect(pages.length).toBe(5);
+  expect(sitemap).toContain(`<video:content_loc>${SITE}/whydiverge-demo.mp4</video:content_loc>`);
   for (const page of pages) {
     const { pathname } = new URL(page);
     expect((await request.get(pathname)).status()).toBe(200);
@@ -42,6 +45,16 @@ test("crawlers find the sitemap, and every page in it works", async ({ request }
 test("the IndexNow route shows a key only if one is set", async ({ request }) => {
   const response = await request.get("/indexnow-key.txt");
   expect(response.status()).toBe(process.env.INDEXNOW_KEY?.trim() ? 200 : 404);
+});
+
+test("only pages that exist may be indexed", async ({ page }) => {
+  const robots = page.locator('meta[name="robots"]');
+  for (const path of ["/", "/paper", "/privacy", "/terms"]) {
+    await page.goto(path);
+    await expect(robots).toHaveAttribute("content", /^index, follow.*max-image-preview:large/);
+  }
+  await page.goto("/no-such-page");
+  for (const tag of await robots.all()) await expect(tag).toHaveAttribute("content", /noindex/);
 });
 
 test("each page has its own title, description and address", async ({ page }) => {
