@@ -13,6 +13,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
 
+    from whydiverge_rt.extensions import StandIns
+
 _NAME = "clock"
 _MONOTONIC = ("monotonic", "perf_counter", "process_time", "thread_time")
 _FORMATTERS = {"gmtime": 0, "localtime": 0, "ctime": 0}
@@ -81,7 +83,9 @@ def _patch_clock_gettime(sources: Sources, clock: VirtualClock) -> None:
         _patch(time, name, sources.wrap(_NAME, f"time.{name}", real, function))
 
 
-def _patch_datetime(sources: Sources, clock: VirtualClock, module: Any) -> None:
+def _patch_datetime(
+    sources: Sources, clock: VirtualClock, stand_ins: StandIns, module: Any
+) -> None:
     real_datetime, real_date = module.datetime, module.date
 
     def moment(tz: Any = None) -> Any:
@@ -133,6 +137,7 @@ def _patch_datetime(sources: Sources, clock: VirtualClock, module: Any) -> None:
 
     for name, fake in (("datetime", datetime), ("date", date)):
         fake.__module__, fake.__qualname__ = "datetime", name
+        stand_ins.add(module, name, fake.real, fake)
         _patch(module, name, fake)
 
 
@@ -144,7 +149,9 @@ def install(sources: Sources, clock: VirtualClock, hooks: PostImport) -> None:
             _seconds_and_ns(sources, clock, name, MONOTONIC_EPOCH)
     _patch_formatters(sources, clock)
     _patch_clock_gettime(sources, clock)
-    hooks.when_imported("datetime", lambda module: _patch_datetime(sources, clock, module))
+    hooks.when_imported(
+        "datetime", lambda module: _patch_datetime(sources, clock, hooks.stand_ins, module)
+    )
 
 
 def patch_sleep(clock: VirtualClock) -> None:
