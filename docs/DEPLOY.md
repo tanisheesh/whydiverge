@@ -41,7 +41,7 @@ uv run pytest
 uv build
 ```
 
-- [ ] The version is the same in `pyproject.toml`, `src/whydiverge/__init__.py`, `CITATION.cff` and `CHANGELOG.md`
+- [ ] The version is the same in `pyproject.toml`, `src/whydiverge/__init__.py`, `CITATION.cff`, `CHANGELOG.md`, `docs/PRD.md`, `web/package.json` and `web/src/app/api/openapi.json/route.ts`
 - [ ] The tests pass on Windows and on Linux
 - [ ] `uv run python -m benchmark.reproduce --summary-only` leaves `docs/RESULTS.md` unchanged
 
@@ -49,12 +49,14 @@ uv build
 
 ## 3. Release
 
+Versions have two numbers. A fix or a feature raises the second one, a big or breaking change the first one. There is no third number. `web/package.json` is the exception, since pnpm needs `X.Y.0`. Tags that are already published are never moved or deleted.
+
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag -a vX.Y -m "whydiverge X.Y"
+git push origin vX.Y
 ```
 
-The workflow `release.yml` creates a GitHub release for the tag. If the repository has the secret `ZENODO_TOKEN`, it also archives the release on Zenodo with the details in `.zenodo.json`.
+The workflow `release.yml` checks the version number and creates a GitHub release for the tag. If the repository has the secret `ZENODO_TOKEN`, it also archives the release on Zenodo with the details in `.zenodo.json`.
 
 The package is not published on PyPI. The workflow does not do that either.
 
@@ -63,7 +65,7 @@ The package is not published on PyPI. The workflow does not do that either.
 ## 4. Check a Release
 
 ```bash
-uv tool install dist/whydiverge-1.2.0-py3-none-any.whl
+uv tool install dist/whydiverge-X.Y-py3-none-any.whl
 whydiverge --version
 whydiverge attribute -- python examples/orders.py
 ```

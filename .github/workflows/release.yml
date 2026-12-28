@@ -4,7 +4,7 @@
 # ║  Goes to: <repo>/.github/workflows/release.yml                       ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 #
-# Push a semver tag like `git tag v1.0.0 && git push origin v1.0.0`:
+# Push a two-number tag like `git tag v1.0 && git push origin v1.0` (docs/DEPLOY.md):
 # - Creates a GitHub Release with auto-generated notes.
 # - If a root `Dockerfile` exists, builds & publishes `ghcr.io/<owner>/<repo>`.
 # - If `.zenodo.json` exists and `ZENODO_TOKEN` is set, archives the release to
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag, for example v1.0.0"
+        description: "Existing tag, for example v1.0"
         required: true
         type: string
 
@@ -36,6 +36,18 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ inputs.tag || github.ref_name }}
+
+      - name: Check version format
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Two numbers, starting at 1: v1.0, v1.1, v2.0, v2.0-rc.1. A trailing .0 is
+          # allowed only for Go modules, which need three numbers (v1.1.0).
+          if [[ ! "$TAG" =~ ^v[1-9][0-9]*\.(0|[1-9][0-9]*)(\.0)?(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Tag '$TAG' breaks the versioning rule: use v1.0, v1.1, ... v2.0 (no v0.x, no patch number). See docs/DEPLOY.md."
+            exit 1
+          fi
 
       - name: Create GitHub Release
         env:
