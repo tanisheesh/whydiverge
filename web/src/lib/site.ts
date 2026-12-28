@@ -9,7 +9,7 @@ export const TAGLINE = "Find out why two runs of a Python program differ";
 export const DESCRIPTION =
   "whydiverge runs a flaky Python program again and again, finds the first difference between runs, and tests which clock, seed or thread causes it. Open source.";
 export const CONTACT_EMAIL = "hi@tanisheesh.in";
-export const LAST_UPDATED = "2026-12-27";
+export const LAST_UPDATED = "2026-12-28";
 
 export function docUrl(path: string): string {
   return `${REPO_URL}/blob/main/${path}`;

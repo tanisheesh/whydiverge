@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Version 1.2.0, published on GitHub and Zenodo |
+| **Status** | Version 1.3, published on GitHub and Zenodo |
 | **Owner** | Tanish Poddar |
 | **One-liner** | Finds where two runs of a Python program first differ, and tests by experiment which sources of non-determinism cause it |
 

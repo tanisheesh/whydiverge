@@ -26,8 +26,8 @@ keywords:
   - "dynamic analysis"
   - "python"
 license: GPL-3.0-or-later
-version: "1.2.0"
-date-released: "2026-12-27"
+version: "1.3"
+date-released: "2026-12-28"
 preferred-citation:
   type: article
   status: preprint

@@ -6,7 +6,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
-## [Unreleased]
+## [1.3] — 2026-12-28
 
 ### ♻️ Changed
 - The usage guide and the website install the tool from GitHub with one command, without a clone
@@ -61,7 +61,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
-[Unreleased]: https://github.com/tanisheesh/whydiverge/compare/v1.2.0...HEAD
+[1.3]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.3
 [1.2.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.0.0
