@@ -6,7 +6,7 @@ const LLMS_TXT = `# ${SITE_NAME}
 
 > ${DESCRIPTION}
 
-whydiverge is a command line tool for Python 3.12 and newer. It is installed from a clone and is not on PyPI. It reports how many runs agreed and which divergence rate that rules out. It does not prove that a program always behaves the same.
+whydiverge is a command line tool for Python 3.12 and newer. It is installed with \`uv tool install git+https://github.com/tanisheesh/whydiverge\` and is not on PyPI. It reports how many runs agreed and which divergence rate that rules out. It does not prove that a program always behaves the same.
 
 ## Pages
 

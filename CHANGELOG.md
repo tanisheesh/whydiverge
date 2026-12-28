@@ -2,7 +2,17 @@
 
 All notable changes to **whydiverge** are documented here.
 
-This format is based on [Keep a Changelog](https://keepachangelog.com), and releases follow [Semantic Versioning](https://semver.org).
+This format is based on [Keep a Changelog](https://keepachangelog.com), and versions have two numbers, `MAJOR.MINOR`. The first three releases were tagged with a third number.
+
+---
+
+## [Unreleased]
+
+### ♻️ Changed
+- The usage guide and the website install the tool from GitHub with one command, without a clone
+
+### 🐛 Fixed
+- `attribute` warns if the program failed in every run without controls. Before, a program that could not start was reported as "no divergence" without a hint
 
 ---
 
@@ -51,6 +61,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and rele
 
 ---
 
+[Unreleased]: https://github.com/tanisheesh/whydiverge/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.0.0

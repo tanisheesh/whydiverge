@@ -9,20 +9,16 @@
 
 ## 1. Installation
 
-Python 3.12 or newer is needed, both for the tool and for the program under test. The package is not on PyPI. Install it from a clone:
+Python 3.12 or newer is needed, both for the tool and for the program under test. The package is not on PyPI. [uv](https://docs.astral.sh/uv/) installs it from GitHub:
 
 ```bash
-git clone https://github.com/tanisheesh/whydiverge
-cd whydiverge
-uv sync
-uv run whydiverge --version
+uv tool install git+https://github.com/tanisheesh/whydiverge
+whydiverge --version
 ```
 
-To use it on a project with its own environment, install it as a tool. The program under test does not need whydiverge installed:
+If the command is not found afterwards, run `uv tool update-shell` and open a new terminal. `uv tool upgrade whydiverge` installs a newer version.
 
-```bash
-uv tool install ./whydiverge
-```
+The program under test does not need whydiverge installed. It runs with the `python` of your terminal, so activate its environment first if it needs other packages. Do not use `uvx` for such a program: `uvx` puts its own Python first, which does not have these packages.
 
 No accounts, keys or environment variables are needed.
 
@@ -30,10 +26,14 @@ No accounts, keys or environment variables are needed.
 
 ## 2. Quick example
 
+The example is in the repository:
+
 ```bash
-uv run whydiverge scan examples/orders.py
-uv run whydiverge attribute --jobs 4 -- python examples/orders.py
-uv run whydiverge report --format html -o report.html
+git clone https://github.com/tanisheesh/whydiverge
+cd whydiverge
+whydiverge scan examples/orders.py
+whydiverge attribute --jobs 4 -- python examples/orders.py
+whydiverge report --format html -o report.html
 ```
 
 `examples/orders.py` reads the clock twice, once harmlessly, and iterates over a set. The output of `attribute`:
@@ -143,6 +143,8 @@ Everything after `--` is run as it is, as a list of arguments and without a shel
 | `... too rare to attribute with 60 pairs of runs` | A few runs differed, but the runs without controls also agreed when they were repeated. Try again with a higher `--max-pairs` |
 | `the divergence could not be attributed` | No control changed anything. The cause is outside of what the tool controls |
 
+A line that starts with `warning:` says that the program failed in every run without controls. Runs that fail in the same way count as equal, so "no divergence" then only means that the error is always the same. Fix the command first, unless the failure is what you want to examine.
+
 Each finding of `scan` gets one of these results: `cause`, `not needed`, `not executed`, or `no control` for sources the tool cannot control, such as the network.
 
 ---
@@ -163,7 +165,7 @@ Each finding of `scan` gets one of these results: `cause`, `not needed`, `not ex
 - Network timing, process ids, port numbers and socket handles come from the operating system and are not controlled.
 - On Windows, the order of a set of plain objects cannot be controlled, because address randomisation cannot be switched off for a single process.
 - With the `threads` control, a loop that waits by spinning, without any blocking call, never ends. It is reported as a hang.
-- Tracing is slow for tight loops, about 50 to 80 times. Trace less code, for example by running from a smaller folder, or use a smaller input.
+- Tracing is slow for tight loops: 16 to 39 times for the control flow, which `attribute` records in its search, and 350 to 480 times with values, as `record` does by default. Trace less code, for example by running from a smaller folder, or use a smaller input.
 - Tracing can make a race more or less frequent. A rare race can be missed.
 - Child processes are controlled and compared as well, but no control decides which process runs first. Children that do not run Python, or start it with `-I`, `-E` or `-S`, are not traced.
 - `python -I`, `-E` and `-S` ignore `PYTHONPATH`, so they cannot be traced.

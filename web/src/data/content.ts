@@ -1,6 +1,5 @@
 /** Shortened output of `attribute`. Every line is also in docs/USAGE.md. */
-export const ATTRIBUTE_COMMAND =
-  "uv run whydiverge attribute --jobs 4 -- python examples/orders.py";
+export const ATTRIBUTE_COMMAND = "whydiverge attribute --jobs 4 -- python examples/orders.py";
 export const ATTRIBUTE_OUTPUT = [
   "without controls: 9 of 10 pairs diverged (90.0%, 95% interval 59.6% to 98.2%)",
   "",
@@ -15,10 +14,8 @@ export const ATTRIBUTE_OUTPUT = [
 ] as const;
 
 export const INSTALL_COMMANDS = [
-  "git clone https://github.com/tanisheesh/whydiverge",
-  "cd whydiverge",
-  "uv sync",
-  "uv run whydiverge attribute --jobs 4 -- python examples/orders.py",
+  "uv tool install git+https://github.com/tanisheesh/whydiverge",
+  "whydiverge attribute --jobs 4 -- python your_program.py",
 ] as const;
 
 export const CONTROLS = [

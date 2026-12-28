@@ -31,7 +31,7 @@ test("the install commands can be copied", async ({ page, context }) => {
   await page.getByRole("button", { name: "Copy" }).last().click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain("git clone https://github.com/tanisheesh/whydiverge");
+  expect(text).toContain("uv tool install git+https://github.com/tanisheesh/whydiverge");
 });
 
 test("a refused copy tells the user what to do", async ({ page }) => {

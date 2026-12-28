@@ -138,18 +138,24 @@ export default function HomePage() {
             <a href="https://docs.astral.sh/uv/" className={TEXT_LINK}>
               uv
             </a>
-            . The package is not on PyPI, so install it from a clone. There are no accounts or keys.
+            . The first line installs whydiverge from GitHub, once. The second one runs your
+            program. There are no accounts or keys.
           </>
         }
       >
-        <TerminalBlock label="Install and run the example" commands={INSTALL_COMMANDS} />
+        <TerminalBlock label="Install and run" commands={INSTALL_COMMANDS} />
         <p className="mt-6 leading-7 text-quiet">
-          For your own program, put its command after <code className="font-mono text-ink">--</code>
-          . The{" "}
+          Put the command that starts your program after{" "}
+          <code className="font-mono text-ink">--</code>. If it needs other packages, activate its
+          environment first. The{" "}
           <a href={docUrl("docs/USAGE.md")} className={TEXT_LINK}>
             usage guide
           </a>{" "}
-          lists every option.
+          lists every option, and the program above is in the repository as{" "}
+          <a href={docUrl("examples/orders.py")} className={TEXT_LINK}>
+            examples/orders.py
+          </a>
+          .
         </p>
       </Section>
 

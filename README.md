@@ -56,6 +56,15 @@ controlling clock, hashseed is enough: no divergence in 60 pairs of runs
 ...
 ```
 
+Install it once, then put the command of your program after `--`:
+
+```bash
+uv tool install git+https://github.com/tanisheesh/whydiverge
+whydiverge attribute -- python your_program.py
+```
+
+You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). More in the [usage guide](docs/USAGE.md).
+
 ---
 
 ## Demo
