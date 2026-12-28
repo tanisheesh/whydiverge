@@ -6,7 +6,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
-## [Unreleased]
+## [1.4] — 2026-12-28
 
 ### ✨ Added
 - The usage guide shows how to run a flaky `pytest` or `unittest` test, a package, and a program that reads input
@@ -73,7 +73,7 @@ This format is based on [Keep a Changelog](https://keepachangelog.com), and vers
 
 ---
 
-[Unreleased]: https://github.com/tanisheesh/whydiverge/compare/v1.3...HEAD
+[1.4]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.4
 [1.3]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.3
 [1.2.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tanisheesh/whydiverge/releases/tag/v1.1.0

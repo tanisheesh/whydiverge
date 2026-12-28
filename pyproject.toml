@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whydiverge"
-version = "1.3"
+version = "1.4"
 description = "Run a Python program twice, find where the runs first differ, and test which sources of non-determinism caused it."
 readme = "README.md"
 requires-python = ">=3.12"
