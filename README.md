@@ -86,7 +86,6 @@ Find the blog post and the other posts about whydiverge here:
   <a href="https://www.threads.com/@tanisheesh/post/DhcJ6KVCIPC"><img src="https://img.shields.io/badge/Threads-000000?style=flat-square&logo=threads&logoColor=white" alt="Threads"></a>
   <a href="https://bsky.app/profile/tanisheesh.bsky.social/post/3n5mukgdd3z2h"><img src="https://img.shields.io/badge/Bluesky-0285FF?style=flat-square&logo=bluesky&logoColor=white" alt="Bluesky"></a>
   <a href="https://mastodon.social/@tanisheesh/117856564416449414"><img src="https://img.shields.io/badge/Mastodon-6364FF?style=flat-square&logo=mastodon&logoColor=white" alt="Mastodon"></a>
-  <a href="https://www.reddit.com/user/tanisheesh/comments/1yuk7je"><img src="https://img.shields.io/badge/Reddit-FF4500?style=flat-square&logo=reddit&logoColor=white" alt="Reddit"></a>
 </p>
 
 ---
