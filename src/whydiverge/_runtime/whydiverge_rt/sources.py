@@ -49,6 +49,8 @@ class Sources:
     def log(self, control: str, name: str, site: str, via: str, value: str) -> None:
         """Count a read and append it to the event log."""
         key = (control, name, site or f"<{via}>")
+        if key not in self.counts:
+            self._writer.add_read(key)
         self.counts[key] = self.counts.get(key, 0) + 1
         if self._logged < _MAX_LOGGED:
             self._logged += 1

@@ -104,7 +104,7 @@ def _control(a: Trace, b: Trace) -> tuple[Ranked | None, dict[str, int]]:
             if present is None or not present.events:
                 continue
             missing_from = a if left is None else b
-            if missing_from.process != MAIN and not missing_from.finished:
+            if not missing_from.finished:
                 continue  # that process was killed, and its last events are lost
             index = 0
             left, right = left or Stream(name), right or Stream(name)

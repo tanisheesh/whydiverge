@@ -138,6 +138,7 @@ class _Reader:
         self._short_events = header.get("version", 1) >= 2
         self._process = MAIN
         self._started: dict[str, int] = {}
+        self._seen: dict[tuple[str, str, str], int] = {}
 
     def read(self, record: dict[str, Any]) -> None:
         kind = record["t"]
@@ -153,6 +154,9 @@ class _Reader:
             self._by_index[index] = Stream(name)
         elif kind == "process":
             self._process = record["n"]
+        elif kind == "read":
+            control, name, site = record["c"]
+            self._seen[control, name, site] = 1  # the real count is in the last record
         elif kind == "cp":
             self._by_index[record["s"]].checkpoints.append((record["n"], record["h"]))
         elif kind == "end":
@@ -201,7 +205,8 @@ class _Reader:
             header=self._header,
             streams={stream.name: stream for stream in self._by_index.values()},
             codes=self._codes,
-            counts={(c, name, site): count for c, name, site, count in end.get("counts", [])},
+            counts=self._seen
+            | {(c, name, site): count for c, name, site, count in end.get("counts", [])},
             uncovered=end.get("uncovered", []),
             threads=end.get("threads", 0),
             finished=self._end is not None,

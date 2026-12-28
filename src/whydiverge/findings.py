@@ -64,7 +64,9 @@ def _thread_places(cause: Cause) -> set[tuple[str, int]]:
 def judge(findings: list[Finding], result: Attribution) -> list[JudgedFinding]:
     """Label each finding. Only findings backed by an experiment become causes."""
     causes = {cause.control: cause for cause in result.causes}
-    executed = _places(result.executed)
+    # A program that is killed loses the record of its last lines, but not of its reads.
+    read = [site for sites in result.observed_sites.values() for site in sites]
+    executed = _places([*result.executed, *read])
     judged = []
     for finding in findings:
         cause = causes.get(finding.category)

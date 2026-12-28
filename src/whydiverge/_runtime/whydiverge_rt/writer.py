@@ -9,6 +9,7 @@ Line types:
 - ``ev``: a chunk of events in the observed global order. An event packs stream,
   code, kind and line into one number. A number up to ``LINE_MASK`` is only a
   line, and the rest is the same as in the event before it in the chunk
+- ``read``: ``[control, name, call site]``, written at once when a source is first read
 - ``cp``: rolling hash of one stream, used past ``max_events``
 - ``end``: written on a clean exit
 """
@@ -75,6 +76,7 @@ class Writer:
         self._digests: dict[int, tuple[int, int]] = {}
         self._closed = False
         self._line({"t": "head", **header})
+        self._save()
 
     def after_fork(self, path: str, header: dict[str, Any]) -> None:
         """Leave the log to the parent process and start one for this process."""
@@ -87,6 +89,20 @@ class Writer:
 
     def _line(self, record: dict[str, Any]) -> None:
         self._file.write(self._packer.compress(f"{encode(record)}\n".encode("ascii")))
+
+    def _save(self) -> None:
+        """Hand over all that is packed, so that it outlives a crash of the process."""
+        self._file.write(self._packer.flush(zlib.Z_SYNC_FLUSH))
+
+    def add_read(self, key: tuple[str, str, str]) -> None:
+        """Note a source that was not read before. Lost if another thread is writing."""
+        if self._lock.acquire(False):
+            try:
+                if not self._closed:
+                    self._line({"t": "read", "c": key})
+                    self._save()
+            finally:
+                self._lock.release()
 
     def add_code(self, index: int, file: str, name: str, first_line: int) -> None:
         """Register a code object. Must be called before its first event."""
