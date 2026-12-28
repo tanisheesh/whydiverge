@@ -27,6 +27,13 @@ const HTML = `<!doctype html>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <noscript>
+      <h1>${SITE_NAME} website API</h1>
+      <p>${SITE_NAME} is a command line tool that runs on your machine and has no web API. This page describes the API of its website, which has one endpoint.</p>
+      <h2>GET /api/health</h2>
+      <p>Returns the status and the uptime of the instance that answered, as JSON with the fields status, service, uptimeSeconds, timestamp and checks. The answer is 200 if the site works and 503 if a check failed. It needs no key.</p>
+      <p><a href="/api/openapi.json">OpenAPI description</a> · <a href="/">Home page of ${SITE_NAME}</a> · <a href="https://github.com/tanisheesh/whydiverge/blob/main/docs/USAGE.md">Commands of the tool</a></p>
+    </noscript>
     <script id="api-reference" data-url="/api/openapi.json" data-configuration='${OPTIONS}'></script>
     <script src="${SCRIPT_URL}" integrity="${SCRIPT_HASH}" crossorigin="anonymous"></script>
   </body>

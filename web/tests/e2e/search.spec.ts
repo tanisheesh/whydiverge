@@ -47,6 +47,17 @@ test("the IndexNow route shows a key only if one is set", async ({ request }) =>
   expect(response.status()).toBe(process.env.INDEXNOW_KEY?.trim() ? 200 : 404);
 });
 
+test("crawlers can read the API docs, with and without scripts", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  const groups = robots.split(/\n\n(?=User-Agent)/).filter((group) => group.includes("Disallow"));
+  expect(groups.length).toBe(2);
+  for (const group of groups) expect(group).toContain("Allow: /api/openapi.json");
+
+  const html = await (await request.get("/api-docs")).text();
+  expect(html).toContain("GET /api/health");
+  expect(html.match(/<h1>/g)?.length).toBe(1);
+});
+
 test("only pages that exist may be indexed", async ({ page }) => {
   const robots = page.locator('meta[name="robots"]');
   for (const path of ["/", "/paper", "/privacy", "/terms"]) {
