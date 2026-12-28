@@ -25,7 +25,7 @@ def _creation_site(thread: object, scope: Scope) -> str:
     """The line that created the thread object, seen from outside its constructor."""
     frame: FrameType | None = originals.getframe(2)
     while frame is not None:
-        name = scope.name(frame.f_code.co_filename)
+        name = scope.frame_name(frame)
         inside = frame.f_code.co_name == "__init__" and frame.f_locals.get("self") is thread
         if name is not None and not inside:
             return f"{name}:{frame.f_lineno}"

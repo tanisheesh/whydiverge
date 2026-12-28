@@ -12,13 +12,13 @@ from __future__ import annotations
 import sys
 
 from whydiverge_rt import TYPE_CHECKING, originals
-from whydiverge_rt.scope import Scope
+from whydiverge_rt.scope import COMMAND, Scope
 from whydiverge_rt.streams import Streams
 from whydiverge_rt.writer import CHUNK, CODE_SHIFT, EVENT_MASK, KIND_SHIFT, STREAM_SHIFT, Writer
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from types import CodeType
+    from types import CodeType, FrameType
     from typing import Any
 
     Handler = Callable[..., Any]
@@ -46,6 +46,11 @@ class Tracer:
             if known is not None:
                 return known
             name = self._scope.name(code.co_filename)
+            if name == COMMAND:
+                frame: FrameType | None = originals.getframe(1)
+                while frame is not None and frame.f_code is not code:
+                    frame = frame.f_back  # skip the handlers
+                name = frame and self._scope.frame_name(frame)
             if name is None:
                 return -1
             index = len(self._keep)

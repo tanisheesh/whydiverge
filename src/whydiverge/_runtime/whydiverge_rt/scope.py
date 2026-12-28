@@ -10,6 +10,7 @@ from whydiverge_rt import TYPE_CHECKING, originals
 if TYPE_CHECKING:
     from types import FrameType
 
+COMMAND = "<string>"  # file name of the code in ``python -c``
 _LIBRARY_DIRS = ("site-packages", "dist-packages")
 _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,7 +38,7 @@ class Scope:
 
     def _resolve(self, filename: str) -> str | None:
         if filename.startswith("<"):
-            is_command = filename == "<string>" and getattr(sys, "argv", [""])[:1] == ["-c"]
+            is_command = filename == COMMAND and getattr(sys, "argv", [""])[:1] == ["-c"]
             return filename if is_command else None
         path = _norm(filename)
         if path.startswith(_norm(_HERE) + os.sep):
@@ -56,6 +57,15 @@ class Scope:
                 return shown.replace("\\", "/")
         return None
 
+    def frame_name(self, frame: FrameType) -> str | None:
+        """Like :meth:`name`, for running code. Tells ``python -c`` from generated code.
+
+        Libraries, for example ``dataclasses``, also call what they compile ``<string>``.
+        """
+        name = self.name(frame.f_code.co_filename)
+        generated = name == COMMAND and frame.f_globals.get("__name__") != "__main__"
+        return None if generated else name
+
     def call_site(self, depth: int = 2) -> tuple[str, str]:
         """Find the closest in-scope caller.
 
@@ -65,7 +75,7 @@ class Scope:
         frame: FrameType | None = originals.getframe(depth)
         via = ""
         while frame is not None:
-            name = self.name(frame.f_code.co_filename)
+            name = self.frame_name(frame)
             if name is not None:
                 return f"{name}:{frame.f_lineno}", via
             if not via and _HERE not in frame.f_code.co_filename:
