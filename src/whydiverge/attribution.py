@@ -83,6 +83,18 @@ class Attribution:
         """Pairs behind the final statement. Results of version 1.1 have one number only."""
         return max(int(self.settings["pairs"]), int(self.settings.get("max_pairs", 0)))
 
+    @property
+    def warning(self) -> str | None:
+        """Set if every run without controls failed. Equal failures count as a match."""
+        codes = set(self.baseline["exit_codes"])
+        if not codes or codes & {0, None}:
+            return None
+        return (
+            "the program failed in every run without controls (exit status "
+            f"{', '.join(map(str, sorted(codes)))}), and runs that fail in the same way count as "
+            "equal. If it should not fail, run the command on its own to see the error"
+        )
+
     def to_dict(self) -> dict[str, Any]:
         """Plain data for JSON."""
         return asdict(self)

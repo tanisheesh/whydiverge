@@ -123,6 +123,7 @@ def attribution_text(result: Attribution, judged: list[JudgedFinding]) -> str:
         f"command: {' '.join(result.command)}",
         f"without controls: {base['diverged']} of {base['compared']} pairs diverged "
         f"({percent(result.baseline_rate)}, 95% interval {percent(low)} to {percent(high)})",
+        *([f"warning: {result.warning}"] if result.warning else []),
         "",
     ]
     for number, cause in enumerate(result.causes, 1):

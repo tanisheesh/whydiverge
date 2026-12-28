@@ -101,7 +101,10 @@ def render(result: Attribution, judged: list[JudgedFinding]) -> str:
         facts.append(["Not tested", escape("; ".join(reasons))])
     if result.uncovered:
         facts.append(["Not covered, extension modules", escape(", ".join(result.uncovered))])
-    sections = [f"<h1>{escape(_headline(result))}</h1>", _facts(facts)]
+    sections = [f"<h1>{escape(_headline(result))}</h1>"]
+    if result.warning:
+        sections.append(f'<p class="cause">Warning: {escape(result.warning)}.</p>')
+    sections.append(_facts(facts))
     if result.causes:
         sections.append("<h2>Causes</h2>" + "".join(map(_cause, result.causes)))
     if result.residual:

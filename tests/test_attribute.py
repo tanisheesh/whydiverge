@@ -12,6 +12,7 @@ from whydiverge import attribution
 from whydiverge.attribute import Attributor
 from whydiverge.attribution import Attribution, Settings
 from whydiverge.findings import CAUSE, NO_CONTROL, NOT_NEEDED, NOT_RUN, judge, scan_program
+from whydiverge.report.html import render
 from whydiverge.report.terminal import attribution_text
 from whydiverge.runner import RunSpec
 
@@ -169,6 +170,28 @@ def test_program_that_always_hangs(attribute: Attribute) -> None:
     result, _ = attribute("import threading\nthreading.Event().wait()\n", settings)
     assert result.status == attribution.UNEXPLAINED
     assert "timeout" in result.notes[0]
+
+
+def test_program_that_fails_in_every_run_is_reported(attribute: Attribute) -> None:
+    result, _ = attribute("import a_package_that_is_not_installed\n")
+    assert result.status == attribution.NO_DIVERGENCE
+    warning = "warning: the program failed in every run without controls (exit status 1)"
+    assert warning in attribution_text(result, [])
+    assert "failed in every run" in render(result, [])
+
+
+def test_causes_of_a_program_that_always_fails_come_with_the_warning(attribute: Attribute) -> None:
+    result, _ = attribute("import random\nprint(random.random())\nraise SystemExit(3)\n")
+    assert result.controls == ["rng"]
+    assert "(exit status 3)" in attribution_text(result, [])
+
+
+@pytest.mark.parametrize("codes", [[0, 0], [0, 1], [None, None], [1, None]])
+def test_no_warning_if_a_run_worked_or_timed_out(codes: list[int | None]) -> None:
+    baseline = {"exit_codes": codes, "diverged": 0, "compared": 1}
+    settings = {"pairs": 1, "max_pairs": 1}
+    result = Attribution(attribution.NO_DIVERGENCE, ["x"], baseline, 0.0, (0.0, 1.0), settings)
+    assert "warning" not in attribution_text(result, [])
 
 
 def test_interrupted_attribution_continues_from_the_journal(
